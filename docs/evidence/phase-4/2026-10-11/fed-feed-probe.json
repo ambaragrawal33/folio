@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-10-11T12:44:33.5369085Z",
+  "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+  "status": 200,
+  "contentType": [
+    "text/xml"
+  ],
+  "itemCount": 20,
+  "firstDate": "Fri, 9 Oct 2026 14:00:00 GMT",
+  "firstLink": "https://www.federalreserve.gov/newsevents/pressreleases/other20261009a.htm",
+  "copyrightMarker": false,
+  "etag": [
+    "W/\"65ea5b0f657dd1:0\""
+  ],
+  "lastModified": [
+    "Fri, 09 Oct 2026 14:01:31 GMT"
+  ]
+}

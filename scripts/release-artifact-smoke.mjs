@@ -81,6 +81,17 @@ try {
     (r) => r.json(),
   );
   assert.equal(valuation.totalValue, '215316');
+  const newsResponse = await fetch(base + '/api/v1/news?view=market', { headers });
+  assert.equal(newsResponse.status, 200);
+  assert.equal(newsResponse.headers.get('cache-control'), 'no-store');
+  const news = await newsResponse.json();
+  assert.equal(news.fixture, true);
+  assert.equal(news.items.length, 5);
+  assert(news.items.every((article) => article.fixture && article.sourceId === 'local-fixture'));
+  const detailResponse = await fetch(base + '/api/v1/news/' + news.items[0].id, { headers });
+  assert.equal(detailResponse.status, 200);
+  assert.equal((await detailResponse.json()).article.id, news.items[0].id);
+  console.log('Compiled News list/detail: five isolated synthetic demo articles, no-store PASS');
   const denied = await fetch(base + '/api/v1/portfolios/' + id + '/ledger', {
     method: 'POST',
     headers: {

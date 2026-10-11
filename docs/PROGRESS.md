@@ -1,5 +1,13 @@
 # Folio progress
 
+## Current — final domain acceptance CLOSED; Phase4 local News authorized — 2026-10-11
+
+The subsequent explicit product-owner direction expands the final local release target to planned P1/P2 through separate milestones, with AI deferred. Real-data provider acceptance is mandatory for normal product completion; synthetic fixtures prove tests only. [Full local roadmap](LOCAL_RELEASE_ROADMAP.md). Phase4 is the only active implementation milestone; no historical/risk/tax/accounting choice has been inferred.
+
+The user APPROVES/CLOSES final local engineering/product/visual acceptance and all72 states/144 captures. Accepted implementation/documentation d9b1adf26f1d55a160a8c647784aab0d3c725527 is synchronized; main remains18223b68caf90235b59fabbfb3924140580d79b6. Currently implemented P0 domain product COMPLETE/VERIFIED/APPROVED; master-plan P0 NOT complete; no production-readiness claim. Earlier pending-review statements are historical.
+
+The user separately explicitly authorizes only Phase4 local P0 News and N01/N02/N03 ranking/gated-source decisions. [Implementation plan](PHASE_4_PLAN.md), [measured Phase4 evidence](PHASE_4_EVIDENCE.md), [focused review](PHASE_4_VISUAL_REVIEW.md). Authenticated News ingestion/search/detail/owned relevance now works locally with permitted real Board-owned Federal Reserve releases; other publishers remain disabled. Full quality255 tests/25 suites,92.91% overall lines/financial-core minimum95.65%; full real-service E2E22/22 in12.9minutes; dedicated jobs/outages28/28. Separate opt-in encrypted Redis cache/lease test passes. Focused News22 states/44 captures report0 axe/overflow/independent scrolling. **Phase4 user engineering/product/visual approval remains pending.** Earlier domain acceptance is CLOSED and unchanged. AI, deployment, spending, main merge, Figma writes, engine rewrite and warning suppression remain excluded. The current595.57kB/177.87kB gzip JS warning stays visible and unsuppressed; no new performance claim or optimization.
+
 ## Current — Priorities1–6 CLOSED; final local acceptance verified — 2026-10-07
 
 The user explicitly APPROVES/CLOSES Priority6 engineering/product/visual gates at59100275cfc61abf44083b13eb29e478c1e1362c. The complete approved chain was normally pushed to `origin/codex/phase-3-domain`; main18223b68caf90235b59fabbfb3924140580d79b6 remains unchanged. Final integrated acceptance now verifies the **currently authorized P0 domain scope**, not the still-unimplemented News/AI/public deployment portions of master-plan P0. No new product functionality, application/Figma change, spending, deployment or optimization.

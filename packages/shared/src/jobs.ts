@@ -1,5 +1,10 @@
 import { z } from 'zod';
-export const JobName = z.enum(['price-refresh', 'eod-close-capture', 'housekeeping']);
+export const JobName = z.enum([
+  'price-refresh',
+  'eod-close-capture',
+  'housekeeping',
+  'news-ingest',
+]);
 export const OperatorJobRequest = z.strictObject({
   key: z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),
 });

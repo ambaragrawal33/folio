@@ -1,0 +1,272 @@
+{
+  "checkedAt": "2026-10-11T19:59:37.936Z",
+  "httpStatus": 200,
+  "sections": 22,
+  "images": [
+    {
+      "src": "visual/real-market-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-market-dark-1440.png",
+      "width": 1440,
+      "height": 2858,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-detail-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-detail-dark-1440.png",
+      "width": 1440,
+      "height": 2858,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-search-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-search-dark-1440.png",
+      "width": 1440,
+      "height": 2586,
+      "loaded": true
+    },
+    {
+      "src": "visual/no-results-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/no-results-dark-1440.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/empty-portfolio-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/empty-portfolio-dark-1440.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/disabled-publisher-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/disabled-publisher-dark-1440.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-selected-light-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-selected-light-1440.png",
+      "width": 1440,
+      "height": 2858,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-selected-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-selected-light-390.png",
+      "width": 390,
+      "height": 4421,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-detail-focused-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-detail-focused-light-390.png",
+      "width": 390,
+      "height": 4421,
+      "loaded": true
+    },
+    {
+      "src": "visual/navigation-open-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/navigation-open-light-390.png",
+      "width": 390,
+      "height": 4878,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-market-light-768-viewport.png",
+      "width": 768,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/real-market-light-768.png",
+      "width": 768,
+      "height": 3503,
+      "loaded": true
+    },
+    {
+      "src": "visual/api-outage-light-768-viewport.png",
+      "width": 768,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/api-outage-light-768.png",
+      "width": 768,
+      "height": 3606,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-for-you-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-for-you-dark-1440.png",
+      "width": 1440,
+      "height": 1290,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-portfolio-detail-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-portfolio-detail-dark-1440.png",
+      "width": 1440,
+      "height": 1081,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-pending-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-pending-dark-1440.png",
+      "width": 1440,
+      "height": 1324,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-stale-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-stale-dark-1440.png",
+      "width": 1440,
+      "height": 1328,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-partial-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-partial-dark-1440.png",
+      "width": 1440,
+      "height": 1328,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-unavailable-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-unavailable-dark-1440.png",
+      "width": 1440,
+      "height": 1328,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-selected-light-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-selected-light-1440.png",
+      "width": 1440,
+      "height": 1290,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-selected-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-selected-light-390.png",
+      "width": 390,
+      "height": 2455,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-detail-focused-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-detail-focused-light-390.png",
+      "width": 390,
+      "height": 2455,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-no-results-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/fixture-no-results-light-390.png",
+      "width": 390,
+      "height": 1339,
+      "loaded": true
+    }
+  ],
+  "horizontalOverflow": 0
+}

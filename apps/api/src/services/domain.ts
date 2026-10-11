@@ -882,6 +882,17 @@ export class DomainService {
       total: matches.length,
     });
   }
+  // Read-only relevance scope; existing Decimal replay remains the only position authority.
+  async newsScope(identity: Identity, portfolioId: string) {
+    const { portfolio, data } = await this.state(identity, portfolioId);
+    return {
+      revision: portfolio.revision,
+      instruments: replayLedger(data.records, data.voids)
+        .positions.filter((p) => !decimal(p.quantity).isZero())
+        .map((p) => p.instrumentId)
+        .sort(),
+    };
+  }
   async valuation(identity: Identity, portfolioId: string) {
     const { portfolio, data } = await this.state(identity, portfolioId);
     const projection = replayLedger(data.records, data.voids);

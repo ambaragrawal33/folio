@@ -11,6 +11,7 @@ import { instrumentMaster, marketInstrumentMaster } from '../models/instrument-m
 import { ObservedMarketGateway } from './observations.ts';
 import { JobService } from './runner.ts';
 import { createLogger } from '../config/logger.ts';
+import { NewsService } from '../news/service.ts';
 export async function jobRuntime() {
   const env = parseEnv(process.env);
   if (!env.LOCAL_JOBS_ENABLED || env.DEMO_MODE)
@@ -37,8 +38,11 @@ export async function jobRuntime() {
     const market = new ObservedMarketGateway(dependencies.mongo, upstream, env.LOCAL_FIXTURE_MODE);
     const domain = new DomainService(auth, market);
     await domain.initialize(instrumentMaster);
+    const news = new NewsService(env, domain);
+    await news.initialize();
     const jobs = new JobService(env, domain, market, dependencies.redis, {
       report: (value) => logger.info(value, 'Local job attempt'),
+      news,
     });
     await jobs.initialize();
     return { env, dependencies, logger, jobs, domain, upstream };

@@ -1,0 +1,2 @@
+Mongo writable replica set, multi-document commit/rollback, exact Decimal128 round trip PASS
+OpenAPI 38 auth/demo/fixture/domain/refresh/management/news operations; financial APIs authenticated, no-store; normal demo disabled PASS

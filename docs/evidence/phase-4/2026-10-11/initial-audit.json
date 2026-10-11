@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-10-11T11:30:04.599Z",
+  "results": [
+    {
+      "url": "https://finance.yahoo.com/news/rssindex",
+      "checkedAt": "2026-10-11T11:30:00.734Z",
+      "status": 404,
+      "contentType": "text/html",
+      "etagPresent": false,
+      "lastModifiedPresent": false,
+      "redirect": null,
+      "bytes": 0,
+      "truncated": false,
+      "rssItemTags": 0
+    },
+    {
+      "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+      "checkedAt": "2026-10-11T11:30:01.329Z",
+      "status": 200,
+      "contentType": "application/xml; charset=utf-8",
+      "etagPresent": true,
+      "lastModifiedPresent": false,
+      "redirect": null,
+      "bytes": 7901,
+      "truncated": false,
+      "rssItemTags": 10
+    },
+    {
+      "url": "https://www.investing.com/rss/news.rss",
+      "checkedAt": "2026-10-11T11:30:01.639Z",
+      "status": 200,
+      "contentType": "application/rss+xml",
+      "etagPresent": true,
+      "lastModifiedPresent": true,
+      "redirect": null,
+      "bytes": 4869,
+      "truncated": false,
+      "rssItemTags": 10
+    },
+    {
+      "url": "https://feeds.a.dj.com/rss/RSSMarketsMain.xml",
+      "checkedAt": "2026-10-11T11:30:02.191Z",
+      "status": 200,
+      "contentType": "application/rss+xml;charset=UTF-8",
+      "etagPresent": true,
+      "lastModifiedPresent": true,
+      "redirect": null,
+      "bytes": 12752,
+      "truncated": false,
+      "rssItemTags": 20
+    },
+    {
+      "url": "https://feeds.bloomberg.com/markets/news.rss",
+      "checkedAt": "2026-10-11T11:30:03.475Z",
+      "status": 301,
+      "contentType": "text/html",
+      "etagPresent": false,
+      "lastModifiedPresent": false,
+      "redirect": "https://www.bloomberg.com/feeds/markets/news.rss",
+      "bytes": 0,
+      "truncated": false,
+      "rssItemTags": 0
+    }
+  ],
+  "dependency": {
+    "name": "rss-parser",
+    "version": "3.13.0",
+    "engines": null,
+    "peerDependencies": null,
+    "dependencies": {
+      "xml2js": "^0.5.0",
+      "entities": "^2.0.3"
+    },
+    "types": "index.d.ts",
+    "license": "MIT",
+    "deprecated": null,
+    "osv": {}
+  },
+  "limit": "Read-only reachability/metadata only. No publisher content retained; item-tag count is not parser correctness or rights verification."
+}

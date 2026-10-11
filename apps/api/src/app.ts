@@ -18,6 +18,8 @@ import type { DomainService } from './services/domain.ts';
 import { domainRouter } from './routes/domain.ts';
 import type { JobService } from './jobs/runner.ts';
 import { internalJobsRouter } from './jobs/http.ts';
+import { newsRouter } from './news/routes.ts';
+import type { NewsService } from './news/service.ts';
 export function createApp(
   env: Env,
   dependencies: Dependencies,
@@ -28,6 +30,7 @@ export function createApp(
     cache: CacheStore;
     domain?: DomainService;
     jobs?: JobService;
+    news?: NewsService;
   },
 ) {
   const app = express();
@@ -50,6 +53,8 @@ export function createApp(
   app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '64kb' }));
+  if (authentication?.news)
+    app.use('/api/v1', newsRouter(authentication.news, authentication.cache));
   if (authentication?.domain)
     app.use(
       '/api/v1',

@@ -1,5 +1,21 @@
 # Folio decisions — updated 2026-10-06
 
+## Final local acceptance CLOSED; Phase4 explicitly authorized — 2026-10-11
+
+Implementation within N01/N02/N03: authenticated metadata-only News, signed bounded cursors, current-owned-instrument relevance, fixed disabled-source registry and separate15-minute local News job admission. Existing financial scheduling remains default-OFF and all financial rules/semantics stay binding. These are concrete implementation protections, not new provider rights or production scheduling approval. [Measured verification](PHASE_4_EVIDENCE.md); Phase4 user engineering/visual closure and branch push remain pending under the documented workflow. L03 is a milestone target, not permission to silently choose later financial methodologies.
+
+**N03 — APPROVED:** Add the Federal Reserve Board's official press-release RSS as the initial real macro/policy source, with attributed Board-owned headline/snippet metadata and links retained for 30 days. No third-party material, logos, broad company-news entitlement or paid service is implied. The official feed returned HTTP 200/20 releases; the Board's [reuse policy](https://www.federalreserve.gov/disclaimer.htm) permits copying/distribution of its public-domain information unless otherwise indicated. All named commercial publishers remain disabled. [Actual bounded availability evidence](evidence/phase-4/2026-10-11/fed-feed-probe.json). The user has no existing news-provider account or permission.
+
+**L03 — APPROVED release target:** complete master-plan P0/P1/P2 through separate local milestones, real permitted data in normal operation; AI deferred. Fixtures remain isolated test tools, not finished-product evidence. Public deployment follows full local usability, overriding deployment-first sequencing only; no purchase/production readiness/main merge/methodology/provider-rights waiver. [Milestone scope and required decisions](LOCAL_RELEASE_ROADMAP.md). Current implementation pass remains Phase4 News.
+
+The user APPROVES/CLOSES final integrated engineering/visual acceptance of the currently implemented P0 domain product at d9b1adf26f1d55a160a8c647784aab0d3c725527, normally synchronized to origin. Master-plan P0 and production readiness remain incomplete. Earlier pending-acceptance statements are superseded. No accepted financial/visual semantics change.
+
+**N01 — APPROVED:** For You ranks by number of distinct currently held canonical instruments matched, descending, then publishedAt/id. No holding-value weights, LLM ranking or inferred sentiment. Server ownership/current-position authority remains mandatory.
+
+**N02 — APPROVED:** Yahoo RSS is a candidate for local personal noncommercial use only after feed-specific terms and retention permission are verified. Unverified publishers remain disabled; explicit synthetic news is confined to local/test/demo mode. No paid feed/scraping or implied live/commercial entitlement.
+
+**Phase4 — APPROVED:** Local P0 News ingestion/tagging/authenticated views/search/detail/tests/focused visual review on a dedicated branch. AI/deployment/spending/main merge and financial-engine changes remain unauthorized. [Concrete plan](PHASE_4_PLAN.md).
+
 ## Priority6 CLOSED; final acceptance boundaries — 2026-10-07
 
 The user approves/closes Priority6 at59100275cfc61abf44083b13eb29e478c1e1362c; its single-default, metadata-only rename, strict empty-only deletion, durable retry, immutable history and separate privacy semantics stay binding. The approved Priority1–6 chain is synchronized normally to GitHub without main changes.

@@ -19,6 +19,7 @@ import {
 } from './domain/PortfolioScreens';
 import { usePortfolios } from './domain/client';
 import { LocalFixtureNotice } from './domain/LocalFixtureNotice';
+import { NewsScreen } from './news/NewsScreen';
 function AuthGate({ children }: { children: ReactNode }) {
   const status = useAccess((s) => s.status);
   if (status === 'loading') return <ContentState loading />;
@@ -203,6 +204,8 @@ export function App() {
                   <AuthGate>
                     {item.path === '/settings' ? (
                       <Account />
+                    ) : item.path === '/news' ? (
+                      <NewsScreen />
                     ) : ['/dashboard', '/holdings', '/transactions'].includes(item.path) ? (
                       <PortfolioScreen
                         view={item.path.slice(1) as 'dashboard' | 'holdings' | 'transactions'}

@@ -1,5 +1,13 @@
 # Folio design handoff
 
+## Final integrated review CLOSED; Phase4 inspection — 2026-10-11
+
+Phase4 automated visual verification now covers [22 News states /44 actual captures](PHASE_4_VISUAL_REVIEW.md), including real official content, selection/search/empty/disabled-source views, controlled pending/stale/partial/unavailable/retry, Dark/derived Light/mobile/tablet, focused mobile detail and unchanged inline navigation. Every state0 axe/overflow/independent scrolling; user visual approval is pending. Source News57:335 proportions/title/row geometry are reused. Intentional accessibility differences: established36px DS controls rather than34px prototype tabs, stronger existing Light selected text instead of low-contrast gold, labelled filters/links, keyboard detail focus and explicit status text. New timestamps/rights/relevance/source gates are functional derivations; no sample publisher/relevance/open-market labels are copied as facts. All459 accepted workflow PNGs plus one prior gallery PNG remain unchanged. No Figma write, new palette/token or foundation redesign.
+
+The user APPROVES/CLOSES final72-state/144-capture domain visual acceptance, including Dark and derived Light/mobile/tablet.315 prior PNGs remain protected; these final144 captures are now also accepted baselines. Earlier pending-final-review statements are historical. No foundation/financial visual behavior is reopened.
+
+Connected read-only News57:335 design context AND screenshot inspected with figma-design-to-code. Content57:376; title57:377; tabs57:381–387; search57:388/389;760px feed rows57:390–414;372px detail57:415–423; demo notice57:424/425. [Per-screen plan and deliberate prototype discrepancies](PHASE_4_PLAN.md). Existing source paints/typography are mapped to canonical DS roles, no new palette. Static sample publisher names, High/BTC exposure and Open date labels do not establish runtime sources/relevance/market state. New News empty/error/unavailable/focus and Light/mobile/tablet are derived and await a separate review. No Figma write.
+
 ## Priority6 CLOSED; final integrated visual evidence — 2026-10-07
 
 The user explicitly approves/closes Priority6 engineering and25-state/50-capture visual/product review. Final acceptance makes no UI/Figma/foundation change. Connected read-only contexts/screenshots refreshed10:485,27:390,32:143,47:2,54:50. [72-state/144-capture final pack](FINAL_LOCAL_VISUAL_ACCEPTANCE.md) covers actual fresh-user finance/recovery/privacy and both themes at five widths; all states0 axe/overflow/independent scrolling.315 previously approved PNGs and protected visual/application files remain hash-identical. New evidence is not re-baselining or automatic final user approval.

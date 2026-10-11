@@ -1,6 +1,6 @@
 # Folio
 
-Phase 3 adds owned INR/FIFO portfolios, an immutable Decimal ledger, valuation/coverage, real financial screens and an isolated read-only fixture demo to approved P0 authentication. News, AI and later-tier engines remain unavailable. Phase 3 engineering and visual review are approved; the phase remains open for public deployment and separate operational/provider gates, with no production-readiness claim. [Final visual approval](docs/PHASE_3_VISUAL_APPROVAL.md).
+The implemented P0 domain product is locally verified and user-approved: authentication/privacy, single-portfolio management, canonical discovery, server transaction preview, immutable Decimal/FIFO economics, holdings/lots/activity, valuation/coverage and refresh/recovery. Phase 4 adds authenticated News with permitted real Federal Reserve macro/policy releases and explicit publisher gates; its separate visual review remains pending. AI is deferred. Planned P1/P2 work follows separate milestones in the [local release roadmap](docs/LOCAL_RELEASE_ROADMAP.md). This is not completion of the entire master plan or production readiness; public deployment and operational/provider gates remain deferred.
 
 The [master audit](docs/PHASE_0_EVIDENCE.md), [handoff](docs/DESIGN_HANDOFF.md), [decisions](docs/DECISIONS.md), [Phase 3 evidence](docs/PHASE_3_EVIDENCE.md), [visual review](docs/PHASE_3_VISUAL_REVIEW.md) and [deployment boundary](docs/DEPLOYMENT.md) record requirements, actual verification and limits. Light/mobile are derived; Figma is unchanged.
 
@@ -97,6 +97,10 @@ Audit retention is90 days. JSON/CSV exports include owned public account/audit/d
 GET /health and /ready have /api aliases. Readiness verifies writable Mongo replica set and Redis PING, returning explicit 503 on failure. Production email O04, real HTTPS/trusted-proxy configuration and Safari deployment verification remain pending before public auth. The runtime rejects production startup. No production sender/key or public deployment is configured.
 
 ## Git and phase workflow
+
+For local News ingestion use the existing jobs stack: `docker compose -f docker-compose.yml -f docker-compose.demo.yml -f docker-compose.fixture.yml -f docker-compose.jobs.yml --profile demo --profile fixture up --build -d --wait`. Open `/news` after normal registration/verification/login at5173 for real official releases. Existing fixture5190/demo5180 News is visibly synthetic and isolated. Workers admit bounded News slots every15minutes; financial scheduling stays opt-in/OFF. Check latest reloads stored state, not a publisher request. [Exact source rights, bounds, read contracts and operation](docs/LOCAL_NEWS.md). No paid provider or key is required for the approved Board source; other publishers stay disabled.
+
+News browser tests use new ignored evidence paths. Real-publisher smoke is explicit `FOLIO_E2E_NEWS_LIVE=1` in addition to existing stack flags; reproducible fixture/regression checks do not depend on upstream uptime. In PowerShell set `$env:FOLIO_E2E_NEWS_LIVE='1'`. No source activation follows from a synthetic test pass.
 
 Local P0 refresh/recovery uses the separate `docker-compose.jobs.yml` override and explicitly isolated normal/fixture workers. Scheduling remains opt-in/OFF; demo has no writable worker. See [local jobs](docs/LOCAL_JOBS.md) for bounded refresh/retry, CLI/HMAC operation, rights gates, persistence/recovery and exact commands. Existing API/security/financial boundaries remain unchanged. Live providers and production operations are not activated.
 

@@ -14,6 +14,8 @@ import { instrumentMaster, marketInstrumentMaster } from './models/instrument-ma
 import { LocalFixtureMarketGateway } from './providers/local-fixture.ts';
 import { ObservedMarketGateway } from './jobs/observations.ts';
 import { BullMQJobRunner, StatelessJobRunner, JobService } from './jobs/runner.ts';
+import { NewsService } from './news/service.ts';
+import { Lease } from './jobs/lease.ts';
 let logger: ReturnType<typeof createLogger> | undefined;
 try {
   const env = parseEnv(process.env);
@@ -44,10 +46,38 @@ try {
   const domain = new DomainService(service, market);
   await domain.initialize(instrumentMaster);
   if (env.DEMO_MODE) await seedDemo(env, service, domain);
+  const news = new NewsService(env, domain);
+  await news.initialize();
+  // Explicit fixture/demo modes ingest synthetic RSS, never normal accounts or live providers.
+  if (env.LOCAL_FIXTURE_MODE || env.DEMO_MODE) {
+    const seedLease = new Lease(dependencies.redis, env.CACHE_NAMESPACE + ':jobs:lease:news');
+    const seedSignal = AbortSignal.timeout(5000);
+    if (await seedLease.acquire(7000))
+      try {
+        await news.ingest(
+          {
+            requested: 0,
+            accepted: 0,
+            missing: 0,
+            stale: 0,
+            reused: 0,
+            durationMs: 0,
+            providerMs: 0,
+            lockWaitMs: 0,
+            cleaned: 0,
+          },
+          async () => seedLease.check(seedSignal),
+          seedSignal,
+        );
+      } finally {
+        await seedLease.release();
+      }
+  }
   const jobs =
     market instanceof ObservedMarketGateway
       ? new JobService(env, domain, market, dependencies.redis, {
           report: (value) => logger?.info(value, 'Local job attempt'),
+          news,
         })
       : undefined;
   const runner = jobs
@@ -60,6 +90,7 @@ try {
     service,
     cache: new RedisCache(dependencies.redis),
     domain,
+    news,
     ...(jobs ? { jobs } : {}),
   }).listen(
     env.PORT,

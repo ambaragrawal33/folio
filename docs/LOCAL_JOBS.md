@@ -1,5 +1,7 @@
 # Local P0 jobs and refresh
 
+Phase4 separately adds the `news-ingest` operator job, isolated News lease/publication fences and bounded local 15-minute News admission. The approved three financial/housekeeping job types and default-OFF financial scheduling are preserved. News cleans expired headlines itself; generic housekeeping remains available through its existing CLI/opt-in schedule. No snapshots/backfills/alerts or production scheduler. [News boundaries and operation](LOCAL_NEWS.md). Earlier Priority5-only statements below describe that approved implementation's original scope.
+
 Priority5 only: no production scheduler/deployment, provider activation, snapshots/backfills/alerts, News/AI or portfolio CRUD. Mongo remains the financial authority; Decimal replay, append/void/preview and historical FX rules are unchanged.
 
 ## Operation

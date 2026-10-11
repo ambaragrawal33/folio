@@ -29,14 +29,17 @@ try {
   const beat = setInterval(() => void heartbeat(), 10000);
   let scheduling = false;
   const schedule = async () => {
-    if (scheduling || !runtime.env.LOCAL_JOB_SCHEDULES) return;
+    if (scheduling) return;
     scheduling = true;
     try {
       const minute = Math.floor(Date.now() / 300000),
         hour = Math.floor(Date.now() / 3600000);
-      await runtime.jobs.operator('price-refresh', 'local_' + minute);
-      await runtime.jobs.operator('eod-close-capture', 'local_' + hour);
-      await runtime.jobs.operator('housekeeping', 'local_' + hour);
+      if (runtime.env.LOCAL_JOB_SCHEDULES) {
+        await runtime.jobs.operator('price-refresh', 'local_' + minute);
+        await runtime.jobs.operator('eod-close-capture', 'local_' + hour);
+        await runtime.jobs.operator('housekeeping', 'local_' + hour);
+      }
+      await runtime.jobs.operator('news-ingest', 'local_' + Math.floor(Date.now() / 900000));
     } catch {
       runtime.logger.warn('Local scheduler unavailable; no provider fallback');
     } finally {

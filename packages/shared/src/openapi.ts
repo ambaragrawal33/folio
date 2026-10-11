@@ -4,6 +4,7 @@ import { DecimalString, ErrorEnvelope, HealthResponse, ReadyResponse } from './i
 import { authContracts } from './auth.ts';
 import { domainContracts } from './domain.ts';
 import { JobName, JobRun, OperatorJobRequest } from './jobs.ts';
+import { NewsQuery, NewsDetailQuery, NewsPage, NewsDetail } from './news.ts';
 type OasSchema = NonNullable<
   NonNullable<ReturnType<OpenApiGeneratorV3['generateDocument']>['components']>['schemas']
 >[string];
@@ -288,6 +289,37 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
       503: { description: 'Local operator jobs disabled or storage unavailable' },
     },
   });
+  for (const [path, response] of [
+    ['/api/v1/news', NewsPage],
+    ['/api/v1/news/{articleId}', NewsDetail],
+  ] as const) {
+    registry.registerPath({
+      method: 'get',
+      path,
+      summary: path.endsWith('}')
+        ? 'Attributed news detail with owned relevance'
+        : 'Bounded news feed and owned relevance',
+      description:
+        'Authenticated no-store read-only news. Strict view/query/source/portfolioId/cursor/limit filters; default20/max30. Owned scope enforced; signed10-minute cursor binds owner/auth version, query and portfolio revision and snapshot time. Changed/expired/tampered cursor409. Only permitted headline/snippet searched, never full text. Live sources default disabled until feed-specific display/retention rights verified. Synthetic feeds only in explicit isolated local/test/demo modes. Per-user/IP Redis limit60/minute; source failure retains valid prior headlines and reports unavailable/stale state. No sentiment/LLM ranking.',
+      security: [{ bearerAuth: [] }],
+      request: {
+        query: path.endsWith('}') ? NewsDetailQuery : NewsQuery,
+        ...(path.endsWith('}') ? { params: z.object({ articleId: z.string() }) } : {}),
+      },
+      responses: {
+        200: {
+          description: 'News and source provenance',
+          content: { 'application/json': { schema: schemaFor(response) } },
+        },
+        400: { description: 'Strict query validation' },
+        401: { description: 'Authentication required' },
+        404: { description: 'Unknown/unowned/unavailable resource' },
+        409: { description: 'Cursor changed or expired; restart first page' },
+        429: { description: 'Bounded authenticated request limit' },
+        503: { description: 'Security/storage unavailable' },
+      },
+    });
+  }
   const error = {
     description: 'Redacted error',
     content: { 'application/json': { schema: ErrorEnvelope } },

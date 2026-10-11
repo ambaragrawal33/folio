@@ -1,0 +1,11 @@
+{
+  "inspectionDate": "2026-10-12",
+  "method": "git ls-remote origin refs/heads/main refs/heads/codex/phase-3-domain refs/heads/codex/phase-4-news",
+  "main": "18223b68caf90235b59fabbfb3924140580d79b6",
+  "approvedDomainRemote": "d9b1adf26f1d55a160a8c647784aab0d3c725527",
+  "phase4RemoteExists": false,
+  "phase4LocalBranch": "codex/phase-4-news",
+  "push": "Not authorized before Phase4 review under repository workflow",
+  "merge": "Not performed",
+  "forcePush": "Not performed"
+}

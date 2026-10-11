@@ -16,6 +16,7 @@ import { marketSession } from '../providers/calendars.ts';
 import { jobModels, publicRun, emptyStats } from './models.ts';
 import type { ObservedMarketGateway } from './observations.ts';
 import { Lease, JobFailure } from './lease.ts';
+import type { NewsService } from '../news/service.ts';
 export const jobPayload = z.strictObject({ runId: z.string().regex(/^[a-f0-9]{64}$/) });
 const terminal: JobRun['state'][] = ['completed', 'degraded', 'unavailable', 'failed', 'cancelled'];
 export interface JobRunner {
@@ -48,6 +49,7 @@ export class JobService {
     stats: JobStats;
     error: string | null;
   }) => void;
+  private readonly news: NewsService | undefined;
   constructor(
     env: Env,
     domain: DomainService,
@@ -59,6 +61,7 @@ export class JobService {
       leaseMs?: number;
       report?: JobService['report'];
       isolatedTestNamespace?: string;
+      news?: NewsService;
     } = {},
   ) {
     this.env = env;
@@ -78,6 +81,7 @@ export class JobService {
     this.timeoutMs = options.timeoutMs ?? 15000;
     this.leaseMs = options.leaseMs ?? 20000;
     this.report = options.report ?? (() => {});
+    this.news = options.news;
     if (this.leaseMs <= this.timeoutMs) throw new Error('Job lease must exceed execution deadline');
   }
   attach(runner: JobRunner) {
@@ -284,7 +288,13 @@ export class JobService {
     if (!JobName.safeParse(found.name).success) throw new JobFailure('SCOPE_UNAVAILABLE');
     const lease = new Lease(
       this.redis,
-      this.namespace + ':jobs:lease:' + (found.name === 'housekeeping' ? 'housekeeping' : 'market'),
+      this.namespace +
+        ':jobs:lease:' +
+        (found.name === 'housekeeping'
+          ? 'housekeeping'
+          : found.name === 'news-ingest'
+            ? 'news'
+            : 'market'),
     );
     const controller = new AbortController(),
       stats = emptyStats(),
@@ -340,8 +350,13 @@ export class JobService {
     });
     const work = async () => {
       await guard();
-      if (run.name === 'housekeeping') await this.housekeeping(stats, guard);
-      else {
+      if (run.name === 'housekeeping') {
+        await this.housekeeping(stats, guard);
+        await this.news?.housekeeping(stats, guard);
+      } else if (run.name === 'news-ingest') {
+        if (!this.news) throw new JobFailure('SCOPE_UNAVAILABLE');
+        await this.news.ingest(stats, guard, controller.signal);
+      } else {
         const instruments = await this.targets(run);
         await guard();
         if (run.name === 'price-refresh')

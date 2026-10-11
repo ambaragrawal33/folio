@@ -1,0 +1,464 @@
+[
+  {
+    "name": "real-market-dark-1440",
+    "mode": "Real Federal Reserve feed",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "real-detail-dark-1440",
+    "mode": "Real Federal Reserve feed",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "real-search-dark-1440",
+    "mode": "Real Federal Reserve feed",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "no-results-dark-1440",
+    "mode": "Real query; no fabricated headlines",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "empty-portfolio-dark-1440",
+    "mode": "Real no-owned-match state",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "disabled-publisher-dark-1440",
+    "mode": "Actual disabled publisher",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "real-selected-light-1440",
+    "mode": "Real Federal Reserve feed",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "real-selected-light-390",
+    "mode": "Real Federal Reserve feed",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 0,
+      "height": 844,
+      "document": 390,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "real-detail-focused-light-390",
+    "mode": "Real Federal Reserve detail; focused below the feed in document flow",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 3521,
+      "height": 844,
+      "document": 390,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "navigation-open-light-390",
+    "mode": "Real account; unchanged inline navigation",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 0,
+      "height": 844,
+      "document": 390,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "real-market-light-768",
+    "mode": "Real Federal Reserve feed",
+    "geometry": {
+      "viewport": 768,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 768,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "api-outage-light-768",
+    "mode": "Explicit browser fault injection; retained real headlines",
+    "geometry": {
+      "viewport": 768,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 768,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-for-you-dark-1440",
+    "mode": "Isolated synthetic pipeline/owned relevance",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-portfolio-detail-dark-1440",
+    "mode": "Isolated synthetic owned relevance",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-pending-dark-1440",
+    "mode": "Explicit browser delayed-response test",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-stale-dark-1440",
+    "mode": "Explicit isolated synthetic status injection",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-partial-dark-1440",
+    "mode": "Explicit isolated synthetic status injection",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-unavailable-dark-1440",
+    "mode": "Explicit isolated synthetic status injection",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-selected-light-1440",
+    "mode": "Isolated synthetic pipeline",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-selected-light-390",
+    "mode": "Isolated synthetic pipeline",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 0,
+      "height": 844,
+      "document": 390,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-detail-focused-light-390",
+    "mode": "Isolated synthetic owned relevance; focused detail in document flow",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 1603,
+      "height": 844,
+      "document": 390,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "fixture-no-results-light-390",
+    "mode": "Isolated synthetic query",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 0,
+      "height": 844,
+      "document": 390,
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  }
+]

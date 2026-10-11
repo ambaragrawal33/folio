@@ -1,0 +1,7 @@
+$ node scripts/verify-dependencies.mjs
+{
+  "node": "v24.19.0",
+  "packages": 503,
+  "peerEdges": 80,
+  "failures": []
+}

@@ -1,0 +1,104 @@
+{
+  "checkedAt": "2026-10-11T19:57:27.641Z",
+  "result": [
+    {
+      "dbName": "folio",
+      "articles": 17,
+      "sources": [
+        "federal-reserve"
+      ],
+      "modes": [
+        false
+      ],
+      "sourceState": [
+        {
+          "_id": "federal-reserve",
+          "accepted": 18,
+          "checkedAt": "2026-10-11T19:47:58.799Z",
+          "error": null,
+          "fetchedAt": "2026-10-11T19:47:58.799Z",
+          "rejected": 0
+        }
+      ],
+      "latestNewsJob": [
+        {
+          "attempts": 1,
+          "error": null,
+          "name": "news-ingest",
+          "state": "completed",
+          "stats": {
+            "requested": 1,
+            "accepted": 1,
+            "missing": 0,
+            "stale": 0,
+            "reused": 0,
+            "durationMs": 497.9841389991343,
+            "providerMs": 457.4338180013001,
+            "lockWaitMs": 1.0269519984722137,
+            "cleaned": 0
+          }
+        }
+      ]
+    },
+    {
+      "dbName": "folio_local_fixture",
+      "articles": 5,
+      "sources": [
+        "local-fixture"
+      ],
+      "modes": [
+        true
+      ],
+      "sourceState": [
+        {
+          "_id": "local-fixture",
+          "accepted": 5,
+          "checkedAt": "2026-10-11T19:49:38.292Z",
+          "error": null,
+          "fetchedAt": "2026-10-11T19:49:38.292Z",
+          "rejected": 0
+        }
+      ],
+      "latestNewsJob": [
+        {
+          "attempts": 1,
+          "error": null,
+          "name": "news-ingest",
+          "state": "completed",
+          "stats": {
+            "requested": 1,
+            "accepted": 1,
+            "missing": 0,
+            "stale": 0,
+            "reused": 0,
+            "durationMs": 104.55542500317097,
+            "providerMs": 53.94877099990845,
+            "lockWaitMs": 2.7410049997270107,
+            "cleaned": 0
+          }
+        }
+      ]
+    },
+    {
+      "dbName": "folio_demo",
+      "articles": 5,
+      "sources": [
+        "local-fixture"
+      ],
+      "modes": [
+        true
+      ],
+      "sourceState": [
+        {
+          "_id": "local-fixture",
+          "accepted": 5,
+          "checkedAt": "2026-10-11T13:28:02.490Z",
+          "error": null,
+          "fetchedAt": "2026-10-11T13:28:02.490Z",
+          "rejected": 0
+        }
+      ],
+      "latestNewsJob": []
+    }
+  ]
+}

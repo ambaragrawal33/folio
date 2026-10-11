@@ -1,0 +1,593 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.release
+#1 transferring dockerfile: 2.09kB 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df
+#2 DONE 2.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 185B 0.0s done
+#3 DONE 0.0s
+
+#4 [build 1/9] FROM docker.io/library/node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df
+#4 resolve docker.io/library/node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df 0.1s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 94.52kB 0.1s done
+#5 DONE 0.1s
+
+#6 [build 2/9] WORKDIR /workspace
+#6 CACHED
+
+#7 [build 3/9] RUN npm install --global pnpm@11.19.0
+#7 CACHED
+
+#8 [production-dependencies 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#8 DONE 0.1s
+
+#9 [build 4/9] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+#9 DONE 0.1s
+
+#10 [production-dependencies 5/7] COPY apps/api/package.json ./apps/api/package.json
+#10 DONE 0.1s
+
+#11 [build 5/9] COPY packages ./packages
+#11 DONE 0.2s
+
+#12 [production-dependencies 6/7] COPY packages/shared/package.json ./packages/shared/package.json
+#12 DONE 0.1s
+
+#13 [build 6/9] COPY apps ./apps
+#13 DONE 0.4s
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 ...
+
+#15 [build 7/9] COPY scripts ./scripts
+#15 DONE 0.1s
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 4.432 Scope: all 5 workspace projects
+#16 4.779 ? Verifying lockfile against supply-chain policies (554 entries)...
+#16 4.845 Lockfile is up to date, resolution step is skipped
+#16 5.497 Progress: resolved 1, reused 0, downloaded 0, added 0
+#16 6.442 Packages: +503
+#16 6.442 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#16 6.854 Progress: resolved 503, reused 0, downloaded 0, added 0
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 4.874 Scope: all 3 workspace projects
+#14 5.214 ? Verifying lockfile against supply-chain policies (554 entries)...
+#14 5.269 Lockfile is up to date, resolution step is skipped
+#14 5.764 Progress: resolved 1, reused 0, downloaded 0, added 0
+#14 6.109 Packages: +180
+#14 6.109 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#14 7.096 Progress: resolved 180, reused 0, downloaded 0, added 0
+#14 8.131 Progress: resolved 180, reused 0, downloaded 1, added 0
+#14 8.831 Packages are hard linked from the content-addressable store to the virtual store.
+#14 8.831   Content-addressable store is at: /workspace/.pnpm-store/v11
+#14 8.831   Virtual store is at:             node_modules/.pnpm
+#14 9.192 Progress: resolved 180, reused 0, downloaded 15, added 13
+#14 10.21 [WARN] Tarball download average speed 22 KiB/s (size 46 KiB) is below 50 KiB/s: https://registry.npmjs.org/@asteasolutions/zod-to-openapi/-/zod-to-openapi-9.1.0.tgz (GET)
+#14 10.28 [WARN] Tarball download average speed 8 KiB/s (size 9 KiB) is below 50 KiB/s: https://registry.npmjs.org/denque/-/denque-2.1.0.tgz (GET)
+#14 10.30 Progress: resolved 180, reused 0, downloaded 25, added 24
+#14 10.69 [WARN] Tarball download average speed 3 KiB/s (size 6 KiB) is below 50 KiB/s: https://registry.npmjs.org/cors/-/cors-2.8.6.tgz (GET)
+#14 10.85 [WARN] Tarball download average speed 4 KiB/s (size 7 KiB) is below 50 KiB/s: https://registry.npmjs.org/cross-env/-/cross-env-10.1.0.tgz (GET)
+#14 10.90 [WARN] Tarball download average speed 2 KiB/s (size 5 KiB) is below 50 KiB/s: https://registry.npmjs.org/serve-static/-/serve-static-2.2.1.tgz (GET)
+#14 11.31 Progress: resolved 180, reused 0, downloaded 46, added 45
+#14 11.35 [WARN] Tarball download average speed 11 KiB/s (size 18 KiB) is below 50 KiB/s: https://registry.npmjs.org/@pinojs/redact/-/redact-0.4.0.tgz (GET)
+#14 11.66 [WARN] Tarball download average speed 5 KiB/s (size 8 KiB) is below 50 KiB/s: https://registry.npmjs.org/pino-abstract-transport/-/pino-abstract-transport-3.0.0.tgz (GET)
+#14 11.67 [WARN] Tarball download average speed 30 KiB/s (size 61 KiB) is below 50 KiB/s: https://registry.npmjs.org/node-addon-api/-/node-addon-api-8.9.2.tgz (GET)
+#14 12.33 Progress: resolved 180, reused 0, downloaded 56, added 55
+#14 12.41 [WARN] Tarball download average speed 8 KiB/s (size 8 KiB) is below 50 KiB/s: https://registry.npmjs.org/depd/-/depd-2.0.0.tgz (GET)
+#14 12.45 [WARN] Tarball download average speed 7 KiB/s (size 13 KiB) is below 50 KiB/s: https://registry.npmjs.org/debug/-/debug-4.4.3.tgz (GET)
+#14 12.62 [WARN] Tarball download average speed 4 KiB/s (size 5 KiB) is below 50 KiB/s: https://registry.npmjs.org/node-abort-controller/-/node-abort-controller-3.1.1.tgz (GET)
+#14 12.77 [WARN] Tarball download average speed 5 KiB/s (size 22 KiB) is below 50 KiB/s: https://registry.npmjs.org/express/-/express-5.2.1.tgz (GET)
+#14 12.82 [WARN] Tarball download average speed 32 KiB/s (size 161 KiB) is below 50 KiB/s: https://registry.npmjs.org/ioredis/-/ioredis-6.0.0.tgz (GET)
+#14 12.93 [WARN] Tarball download average speed 8 KiB/s (size 15 KiB) is below 50 KiB/s: https://registry.npmjs.org/kareem/-/kareem-3.4.0.tgz (GET)
+#14 13.05 [WARN] Tarball download average speed 2 KiB/s (size 8 KiB) is below 50 KiB/s: https://registry.npmjs.org/@ioredis/commands/-/commands-2.0.0.tgz (GET)
+#14 13.36 Progress: resolved 180, reused 0, downloaded 70, added 70
+#14 14.36 Progress: resolved 180, reused 0, downloaded 71, added 71
+#14 14.62 [WARN] Tarball download average speed 7 KiB/s (size 13 KiB) is below 50 KiB/s: https://registry.npmjs.org/mpath/-/mpath-0.9.0.tgz (GET)
+#14 14.79
+#14 14.79    ╭──────────────────────────────────────────╮
+#14 14.79    │                                          │
+#14 14.79    │   Update available! 11.19.0 → 12.11.2.   │
+#14 14.79    │   Changelog: https://pnpm.io/v/12.11.2   │
+#14 14.79    │     To update, run: pnpm add -g pnpm     │
+#14 14.79    │                                          │
+#14 14.79    ╰──────────────────────────────────────────╯
+#14 14.79
+#14 15.36 Progress: resolved 180, reused 0, downloaded 93, added 93
+#14 15.84 [WARN] Tarball download average speed 3 KiB/s (size 12 KiB) is below 50 KiB/s: https://registry.npmjs.org/xml2js/-/xml2js-0.5.0.tgz (GET)
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 8.260 Progress: resolved 503, reused 0, downloaded 1, added 0
+#16 9.294 Progress: resolved 503, reused 0, downloaded 7, added 0
+#16 10.26 [WARN] Tarball download average speed 1 KiB/s (size 2 KiB) is below 50 KiB/s: https://registry.npmjs.org/@types/xml2js/-/xml2js-0.4.14.tgz (GET)
+#16 10.29 Progress: resolved 503, reused 0, downloaded 14, added 0
+#16 11.33 [WARN] Tarball download average speed 14 KiB/s (size 22 KiB) is below 50 KiB/s: https://registry.npmjs.org/zustand/-/zustand-5.0.15.tgz (GET)
+#16 11.36 Progress: resolved 503, reused 0, downloaded 19, added 0
+#16 11.42 [WARN] Tarball download average speed 3 KiB/s (size 5 KiB) is below 50 KiB/s: https://registry.npmjs.org/@tailwindcss/vite/-/vite-4.3.3.tgz (GET)
+#16 11.73 [WARN] Tarball download average speed 4 KiB/s (size 14 KiB) is below 50 KiB/s: https://registry.npmjs.org/dotenv/-/dotenv-18.0.5.tgz (GET)
+#16 12.00 [WARN] Tarball download average speed 11 KiB/s (size 47 KiB) is below 50 KiB/s: https://registry.npmjs.org/jose/-/jose-6.2.12.tgz (GET)
+#16 12.08 [WARN] Tarball download average speed 25 KiB/s (size 27 KiB) is below 50 KiB/s: https://registry.npmjs.org/undici-types/-/undici-types-7.24.6.tgz (GET)
+#16 12.25 [WARN] Tarball download average speed 15 KiB/s (size 30 KiB) is below 50 KiB/s: https://registry.npmjs.org/aria-query/-/aria-query-5.3.0.tgz (GET)
+#16 12.35 Packages are hard linked from the content-addressable store to the virtual store.
+#16 12.35   Content-addressable store is at: /workspace/.pnpm-store/v11
+#16 12.35   Virtual store is at:             node_modules/.pnpm
+#16 12.38 Progress: resolved 503, reused 0, downloaded 34, added 3
+#16 12.50 [WARN] Tarball download average speed 27 KiB/s (size 57 KiB) is below 50 KiB/s: https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.5.16.tgz (GET)
+#16 12.72 [WARN] Tarball download average speed 34 KiB/s (size 141 KiB) is below 50 KiB/s: https://registry.npmjs.org/@hookform/resolvers/-/resolvers-5.9.1.tgz (GET)
+#16 13.46 Progress: resolved 503, reused 0, downloaded 47, added 34
+#16 14.48
+#16 14.48    ╭──────────────────────────────────────────╮
+#16 14.48    │                                          │
+#16 14.48    │   Update available! 11.19.0 → 12.11.2.   │
+#16 14.48    │   Changelog: https://pnpm.io/v/12.11.2   │
+#16 14.48    │     To update, run: pnpm add -g pnpm     │
+#16 14.48    │                                          │
+#16 14.48    ╰──────────────────────────────────────────╯
+#16 14.48
+#16 14.48 Progress: resolved 503, reused 0, downloaded 59, added 59
+#16 14.79 [WARN] Tarball download average speed 46 KiB/s (size 73 KiB) is below 50 KiB/s: https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.5.tgz (GET)
+#16 15.03 [WARN] Request took 10105ms: https://registry.npmjs.org/@bramus%2Fspecificity
+#16 15.50 Progress: resolved 503, reused 0, downloaded 73, added 73
+#16 15.51 [WARN] Request took 10471ms: https://registry.npmjs.org/@ioredis%2Fcommands
+#16 15.79 [WARN] Tarball download average speed 3 KiB/s (size 22 KiB) is below 50 KiB/s: https://registry.npmjs.org/express/-/express-5.2.1.tgz (GET)
+#16 15.80 [WARN] Tarball download average speed 33 KiB/s (size 71 KiB) is below 50 KiB/s: https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.12.2.tgz (GET)
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 16.40 Progress: resolved 180, reused 0, downloaded 99, added 97
+#14 17.42 Progress: resolved 180, reused 0, downloaded 110, added 110
+#14 17.47 [WARN] Tarball download average speed 17 KiB/s (size 28 KiB) is below 50 KiB/s: https://registry.npmjs.org/xmlbuilder/-/xmlbuilder-11.0.1.tgz (GET)
+#14 18.11 [WARN] Tarball download average speed 2 KiB/s (size 22 KiB) is below 50 KiB/s: https://registry.npmjs.org/helmet/-/helmet-8.3.0.tgz (GET)
+#14 20.83 Progress: resolved 180, reused 0, downloaded 116, added 114
+#14 21.48 [WARN] Tarball download average speed 38 KiB/s (size 212 KiB) is below 50 KiB/s: https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz (GET)
+#14 21.60 [WARN] Tarball download average speed 24 KiB/s (size 109 KiB) is below 50 KiB/s: https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz (GET)
+#14 21.90 [WARN] Tarball download average speed 3 KiB/s (size 20 KiB) is below 50 KiB/s: https://registry.npmjs.org/@mongodb-js/saslprep/-/saslprep-1.5.5.tgz (GET)
+#14 21.93 [WARN] Tarball download average speed 7 KiB/s (size 68 KiB) is below 50 KiB/s: https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz (GET)
+#14 22.00 [WARN] Tarball download average speed 2 KiB/s (size 23 KiB) is below 50 KiB/s: https://registry.npmjs.org/fetch-mock-cache/-/fetch-mock-cache-3.1.0.tgz (GET)
+#14 22.08 [WARN] Tarball download average speed 5 KiB/s (size 23 KiB) is below 50 KiB/s: https://registry.npmjs.org/eventsource/-/eventsource-3.0.7.tgz (GET)
+#14 22.12 Progress: resolved 180, reused 0, downloaded 117, added 116
+#14 22.45 [WARN] Request took 11861ms: https://registry.npmjs.org/@types%2Fbody-parser
+#14 22.47 [WARN] Tarball download average speed 17 KiB/s (size 155 KiB) is below 50 KiB/s: https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.0.2.tgz (GET)
+#14 22.55 [WARN] Tarball download average speed 1 KiB/s (size 18 KiB) is below 50 KiB/s: https://registry.npmjs.org/pino-http/-/pino-http-11.0.0.tgz (GET)
+#14 22.67 [WARN] Request took 13589ms: https://registry.npmjs.org/@rolldown%2Fbinding-win32-arm64-msvc
+#14 22.87 [WARN] Request took 13406ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-arm64-gnu
+#14 23.28 Progress: resolved 180, reused 0, downloaded 141, added 139
+#14 23.28 [WARN] Request took 13832ms: https://registry.npmjs.org/@tailwindcss%2Foxide-freebsd-x64
+#14 23.71 [WARN] Request took 14393ms: https://registry.npmjs.org/@tailwindcss%2Foxide-darwin-arm64
+#14 23.81 [WARN] Request took 10321ms: https://registry.npmjs.org/@types%2Freact
+#14 23.87 [WARN] Tarball download average speed 1 KiB/s (size 28 KiB) is below 50 KiB/s: https://registry.npmjs.org/semver/-/semver-7.8.5.tgz (GET)
+#14 24.28 Progress: resolved 180, reused 0, downloaded 157, added 156
+#14 24.31 [WARN] Tarball download average speed 28 KiB/s (size 479 KiB) is below 50 KiB/s: https://registry.npmjs.org/yahoo-finance2/-/yahoo-finance2-4.0.2.tgz (GET)
+#14 24.90 [WARN] Request took 10305ms: https://registry.npmjs.org/@typescript-eslint%2Fproject-service
+#14 25.29 Progress: resolved 180, reused 0, downloaded 167, added 166
+#14 25.44 [WARN] Tarball download average speed 4 KiB/s (size 69 KiB) is below 50 KiB/s: https://registry.npmjs.org/sift/-/sift-17.1.3.tgz (GET)
+#14 25.98 [WARN] Request took 20443ms: https://registry.npmjs.org/@playwright%2Ftest
+#14 26.56 Progress: resolved 180, reused 0, downloaded 170, added 169
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 16.27 [WARN] Tarball download average speed 12 KiB/s (size 49 KiB) is below 50 KiB/s: https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz (GET)
+#16 16.28 [WARN] Tarball download average speed 41 KiB/s (size 339 KiB) is below 50 KiB/s: https://registry.npmjs.org/nodemailer/-/nodemailer-10.0.14.tgz (GET)
+#16 16.51 Progress: resolved 503, reused 0, downloaded 82, added 82
+#16 17.54 Progress: resolved 503, reused 0, downloaded 86, added 86
+#16 18.24 [WARN] Tarball download average speed 7 KiB/s (size 77 KiB) is below 50 KiB/s: https://registry.npmjs.org/lossless-json/-/lossless-json-4.3.1.tgz (GET)
+#16 18.64 Progress: resolved 503, reused 0, downloaded 88, added 88
+#16 19.78 [WARN] Tarball download average speed 41 KiB/s (size 63 KiB) is below 50 KiB/s: https://registry.npmjs.org/@asamuzakjp/dom-selector/-/dom-selector-9.2.3.tgz (GET)
+#16 20.05 Progress: resolved 503, reused 0, downloaded 90, added 88
+#16 20.52 [WARN] Tarball download average speed 26 KiB/s (size 327 KiB) is below 50 KiB/s: https://registry.npmjs.org/fast-check/-/fast-check-4.10.2.tgz (GET)
+#16 20.52 [WARN] Tarball download average speed 30 KiB/s (size 162 KiB) is below 50 KiB/s: https://registry.npmjs.org/esquery/-/esquery-1.7.0.tgz (GET)
+#16 21.15 Progress: resolved 503, reused 0, downloaded 97, added 93
+#16 22.18 Progress: resolved 503, reused 0, downloaded 109, added 109
+#16 23.25 Progress: resolved 503, reused 0, downloaded 114, added 112
+#16 23.38 [WARN] Tarball download average speed 1 KiB/s (size 18 KiB) is below 50 KiB/s: https://registry.npmjs.org/pino-http/-/pino-http-11.0.0.tgz (GET)
+#16 24.04 [WARN] Tarball download average speed 43 KiB/s (size 613 KiB) is below 50 KiB/s: https://registry.npmjs.org/axe-core/-/axe-core-4.13.0.tgz (GET)
+#16 24.29 Progress: resolved 503, reused 0, downloaded 119, added 115
+#16 24.87 [WARN] Tarball download average speed 38 KiB/s (size 572 KiB) is below 50 KiB/s: https://registry.npmjs.org/vite/-/vite-8.3.2.tgz (GET)
+#16 24.91 [WARN] Request took 10618ms: https://registry.npmjs.org/@types%2Fdeep-eql
+#16 25.09 [WARN] Tarball download average speed 19 KiB/s (size 54 KiB) is below 50 KiB/s: https://registry.npmjs.org/parse5/-/parse5-8.0.1.tgz (GET)
+#16 25.35 [WARN] Request took 12266ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-x64-musl
+#16 25.40 [WARN] Request took 20439ms: https://registry.npmjs.org/@csstools%2Fcss-tokenizer
+#16 25.50 Progress: resolved 503, reused 0, downloaded 135, added 128
+#16 25.55 [WARN] Request took 12333ms: https://registry.npmjs.org/@tanstack%2Freact-query
+#16 25.57 [WARN] Request took 20567ms: https://registry.npmjs.org/@fontsource%2Fibm-plex-mono
+#16 25.77 [WARN] Request took 10600ms: https://registry.npmjs.org/@types%2Fnodemailer
+#16 26.00 [WARN] Request took 20942ms: https://registry.npmjs.org/@jridgewell%2Fresolve-uri
+#16 26.28 [WARN] Request took 13959ms: https://registry.npmjs.org/@rolldown%2Fbinding-linux-arm-gnueabihf
+#16 26.34 [WARN] Tarball download average speed 28 KiB/s (size 527 KiB) is below 50 KiB/s: https://registry.npmjs.org/bullmq/-/bullmq-6.3.11.tgz (GET)
+#16 26.39 [WARN] Request took 13469ms: https://registry.npmjs.org/@tailwindcss%2Foxide-freebsd-x64
+#16 26.53 [WARN] Request took 13608ms: https://registry.npmjs.org/@tailwindcss%2Foxide-darwin-x64
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 26.98 [WARN] Request took 11644ms: https://registry.npmjs.org/@vitest%2Fcoverage-v8
+#14 27.54 [WARN] Request took 18079ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-arm-gnueabihf
+#14 27.61 Progress: resolved 180, reused 0, downloaded 171, added 171
+#14 32.44 [WARN] Tarball download average speed 3 KiB/s (size 27 KiB) is below 50 KiB/s: https://registry.npmjs.org/object-inspect/-/object-inspect-1.13.4.tgz (GET)
+#14 33.22 Progress: resolved 180, reused 0, downloaded 172, added 171
+#14 33.23 [WARN] Tarball download average speed 30 KiB/s (size 601 KiB) is below 50 KiB/s: https://registry.npmjs.org/@modelcontextprotocol/sdk/-/sdk-1.32.0.tgz (GET)
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 26.56 Progress: resolved 503, reused 0, downloaded 152, added 152
+#16 26.60 [WARN] Request took 11083ms: https://registry.npmjs.org/@types%2Freact-dom
+#16 27.08 [WARN] Request took 14059ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-arm64-musl
+#16 27.23 [WARN] Tarball download average speed 43 KiB/s (size 417 KiB) is below 50 KiB/s: https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz (GET)
+#16 27.38 [WARN] Request took 14485ms: https://registry.npmjs.org/@tailwindcss%2Foxide-darwin-arm64
+#16 28.95 [WARN] Tarball download average speed 39 KiB/s (size 309 KiB) is below 50 KiB/s: https://registry.npmjs.org/css-tree/-/css-tree-3.2.1.tgz (GET)
+#16 28.98 Progress: resolved 503, reused 0, downloaded 164, added 164
+#16 32.53 [WARN] Tarball download average speed 3 KiB/s (size 34 KiB) is below 50 KiB/s: https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz (GET)
+#16 32.53 Progress: resolved 503, reused 0, downloaded 165, added 164
+#16 32.55 [WARN] Request took 10187ms: https://registry.npmjs.org/ansi-styles
+#16 32.69 [WARN] Request took 15053ms: https://registry.npmjs.org/@asamuzakjp%2Fcss-color
+#16 32.70 [WARN] Request took 10428ms: https://registry.npmjs.org/ansi-regex
+#16 32.95 [WARN] Tarball download average speed 28 KiB/s (size 589 KiB) is below 50 KiB/s: https://registry.npmjs.org/jsdom/-/jsdom-30.1.1.tgz (GET)
+#16 32.98 [WARN] Request took 10533ms: https://registry.npmjs.org/aria-query
+#16 33.07 [WARN] Tarball download average speed 27 KiB/s (size 677 KiB) is below 50 KiB/s: https://registry.npmjs.org/vitest/-/vitest-5.0.3.tgz (GET)
+#16 33.18 [WARN] Request took 11000ms: https://registry.npmjs.org/acorn
+#16 33.39 [WARN] Request took 17603ms: https://registry.npmjs.org/@types%2Freact
+#16 33.59 Progress: resolved 503, reused 0, downloaded 183, added 178
+#16 33.70 [WARN] Tarball download average speed 44 KiB/s (size 457 KiB) is below 50 KiB/s: https://registry.npmjs.org/undici/-/undici-8.11.2.tgz (GET)
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 34.30 Progress: resolved 180, reused 0, downloaded 172, added 172
+#14 34.48 [WARN] Tarball download average speed 49 KiB/s (size 985 KiB) is below 50 KiB/s: https://registry.npmjs.org/luxon/-/luxon-3.7.2.tgz (GET)
+#14 34.73 [WARN] Request took 21484ms: https://registry.npmjs.org/@types%2Fnode
+#14 35.57 Progress: resolved 180, reused 0, downloaded 173, added 172
+#14 36.72 Progress: resolved 180, reused 0, downloaded 173, added 173
+#14 37.79 Progress: resolved 180, reused 0, downloaded 175, added 175
+#14 38.40 [WARN] Tarball download average speed 0 KiB/s (size 3 KiB) is below 50 KiB/s: https://registry.npmjs.org/vary/-/vary-1.1.2.tgz (GET)
+#14 38.66 [WARN] Tarball download average speed 30 KiB/s (size 665 KiB) is below 50 KiB/s: https://registry.npmjs.org/tldts/-/tldts-7.4.16.tgz (GET)
+#14 38.72 [WARN] Request took 33198ms: https://registry.npmjs.org/@modelcontextprotocol%2Fsdk
+#14 38.79 Progress: resolved 180, reused 0, downloaded 177, added 177
+#14 38.93 [WARN] Request took 16437ms: https://registry.npmjs.org/bullmq
+#14 39.83 Progress: resolved 180, reused 0, downloaded 178, added 178
+#14 40.37 [WARN] Tarball download average speed 0 KiB/s (size 9 KiB) is below 50 KiB/s: https://registry.npmjs.org/pino-std-serializers/-/pino-std-serializers-7.1.0.tgz (GET)
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 34.63 Progress: resolved 503, reused 0, downloaded 197, added 193
+#16 35.77 [WARN] Tarball download average speed 31 KiB/s (size 69 KiB) is below 50 KiB/s: https://registry.npmjs.org/sift/-/sift-17.1.3.tgz (GET)
+#16 36.17 Progress: resolved 503, reused 0, downloaded 200, added 197
+#16 36.79 [WARN] Request took 11215ms: https://registry.npmjs.org/bare-fs
+#16 36.81 [WARN] Request took 10329ms: https://registry.npmjs.org/cacheable
+#16 36.82 [WARN] Request took 10214ms: https://registry.npmjs.org/camelcase
+#16 36.95 [WARN] Request took 10944ms: https://registry.npmjs.org/brace-expansion
+#16 37.12 [WARN] Request took 11427ms: https://registry.npmjs.org/bare-stream
+#16 37.16 [WARN] Request took 10494ms: https://registry.npmjs.org/cluster-key-slot
+#16 37.22 Progress: resolved 503, reused 0, downloaded 213, added 212
+#16 37.42 [WARN] Request took 10813ms: https://registry.npmjs.org/chai
+#16 37.45 [WARN] Request took 11573ms: https://registry.npmjs.org/body-parser
+#16 37.47 [WARN] Request took 11684ms: https://registry.npmjs.org/bare-url
+#16 37.58 [WARN] Request took 16292ms: https://registry.npmjs.org/@typescript-eslint%2Ftsconfig-utils
+#16 37.63 [WARN] Request took 24582ms: https://registry.npmjs.org/@tailwindcss%2Foxide-win32-x64-msvc
+#16 37.81 [WARN] Request took 15612ms: https://registry.npmjs.org/ajv
+#16 37.83 [WARN] Request took 16676ms: https://registry.npmjs.org/@typescript-eslint%2Fproject-service
+#16 37.93 [WARN] Request took 11912ms: https://registry.npmjs.org/bson
+#16 38.01 [WARN] Request took 24992ms: https://registry.npmjs.org/@tailwindcss%2Foxide-linux-arm-gnueabihf
+#16 38.22 Progress: resolved 503, reused 0, downloaded 233, added 232
+#16 38.39 [WARN] Request took 25252ms: https://registry.npmjs.org/@tailwindcss%2Foxide
+#16 38.77 [WARN] Request took 12715ms: https://registry.npmjs.org/bullmq
+#16 39.27 [WARN] Request took 24143ms: https://registry.npmjs.org/@types%2Fnode
+#16 39.41 Progress: resolved 503, reused 0, downloaded 246, added 246
+#16 39.43 [WARN] Tarball download average speed 22 KiB/s (size 55 KiB) is below 50 KiB/s: https://registry.npmjs.org/decimal.js-light/-/decimal.js-light-2.5.1.tgz (GET)
+#16 39.78 [WARN] Tarball download average speed 1 KiB/s (size 46 KiB) is below 50 KiB/s: https://registry.npmjs.org/@asteasolutions/zod-to-openapi/-/zod-to-openapi-9.1.0.tgz (GET)
+#16 40.56 Progress: resolved 503, reused 0, downloaded 261, added 261
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 41.70 Progress: resolved 180, reused 0, downloaded 179, added 179
+#14 41.80 [WARN] Request took 17790ms: https://registry.npmjs.org/cookiejar
+#14 41.86 [WARN] Tarball download average speed 0 KiB/s (size 13 KiB) is below 50 KiB/s: https://registry.npmjs.org/router/-/router-2.2.0.tgz (GET)
+#14 41.96 Progress: resolved 180, reused 0, downloaded 180, added 180, done
+#14 43.70 [WARN] Request took 17709ms: https://registry.npmjs.org/es-toolkit
+#14 48.73 [WARN] Request took 33907ms: https://registry.npmjs.org/@typescript-eslint%2Ftype-utils
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 41.53 Progress: resolved 503, reused 0, downloaded 286, added 285
+#16 41.77 [WARN] Tarball download average speed 0 KiB/s (size 22 KiB) is below 50 KiB/s: https://registry.npmjs.org/helmet/-/helmet-8.3.0.tgz (GET)
+#16 42.56 Progress: resolved 503, reused 0, downloaded 309, added 309
+#16 43.56 Progress: resolved 503, reused 0, downloaded 329, added 326
+#16 44.63 Progress: resolved 503, reused 0, downloaded 351, added 347
+#16 45.74 Progress: resolved 503, reused 0, downloaded 360, added 355
+#16 47.56 Progress: resolved 503, reused 0, downloaded 364, added 355
+#16 48.46 [WARN] Tarball download average speed 12 KiB/s (size 27 KiB) is below 50 KiB/s: https://registry.npmjs.org/object-inspect/-/object-inspect-1.13.4.tgz (GET)
+#16 48.46 [WARN] Tarball download average speed 47 KiB/s (size 121 KiB) is below 50 KiB/s: https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.26.0.tgz (GET)
+#16 48.47 [WARN] Tarball download average speed 34 KiB/s (size 87 KiB) is below 50 KiB/s: https://registry.npmjs.org/magic-string/-/magic-string-0.30.21.tgz (GET)
+#16 48.48 [WARN] Tarball download average speed 30 KiB/s (size 294 KiB) is below 50 KiB/s: https://registry.npmjs.org/@babel/types/-/types-7.29.8.tgz (GET)
+#16 49.01 Progress: resolved 503, reused 0, downloaded 388, added 359
+#16 49.15 [WARN] Request took 11292ms: https://registry.npmjs.org/esrecurse
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 49.93 [WARN] Request took 32900ms: https://registry.npmjs.org/axe-core
+#14 50.10 [WARN] Request took 10076ms: https://registry.npmjs.org/zod
+#14 50.19 [WARN] Request took 35266ms: https://registry.npmjs.org/@typescript-eslint%2Futils
+#14 50.25 [WARN] Request took 11957ms: https://registry.npmjs.org/tldts-core
+#14 50.31 [WARN] Request took 15319ms: https://registry.npmjs.org/react-hook-form
+#14 50.78 [WARN] Request took 12463ms: https://registry.npmjs.org/tldts
+#14 54.73 [WARN] Request took 15651ms: https://registry.npmjs.org/which
+#14 55.17 [WARN] Request took 20158ms: https://registry.npmjs.org/react-is
+#14 55.67 [WARN] Request took 16733ms: https://registry.npmjs.org/vitest
+#14 56.92
+#14 56.92 devDependencies: skipped
+#14 56.92
+#14 57.82 [WARN] Request took 19179ms: https://registry.npmjs.org/typescript-eslint
+#14 58.25 [WARN] Request took 19396ms: https://registry.npmjs.org/vite
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 50.20 Progress: resolved 503, reused 0, downloaded 429, added 400
+#16 52.23 Progress: resolved 503, reused 0, downloaded 438, added 409
+#16 52.68 [WARN] Tarball download average speed 10 KiB/s (size 24 KiB) is below 50 KiB/s: https://registry.npmjs.org/@cacheable/memory/-/memory-2.2.0.tgz (GET)
+#16 52.71 [WARN] Tarball download average speed 28 KiB/s (size 82 KiB) is below 50 KiB/s: https://registry.npmjs.org/ip-address/-/ip-address-10.7.3.tgz (GET)
+#16 53.31 Progress: resolved 503, reused 0, downloaded 442, added 416
+#16 54.66 Progress: resolved 503, reused 0, downloaded 463, added 424
+#16 54.85 [WARN] Tarball download average speed 29 KiB/s (size 1376 KiB) is below 50 KiB/s: https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz (GET)
+#16 54.93 [WARN] Tarball download average speed 18 KiB/s (size 26 KiB) is below 50 KiB/s: https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz (GET)
+#16 56.02 Progress: resolved 503, reused 0, downloaded 473, added 439
+#16 57.13 Progress: resolved 503, reused 0, downloaded 485, added 443
+#16 57.38 [WARN] Request took 15945ms: https://registry.npmjs.org/hono
+#16 58.75 [WARN] Request took 13703ms: https://registry.npmjs.org/lint-staged
+#16 58.86 Progress: resolved 503, reused 0, downloaded 499, added 455
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 59.72 [WARN] Request took 44769ms: https://registry.npmjs.org/@typescript-eslint%2Fvisitor-keys
+#14 59.95 [WARN] Request took 21201ms: https://registry.npmjs.org/use-sync-external-store
+#14 60.53 [WARN] Request took 25558ms: https://registry.npmjs.org/react-dom
+#14 61.02 [WARN] Request took 25601ms: https://registry.npmjs.org/react
+#14 61.15 [WARN] Request took 46476ms: https://registry.npmjs.org/@typescript-eslint%2Fscope-manager
+#14 61.42 [WARN] Request took 24407ms: https://registry.npmjs.org/scheduler
+#14 62.48 [WARN] Request took 47983ms: https://registry.npmjs.org/@typescript-eslint%2Fparser
+#14 62.53 [WARN] Request took 24434ms: https://registry.npmjs.org/tailwindcss
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 60.00 Progress: resolved 503, reused 0, downloaded 499, added 473
+#16 60.23 [WARN] Request took 10666ms: https://registry.npmjs.org/nanoid
+#16 60.45 [WARN] Request took 35046ms: https://registry.npmjs.org/axe-core
+#16 60.54 [WARN] Request took 18396ms: https://registry.npmjs.org/ip-address
+#16 60.60 [WARN] Request took 14918ms: https://registry.npmjs.org/mdn-data
+#16 60.75 [WARN] Request took 11183ms: https://registry.npmjs.org/msgpackr
+#16 61.01 Progress: resolved 503, reused 0, downloaded 500, added 500
+#16 61.37 [WARN] Request took 40081ms: https://registry.npmjs.org/@typescript-eslint%2Ftype-utils
+#16 64.34 [WARN] Request took 14930ms: https://registry.npmjs.org/mongodb-memory-server-core
+#16 72.27 [WARN] GET https://registry.npmjs.org/@bcoe%2Fv8-coverage error (23). Will retry in 10 seconds. 2 retries left.
+#16 72.28 [WARN] Request took 11503ms: https://registry.npmjs.org/teex
+#16 72.30 [WARN] Request took 11634ms: https://registry.npmjs.org/string-argv
+#16 72.39 [WARN] Request took 11473ms: https://registry.npmjs.org/tough-cookie-file-store
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 72.80 [WARN] GET https://registry.npmjs.org/@fontsource%2Fibm-plex-mono error (23). Will retry in 10 seconds. 2 retries left.
+#14 72.80 [WARN] GET https://registry.npmjs.org/@ioredis%2Fcommands error (23). Will retry in 10 seconds. 2 retries left.
+#14 74.62 [WARN] Request took 60200ms: https://registry.npmjs.org/@typescript-eslint%2Feslint-plugin
+#14 74.82 [WARN] Request took 59932ms: https://registry.npmjs.org/@typescript-eslint%2Ftypescript-estree
+#14 75.09 [WARN] GET https://registry.npmjs.org/@typescript-eslint%2Ftypes error (23). Will retry in 10 seconds. 2 retries left.
+#14 75.24 [WARN] Request took 24850ms: https://registry.npmjs.org/react-hook-form
+#14 76.20 [WARN] Request took 37552ms: https://registry.npmjs.org/typescript
+#14 77.45 [WARN] Request took 42476ms: https://registry.npmjs.org/playwright-core
+#14 77.65 [WARN] Request took 42731ms: https://registry.npmjs.org/playwright
+#14 ...
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 72.41 Progress: resolved 503, reused 0, downloaded 501, added 500
+#16 72.50 [WARN] Tarball download average speed 0 KiB/s (size 6 KiB) is below 50 KiB/s: https://registry.npmjs.org/swagger-ui-express/-/swagger-ui-express-5.0.1.tgz (GET)
+#16 72.59 [WARN] GET https://registry.npmjs.org/@cacheable%2Fmemory error (23). Will retry in 10 seconds. 2 retries left.
+#16 72.61 [WARN] GET https://registry.npmjs.org/@csstools%2Fcss-syntax-patches-for-csstree error (23). Will retry in 10 seconds. 2 retries left.
+#16 72.67 [WARN] Request took 11773ms: https://registry.npmjs.org/toidentifier
+#16 72.68 [WARN] Request took 11897ms: https://registry.npmjs.org/text-decoder
+#16 72.69 [WARN] Request took 11792ms: https://registry.npmjs.org/tinyrainbow
+#16 72.69 [WARN] Request took 12995ms: https://registry.npmjs.org/side-channel-list
+#16 72.75 [WARN] Request took 11969ms: https://registry.npmjs.org/tapable
+#16 72.75 [WARN] Request took 11693ms: https://registry.npmjs.org/tr46
+#16 72.75 [WARN] Request took 11899ms: https://registry.npmjs.org/tinyexec
+#16 72.75 [WARN] Request took 12142ms: https://registry.npmjs.org/source-map-js
+#16 72.75 [WARN] Request took 11617ms: https://registry.npmjs.org/type-check
+#16 72.78 [WARN] Request took 11936ms: https://registry.npmjs.org/tiny-invariant
+#16 73.10 Progress: resolved 503, reused 0, downloaded 503, added 503, done
+#16 73.23 [WARN] Request took 56720ms: https://registry.npmjs.org/@types%2Fuse-sync-external-store
+#16 73.29 [WARN] Request took 12531ms: https://registry.npmjs.org/tar-stream
+#16 73.30 [WARN] Request took 12585ms: https://registry.npmjs.org/swagger-ui-express
+#16 73.31 [WARN] Request took 12469ms: https://registry.npmjs.org/tinybench
+#16 73.31 [WARN] Request took 12356ms: https://registry.npmjs.org/tough-cookie
+#16 73.31 [WARN] Request took 13764ms: https://registry.npmjs.org/serve-static
+#16 73.32 [WARN] Request took 12211ms: https://registry.npmjs.org/tslib
+#16 73.35 [WARN] Request took 12514ms: https://registry.npmjs.org/thread-stream
+#16 73.36 [WARN] Request took 12678ms: https://registry.npmjs.org/superagent
+#16 75.21 [WARN] Request took 25719ms: https://registry.npmjs.org/mongodb-memory-server
+#16 75.36 [WARN] Request took 14708ms: https://registry.npmjs.org/streamx
+#16 75.38 [WARN] Request took 21166ms: https://registry.npmjs.org/pino
+#16 75.40 [WARN] Request took 14707ms: https://registry.npmjs.org/supertest
+#16 75.43 [WARN] Request took 14336ms: https://registry.npmjs.org/ts-api-utils
+#16 75.51 [WARN] Request took 15340ms: https://registry.npmjs.org/sift
+#16 75.60 [WARN] Request took 38015ms: https://registry.npmjs.org/es-toolkit
+#16 76.40 [WARN] Request took 15683ms: https://registry.npmjs.org/swagger-ui-dist
+#16 76.64 [WARN] Request took 18581ms: https://registry.npmjs.org/recharts
+#16 76.85 [WARN] Request took 55374ms: https://registry.npmjs.org/@typescript-eslint%2Futils
+#16 77.22 [WARN] Request took 55774ms: https://registry.npmjs.org/@typescript-eslint%2Ftypes
+#16 77.27 [WARN] Request took 19218ms: https://registry.npmjs.org/react-router-dom
+#16 77.66 [WARN] Request took 19604ms: https://registry.npmjs.org/react-router
+#16 77.71 [WARN] Request took 18946ms: https://registry.npmjs.org/rolldown
+#16 78.03 [WARN] Request took 28543ms: https://registry.npmjs.org/mongodb
+#16 78.34 [WARN] Request took 17451ms: https://registry.npmjs.org/tldts-core
+#16 78.48 [WARN] Request took 17582ms: https://registry.npmjs.org/tldts
+#16 78.86 [WARN] Request took 57321ms: https://registry.npmjs.org/@typescript-eslint%2Fvisitor-keys
+#16 78.94 [WARN] Request took 14604ms: https://registry.npmjs.org/typescript-eslint
+#16 79.17 [WARN] GET https://registry.npmjs.org/@typescript-eslint%2Feslint-plugin error (23). Will retry in 10 seconds. 2 retries left.
+#16 79.21 [WARN] Request took 21691ms: https://registry.npmjs.org/react-hook-form
+#16 79.31 [WARN] Request took 21785ms: https://registry.npmjs.org/react-is
+#16 79.53 [WARN] Request took 20036ms: https://registry.npmjs.org/scheduler
+#16 79.60 [WARN] Request took 58440ms: https://registry.npmjs.org/@typescript-eslint%2Fscope-manager
+#16 79.64 [WARN] Request took 21586ms: https://registry.npmjs.org/react
+#16 79.70 [WARN] Request took 22204ms: https://registry.npmjs.org/react-dom
+#16 79.90 [WARN] Request took 59827ms: https://registry.npmjs.org/@typescript-eslint%2Fparser
+#16 80.23 [WARN] Request took 19481ms: https://registry.npmjs.org/tailwindcss
+#16 80.31 [WARN] Request took 58851ms: https://registry.npmjs.org/@typescript-eslint%2Ftypescript-estree
+#16 80.99 [WARN] Request took 25722ms: https://registry.npmjs.org/playwright
+#16 81.81 [WARN] Request took 26712ms: https://registry.npmjs.org/playwright-core
+#16 ...
+
+#14 [production-dependencies 7/7] RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+#14 86.18 ✓ Lockfile passes supply-chain policies (554 entries in 1m 20.9s)
+#14 86.37 Done in 1m 24.2s using pnpm v11.19.0
+#14 DONE 89.4s
+
+#16 [build 8/9] RUN pnpm install --frozen-lockfile
+#16 90.11 ✓ Lockfile passes supply-chain policies (554 entries in 1m 25.3s)
+#16 90.26 .../argon2@0.45.1/node_modules/argon2 install$ cross-env ZERO_AR_DATE=1 node-gyp-build
+#16 91.25 .../argon2@0.45.1/node_modules/argon2 install: Done
+#16 93.59
+#16 93.59 devDependencies:
+#16 93.59 + @axe-core/playwright 4.13.0
+#16 93.59 + @playwright/test 1.63.0
+#16 93.59 + @testing-library/dom 10.4.2
+#16 93.59 + @testing-library/react 16.3.3
+#16 93.59 + @types/node 24.19.1
+#16 93.59 + @vitest/coverage-v8 5.0.3
+#16 93.59 + eslint 10.12.0
+#16 93.59 + husky 9.1.7
+#16 93.59 + jsdom 30.1.1
+#16 93.59 + lint-staged 17.6.0
+#16 93.59 + prettier 3.9.9
+#16 93.59 + semver 7.8.5
+#16 93.59 + typescript 6.0.3
+#16 93.59 + typescript-eslint 8.71.0
+#16 93.59 + vitest 5.0.3
+#16 93.59
+#16 93.68 . prepare$ husky
+#16 93.90 . prepare: HUSKY=0 skip install
+#16 93.90 . prepare: Done
+#16 94.83 Done in 1m 33.2s using pnpm v11.19.0
+#16 DONE 96.7s
+
+#17 [build 9/9] RUN pnpm tokens:check && pnpm --filter @folio/shared build && pnpm --filter @folio/api build && pnpm --filter @folio/web build
+#17 4.731 $ node packages/design-tokens/scripts/sync.mjs --check
+#17 4.902 Figma token check: 40 canonical variables, 8 text styles, 119 states, both themes
+#17 6.172 $ tsc -p tsconfig.json
+#17 ...
+
+#18 [api-runtime 2/5] WORKDIR /workspace/apps/api
+#18 CACHED
+
+#19 [api-runtime 3/5] COPY --from=production-dependencies --chown=node:node /workspace /workspace
+#19 ...
+
+#17 [build 9/9] RUN pnpm tokens:check && pnpm --filter @folio/shared build && pnpm --filter @folio/api build && pnpm --filter @folio/web build
+#17 19.18 $ tsc -p tsconfig.json
+#17 ...
+
+#19 [api-runtime 3/5] COPY --from=production-dependencies --chown=node:node /workspace /workspace
+#19 DONE 11.8s
+
+#17 [build 9/9] RUN pnpm tokens:check && pnpm --filter @folio/shared build && pnpm --filter @folio/api build && pnpm --filter @folio/web build
+#17 46.28 $ tsc --noEmit && vite build
+#17 65.83 vite v8.3.2 building client environment for production...
+#17 65.86 transforming...
+#17 67.36 ✓ 206 modules transformed.
+#17 67.75 rendering chunks...
+#17 68.01 computing gzip size...
+#17 68.04 dist/index.html                                                     0.44 kB │ gzip:   0.28 kB
+#17 68.04 dist/assets/inter-vietnamese-400-normal-DMkecbls.woff2              4.97 kB
+#17 68.04 dist/assets/inter-vietnamese-600-normal-Cc8MFFhd.woff2              5.10 kB
+#17 68.04 dist/assets/inter-vietnamese-500-normal-DOriooB6.woff2              5.11 kB
+#17 68.04 dist/assets/inter-greek-ext-400-normal-DGGRlc-M.woff2               5.26 kB
+#17 68.04 dist/assets/inter-greek-ext-500-normal-C4iEst2y.woff2               5.42 kB
+#17 68.04 dist/assets/inter-greek-ext-600-normal-DRtmH8MT.woff2               5.43 kB
+#17 68.04 dist/assets/ibm-plex-mono-vietnamese-500-normal-C8zxqsMH.woff       5.61 kB
+#17 68.04 dist/assets/ibm-plex-mono-vietnamese-400-normal-DDuiU_S-.woff       5.62 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BIfNGwUT.woff     5.77 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff     5.82 kB
+#17 68.04 dist/assets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2      5.86 kB
+#17 68.04 dist/assets/ibm-plex-mono-vietnamese-500-normal-DZ4AoWbu.woff2      6.04 kB
+#17 68.04 dist/assets/inter-vietnamese-400-normal-Bbgyi5SW.woff               6.50 kB
+#17 68.04 dist/assets/inter-vietnamese-500-normal-mJboJaSs.woff               6.59 kB
+#17 68.04 dist/assets/inter-vietnamese-600-normal-BuLX-rYi.woff               6.64 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2    6.91 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BqneJy0T.woff2    6.97 kB
+#17 68.04 dist/assets/inter-greek-ext-400-normal-KugGGMne.woff                7.06 kB
+#17 68.04 dist/assets/inter-greek-ext-500-normal-2j5mBUwD.woff                7.19 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff         7.20 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-500-normal-Ael50iVv.woff         7.20 kB
+#17 68.04 dist/assets/inter-greek-ext-600-normal-B8X0CLgF.woff                7.21 kB
+#17 68.04 dist/assets/inter-cyrillic-400-normal-obahsSVq.woff2                7.71 kB
+#17 68.04 dist/assets/inter-greek-400-normal-B4URO6DV.woff2                   7.77 kB
+#17 68.04 dist/assets/inter-cyrillic-500-normal-BasfLYem.woff2                7.90 kB
+#17 68.04 dist/assets/inter-greek-500-normal-BIZE56-Y.woff2                   7.92 kB
+#17 68.04 dist/assets/inter-greek-600-normal-plRanbMR.woff2                   7.94 kB
+#17 68.04 dist/assets/inter-cyrillic-600-normal-CWCymEST.woff2                7.97 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2        8.35 kB
+#17 68.04 dist/assets/ibm-plex-mono-cyrillic-500-normal-Bq9vWWag.woff2        8.46 kB
+#17 68.04 dist/assets/inter-cyrillic-400-normal-HOLc17fK.woff                 9.78 kB
+#17 68.04 dist/assets/inter-greek-400-normal-q2sYcFCs.woff                    9.92 kB
+#17 68.04 dist/assets/inter-cyrillic-600-normal-4D_pXhcN.woff                 9.93 kB
+#17 68.04 dist/assets/inter-cyrillic-500-normal-CxZf_p3X.woff                 9.94 kB
+#17 68.04 dist/assets/inter-greek-500-normal-Xzm54t5V.woff                    9.98 kB
+#17 68.04 dist/assets/inter-greek-600-normal-BZpKdvQh.woff                   10.03 kB
+#17 68.04 dist/assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2           10.23 kB
+#17 68.04 dist/assets/inter-cyrillic-ext-500-normal-B0yAr1jD.woff2           10.43 kB
+#17 68.04 dist/assets/inter-cyrillic-ext-600-normal-Dfes3d0z.woff2           10.48 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-ext-400-normal-D3D2R8hC.woff       11.76 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-ext-500-normal-CZ70TYgx.woff       11.76 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff           13.14 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-500-normal-CB9ihrfo.woff           13.15 kB
+#17 68.04 dist/assets/inter-cyrillic-ext-400-normal-DQukG94-.woff            13.33 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2      13.34 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-ext-500-normal-CAhNIIs5.woff2      13.43 kB
+#17 68.04 dist/assets/inter-cyrillic-ext-500-normal-BmqWE9Dz.woff            13.45 kB
+#17 68.04 dist/assets/inter-cyrillic-ext-600-normal-Bcila6Z-.woff            13.46 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2          14.70 kB
+#17 68.04 dist/assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2          14.88 kB
+#17 68.04 dist/assets/inter-latin-400-normal-C38fXH4l.woff2                  23.66 kB
+#17 68.04 dist/assets/inter-latin-500-normal-Cerq10X2.woff2                  24.27 kB
+#17 68.04 dist/assets/inter-latin-600-normal-LgqL8muc.woff2                  24.45 kB
+#17 68.04 dist/assets/inter-latin-400-normal-CyCys3Eg.woff                   30.69 kB
+#17 68.04 dist/assets/inter-latin-600-normal-CiBQ2DWP.woff                   31.26 kB
+#17 68.04 dist/assets/inter-latin-500-normal-BL9OpVg8.woff                   31.28 kB
+#17 68.04 dist/assets/inter-latin-ext-400-normal-C1nco2VV.woff2              35.00 kB
+#17 68.04 dist/assets/inter-latin-ext-500-normal-CV4jyFjo.woff2              36.02 kB
+#17 68.04 dist/assets/inter-latin-ext-600-normal-D2bJ5OIk.woff2              36.26 kB
+#17 68.04 dist/assets/inter-latin-ext-400-normal-77YHD8bZ.woff               47.56 kB
+#17 68.04 dist/assets/inter-latin-ext-500-normal-BxGbmqWO.woff               48.49 kB
+#17 68.04 dist/assets/inter-latin-ext-600-normal-CIVaiw4L.woff               48.66 kB
+#17 68.04 dist/assets/index-CVQvjBF7.css                                    102.43 kB │ gzip:  12.51 kB
+#17 68.04 dist/assets/index-DnS5aik3.js                                     595.57 kB │ gzip: 177.87 kB
+#17 68.04
+#17 68.04 [plugin builtin:vite-reporter]
+#17 68.04 (!) Some chunks are larger than 500 kB after minification. Consider:
+#17 68.04 - Using dynamic import() to code-split the application
+#17 68.04 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#17 68.04 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#17 68.05 ✓ built in 2.22s
+#17 DONE 68.2s
+
+#20 [api-runtime 4/5] COPY --from=build --chown=node:node /workspace/apps/api/dist ./dist
+#20 DONE 0.5s
+
+#21 [api-runtime 5/5] COPY --from=build --chown=node:node /workspace/packages/shared/dist /workspace/packages/shared/dist
+#21 DONE 0.1s
+
+#22 exporting to image
+#22 exporting layers
+#22 exporting layers 7.4s done
+#22 exporting manifest sha256:63d6362c73cdfa62e61d7897767a7cbdca1fad150d100190257864a32c468204 0.0s done
+#22 exporting config sha256:5d30ac04ffa5d24797df2d271c68870f4531f4b84b7d49bdcb0ab10ef7c23b3b 0.0s done
+#22 exporting attestation manifest sha256:a7ae779c89d7a3cb749ccb3be6b8cffef30f67604f9711969bafbbc78206169c 0.0s done
+#22 exporting manifest list sha256:fe784bb4829197d48c32d0560399a6a1c655cb38bfa851229afa9789363ef2ae
+#22 exporting manifest list sha256:fe784bb4829197d48c32d0560399a6a1c655cb38bfa851229afa9789363ef2ae 0.1s done
+#22 naming to docker.io/library/folio-api-release:phase4 0.0s done
+#22 unpacking to docker.io/library/folio-api-release:phase4
+#22 unpacking to docker.io/library/folio-api-release:phase4 4.9s done
+#22 DONE 12.6s

@@ -1,5 +1,7 @@
 # Final local acceptance — automated PASS; user review pending
 
+**Subsequent user decision: APPROVED / CLOSED.** The product owner explicitly accepted the complete engineering, financial, performance, clean-checkout and 72-state/144-capture domain acceptance. The dated execution record below remains historical; News is now separately authorized as Phase 4, AI is deferred, and production/market-provider gates remain unresolved. No acceptance capture or application baseline has been changed.
+
 Authorized scope: integrated verification of the currently implemented P0 domain product, not complete master-plan P0 (News, read-only AI and deployment remain separately unauthorized). Starting branch `codex/phase-3-domain`, local/remote HEAD `59100275cfc61abf44083b13eb29e478c1e1362c`, clean working tree; main `18223b68caf90235b59fabbfb3924140580d79b6` unchanged. Priority6 engineering and25-state/50-capture visual review are now explicitly APPROVED/CLOSED; Priorities1–6 remain protected.
 
 ## Execution plan and boundaries

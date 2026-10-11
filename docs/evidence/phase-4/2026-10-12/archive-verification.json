@@ -1,0 +1,188 @@
+{
+  "checkedAt": "2026-10-11T20:11:19.785Z",
+  "reason": "Public Figma source-ID heuristic and two Square-token-shaped strings in base64 image bytes are false positives; no real credentials. Source metadata uses its public URL. MIME base64 wrapping uses20 characters; decoded captures remain byte-identical. Scanner configuration unchanged.",
+  "decodedImagesVerified": 44,
+  "hashes": [
+    {
+      "name": "fixture-no-results-light-390.png",
+      "sha256": "c96c4598adcdd45435ed6433db6da07b3a90672bfaf717fa53247a32f0cd0da7"
+    },
+    {
+      "name": "fixture-no-results-light-390-viewport.png",
+      "sha256": "7ea2ac369759c4787e481411c877ef79b9bf9a127c92918523c5b2f084639bfa"
+    },
+    {
+      "name": "fixture-detail-focused-light-390.png",
+      "sha256": "a4449be37457629f164c32e8129741976034204703a558f7f1d67904e8f6d67a"
+    },
+    {
+      "name": "fixture-detail-focused-light-390-viewport.png",
+      "sha256": "296e20e7d98fd8387c24430266e3d5fc9f9aeb537e1beef01dd752e70cef9d4d"
+    },
+    {
+      "name": "fixture-selected-light-390.png",
+      "sha256": "408e7a381291151e9008cbddce885a37df08d3d59065974c29ceb48e671c1240"
+    },
+    {
+      "name": "fixture-selected-light-390-viewport.png",
+      "sha256": "e45efcfa3d4c76b18552b6a7c802d301e691c74df79ae513fc88132b9c834bc5"
+    },
+    {
+      "name": "fixture-selected-light-1440.png",
+      "sha256": "76a38c07c2f43593dbfbb6ef77cd0f4a19ed34d694bc13581775380b9dcfdca7"
+    },
+    {
+      "name": "fixture-selected-light-1440-viewport.png",
+      "sha256": "74c5a0926f392944d12ecc580ea97ce10303a8e93049fd1cb27afe0541b245c1"
+    },
+    {
+      "name": "fixture-unavailable-dark-1440.png",
+      "sha256": "49a627348207395643a0c719844dfc9a98411928fc1c71d5ce5e22a01341c1b3"
+    },
+    {
+      "name": "fixture-unavailable-dark-1440-viewport.png",
+      "sha256": "79831449b9f5223cd689fed6e28aa7a975a07c1f48b81e472b7fe188d6f3549f"
+    },
+    {
+      "name": "fixture-partial-dark-1440.png",
+      "sha256": "49a627348207395643a0c719844dfc9a98411928fc1c71d5ce5e22a01341c1b3"
+    },
+    {
+      "name": "fixture-partial-dark-1440-viewport.png",
+      "sha256": "79831449b9f5223cd689fed6e28aa7a975a07c1f48b81e472b7fe188d6f3549f"
+    },
+    {
+      "name": "fixture-stale-dark-1440.png",
+      "sha256": "49a627348207395643a0c719844dfc9a98411928fc1c71d5ce5e22a01341c1b3"
+    },
+    {
+      "name": "fixture-stale-dark-1440-viewport.png",
+      "sha256": "79831449b9f5223cd689fed6e28aa7a975a07c1f48b81e472b7fe188d6f3549f"
+    },
+    {
+      "name": "fixture-pending-dark-1440.png",
+      "sha256": "6fa0097c84c563649c6bb78c6ececed1fd9ea2b30e280e1ae67000b7dd9349ed"
+    },
+    {
+      "name": "fixture-pending-dark-1440-viewport.png",
+      "sha256": "1c6d414cf1b3daf13340d1223cf4b5b8a8b94e5436e7d658c25ff1982f2785b9"
+    },
+    {
+      "name": "fixture-portfolio-detail-dark-1440.png",
+      "sha256": "32e37b3e8bb8f2b97af5739992b3d5f82eea56aa64ef25130e3d77959c13e331"
+    },
+    {
+      "name": "fixture-portfolio-detail-dark-1440-viewport.png",
+      "sha256": "a9d17b3b5f332d78364581593af0988560daca257fc9285e7b301ab1dbca14c4"
+    },
+    {
+      "name": "fixture-for-you-dark-1440.png",
+      "sha256": "1249592816231f3e3dd9931265f7839406dec59cc82e2ba579cabda824629a59"
+    },
+    {
+      "name": "fixture-for-you-dark-1440-viewport.png",
+      "sha256": "dcdd0c989d2d82a902ff0abd4dc6cb0d92a6e268a129cacf10f2af20b2de171e"
+    },
+    {
+      "name": "api-outage-light-768.png",
+      "sha256": "d649ad971c6bbf8d46d976c23bc7c34aafa0150303bc39e4cb62962110e2b0cd"
+    },
+    {
+      "name": "api-outage-light-768-viewport.png",
+      "sha256": "23afbc2e262ad902f16efbeae7f406d63890d6137401e9e68834e449d9f14003"
+    },
+    {
+      "name": "real-market-light-768.png",
+      "sha256": "fc93932b2463b90f2ee67492f591a293608fd6aeaa619316a4566f8e0ef1763c"
+    },
+    {
+      "name": "real-market-light-768-viewport.png",
+      "sha256": "37a045465abeb1826a6be7229efbb1cdf2fcfd07a6b5b61e4517767ae0d94cf1"
+    },
+    {
+      "name": "navigation-open-light-390.png",
+      "sha256": "185f2fd75ec5a282b9140c9257912940c33332adb03fcd2d3bb7a02346aeb627"
+    },
+    {
+      "name": "navigation-open-light-390-viewport.png",
+      "sha256": "f178db03e7e691e2ff57e1644e9de63350ede89f9e2ecc2303a3c18bf8b775fc"
+    },
+    {
+      "name": "real-detail-focused-light-390.png",
+      "sha256": "6a659297d9255f502efbff47a96b3cef7373218324274cf95146c80881f03b16"
+    },
+    {
+      "name": "real-detail-focused-light-390-viewport.png",
+      "sha256": "d9ccb365472839fe4b0eb16ec5c775f75b4d52db9705ad474530d54c0761aa79"
+    },
+    {
+      "name": "real-selected-light-390.png",
+      "sha256": "c95aa2e704eaec1479af7cf35a2a8a533d26defb9fcb6fc85e810aedd9da81a9"
+    },
+    {
+      "name": "real-selected-light-390-viewport.png",
+      "sha256": "b42ba601825868757ad593c4be056b9e107ce10643a1c24702872afd60e17329"
+    },
+    {
+      "name": "real-selected-light-1440.png",
+      "sha256": "ad8e3f2df03cdde797e961015544f2449a961c417e2f8a91e401ffd585e6a57f"
+    },
+    {
+      "name": "real-selected-light-1440-viewport.png",
+      "sha256": "8f664b1f7fa839089207d69f64f109282bf3c8e1ff470e0bd7eb77f607e0d46a"
+    },
+    {
+      "name": "disabled-publisher-dark-1440.png",
+      "sha256": "3b0b170399d401d38679a783a7651a2c52803255eea072d60936fe70e26acbcf"
+    },
+    {
+      "name": "disabled-publisher-dark-1440-viewport.png",
+      "sha256": "d8c923f46b057002f2ffdd1ffcafbee48b17ce8bd3313e6c9c195fea3be997dc"
+    },
+    {
+      "name": "empty-portfolio-dark-1440.png",
+      "sha256": "b56f481da0658455ce5be017cf02766e0e89cff87cd3e25001a679a66f9a5bc2"
+    },
+    {
+      "name": "empty-portfolio-dark-1440-viewport.png",
+      "sha256": "02e8727037f101e1902adde0d574024a479a9f98094cdf4c756678ffdb63dcb5"
+    },
+    {
+      "name": "no-results-dark-1440.png",
+      "sha256": "7b0e0aedb7214e77c0e82d3ec86df9eed52337f9eda95aa41c3d81cfe8f6569d"
+    },
+    {
+      "name": "no-results-dark-1440-viewport.png",
+      "sha256": "a7be26ed1e1a4fbb2b92ab7ea5ee9cd3c9ed37a0a50461292513aa6d2b86dde3"
+    },
+    {
+      "name": "real-search-dark-1440.png",
+      "sha256": "29b27e3af070dd38c4f24896adeb5b7b1c0fc7898c4f473b77109a1776764f64"
+    },
+    {
+      "name": "real-search-dark-1440-viewport.png",
+      "sha256": "7a925a63cb8729a11e15f4de3a69fc33441cefac106f542ecc8693aecf109123"
+    },
+    {
+      "name": "real-detail-dark-1440.png",
+      "sha256": "858382213a239aa8988386f6bd7d8b1375becd86dcd197072e683abb4fb9de5b"
+    },
+    {
+      "name": "real-detail-dark-1440-viewport.png",
+      "sha256": "74acfe8244ffffe208b2c5be7dccd6c98c36863de0af608d22821cbe1107af05"
+    },
+    {
+      "name": "real-market-dark-1440.png",
+      "sha256": "a2085c6b0aaa831fea7ed252c100093450109063ef7f9587e2678a7afb89a050"
+    },
+    {
+      "name": "real-market-dark-1440-viewport.png",
+      "sha256": "595ba230aed339d0a851b4efd46e5cca8f0f07dbb4ad7bd2df11f4c7fcc4a802"
+    }
+  ],
+  "offline": true,
+  "sections": 22,
+  "images": 44,
+  "allImagesLoaded": true,
+  "horizontalOverflow": 0
+}

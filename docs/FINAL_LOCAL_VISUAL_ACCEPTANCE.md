@@ -1,5 +1,7 @@
 # Final integrated visual acceptance — evidence for user review
 
+**Subsequent user decision: APPROVED / CLOSED.** All 72 states / 144 captures are accepted domain baselines. Light/mobile/tablet remain approved derived implementations. The original evidence below is preserved; the separate Phase 4 News review does not reopen this gate.
+
 [Actual gallery](evidence/final-local-acceptance/2026-10-07/review.html): **72 unique states /144 actual captures**. [Per-state viewport/axe/geometry](evidence/final-local-acceptance/2026-10-07/browser-checks.json). All have zero horizontal overflow, independent scrolling and WCAG2A/AA/2.1AA axe violations. **315 approved PNGs /476 protected files unchanged**; [hash proof](evidence/final-local-acceptance/2026-10-07/preservation.json).
 
 Connected read-only Figma refreshed Dashboard10:485, Holdings27:390, Asset Detail32:143, Transactions47:2 and Settings54:50, with actual screenshots viewed. Existing Auth57:282/283, manual workflow57:301 and DS mappings remain references. [MCP evidence](evidence/final-local-acceptance/2026-10-07/figma-read-only.json). No Figma write, application change, palette/token/foundation change or new design exception. Light/mobile/tablet and added workflow composition remain **DERIVED**, never Figma-approved. Existing intentional functional/accessibility differences remain approved and documented in DESIGN_HANDOFF.md.

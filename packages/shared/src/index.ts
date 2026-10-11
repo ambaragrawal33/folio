@@ -43,7 +43,7 @@ export const capabilities = Object.freeze({
   authentication: true,
   portfolio: true,
   valuation: true,
-  news: false,
+  news: true,
   assistant: false,
   analytics: false,
   watchlist: false,
@@ -83,3 +83,4 @@ export const releaseMap = Object.freeze(
     ]),
   ),
 );
+export * from './news.ts';
