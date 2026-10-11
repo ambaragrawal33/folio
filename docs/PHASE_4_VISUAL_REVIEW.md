@@ -4,6 +4,8 @@ The gallery is also saved as [self-contained rendered MHTML](evidence/phase-4/20
 
 [Offline archive verification](evidence/phase-4/2026-10-12/archive-verification.json) independently checks22 sections/all44 decoded-identical PNGs with0 overflow and networking disabled. MIME wrapping changes no capture bytes or visual content; source metadata uses the public Figma URL and scanner rules remain unchanged.
 
+Phase4 MHTML has a scoped byte-preservation Git attribute because MIME headers require CRLF. The exact Git-stored archive is also verified offline; default line-ending normalization is not allowed to break the delivered review pack. Diff/secret scanning stays enabled, and old captures are untouched.
+
 [Actual rendered gallery](evidence/phase-4/2026-10-12/review.html). **22 states /44 captures**; [per-state checks](evidence/phase-4/2026-10-12/visual/browser-checks.json). All459 accepted workflow PNGs plus one previous gallery PNG remain unchanged.
 
 Read-only connected Figma News57:335: title57:377, tabs57:381–387, search57:388/389, feed57:390–414 and detail57:415–423. Existing approved DS/shell retained. [Actual MCP context](evidence/phase-4/2026-10-11/figma-read-only.json). Directly derived: 28px title, compact 14px headline hierarchy, 760:372 desktop feed/detail proportions, 24px column gap, 104px minimum rows/18px row gap/6px corners and canonical surfaces/borders/typography.

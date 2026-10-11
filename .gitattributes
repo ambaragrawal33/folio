@@ -2,3 +2,5 @@
 *.png binary
 *.woff binary
 *.woff2 binary
+# MIME archive headers require CRLF; preserve bytes without disabling diff/secret scans.
+docs/evidence/phase-4/**/*.mhtml -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
