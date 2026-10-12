@@ -1,0 +1,398 @@
+[
+  {
+    "name": "filters-open-dark-1440",
+    "mode": "Actual normal account, country/topic controls derived",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "employment-us-dark-1440",
+    "mode": "Real official BLS employment announcement feed",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "employment-source-dark-1440",
+    "mode": "Real US national-program classification provenance",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "unsupported-coverage-dark-1440",
+    "mode": "Actual no permitted country/topic match, not a claim of zero global news",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-data-dark-1440",
+    "mode": "Actual verified four BLS numerical values; reference periods/units not inferred from headlines",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-provenance-dark-1440",
+    "mode": "Actual series, adjustment, period, source-feed update and observation time",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "inflation-us-dark-1440",
+    "mode": "Real inflation announcement filters and two independent CPI measures",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "filters-economic-light-1440",
+    "mode": "Real data, derived Light composition",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "filters-light-390",
+    "mode": "Derived mobile controls; normal document flow",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 0,
+      "height": 844,
+      "document": 390,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-light-390",
+    "mode": "Derived mobile economic values; full-page continuation preserves all rows",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 1716,
+      "height": 844,
+      "document": 390,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "navigation-open-light-390",
+    "mode": "Unchanged approved inline mobile navigation",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 0,
+      "height": 844,
+      "document": 390,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-light-768",
+    "mode": "Derived tablet numerical panel",
+    "geometry": {
+      "viewport": 768,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 768,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-pending-light-768",
+    "mode": "Controlled browser delay, not an upstream latency claim",
+    "geometry": {
+      "viewport": 768,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 768,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-retry-light-768",
+    "mode": "Controlled browser outage, retained prior values and explicit retry",
+    "geometry": {
+      "viewport": 768,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 768,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-stale-light-768",
+    "mode": "Controlled stale source metadata; actual retained values and dates are unchanged",
+    "geometry": {
+      "viewport": 768,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 768,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "economic-source-unavailable-light-768",
+    "mode": "Controlled source failure with peer feeds fresh; prior valid numerical observations retained",
+    "geometry": {
+      "viewport": 768,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 768,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "no-country-coverage-light-390",
+    "mode": "No invented India numerical coverage",
+    "geometry": {
+      "viewport": 390,
+      "scrollY": 0,
+      "height": 844,
+      "document": 390,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Derived responsive/theme composition; not Figma-approved",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  },
+  {
+    "name": "synthetic-economic-dark-1440",
+    "mode": "Explicit existing isolated writable fixture mode, not real BLS values",
+    "geometry": {
+      "viewport": 1440,
+      "scrollY": 0,
+      "height": 1024,
+      "document": 1440,
+      "clippedReleaseControls": [],
+      "independentScroll": []
+    },
+    "axeViolations": [],
+    "sourceNodes": [
+      "57:335",
+      "57:377",
+      "57:381",
+      "57:390",
+      "57:415"
+    ],
+    "derivation": "Figma News composition, real capability/status content derived",
+    "accessibility": "Existing semantic tokens/focus controls, pressed labels, attributed new-tab links, status text; no color-only meaning"
+  }
+]

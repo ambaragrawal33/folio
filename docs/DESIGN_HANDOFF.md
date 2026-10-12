@@ -1,5 +1,13 @@
 # Folio design handoff
 
+## News filters / release-data derived workflow — 2026-10-12
+
+Connected read-only Figma design context and screenshot re-inspected News57:335 before UI changes, using the design-to-code skill. Canonical title57:377, tabs/search57:381–389, rows57:390–414 and detail57:415–423 retain their existing source roles/geometry. No static source asset is omitted/replaced; this frame has no image asset requirement. No token, palette, shell, foundation, financial display or prior capture change.
+
+Country/topic fieldsets and the optional economic-release panel have no dedicated source frame: they are **DERIVED workflow composition**, including Dark. Existing DS controls, semantic text, surfaces/borders/spacing and numerical typography are reused. Checkbox groups use the same accessible native-checkbox approach as approved transaction entry; native focus is retained. Apply/clear are explicit, pending controls disabled, no inferred full-country/news coverage. Economic values use reported percent/jobs units directly, never the portfolio ratio formatter or frontend calculations. Source/date/basis disclosure is text, not color alone.
+
+Light/mobile/tablet are DERIVED and not Figma-approved. Fieldsets/cards stack naturally at390px; no clipped content or extra scroll container. The approved inline menu below the56px bar/context hiding/Escape/aria-expanded/route-collapse stays unchanged. New focused captures use a separate evidence directory; prior phase and base-News captures are protected. User product/visual review remains pending; automated accessibility/geometry checks do not close it.
+
 ## Final integrated review CLOSED; Phase4 inspection — 2026-10-11
 
 Phase4 automated visual verification now covers [22 News states /44 actual captures](PHASE_4_VISUAL_REVIEW.md), including real official content, selection/search/empty/disabled-source views, controlled pending/stale/partial/unavailable/retry, Dark/derived Light/mobile/tablet, focused mobile detail and unchanged inline navigation. Every state0 axe/overflow/independent scrolling; user visual approval is pending. Source News57:335 proportions/title/row geometry are reused. Intentional accessibility differences: established36px DS controls rather than34px prototype tabs, stronger existing Light selected text instead of low-contrast gold, labelled filters/links, keyboard detail focus and explicit status text. New timestamps/rights/relevance/source gates are functional derivations; no sample publisher/relevance/open-market labels are copied as facts. All459 accepted workflow PNGs plus one prior gallery PNG remain unchanged. No Figma write, new palette/token or foundation redesign.

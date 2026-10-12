@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { NewsQuery, NewsDetailQuery } from '@folio/shared';
+import { NewsQuery, NewsDetailQuery, EconomicQuery } from '@folio/shared';
 import type { NewsService } from './service.ts';
 import type { CacheStore } from '../services/cache.ts';
 import { HttpError } from '../utils/http-error.ts';
@@ -46,7 +46,11 @@ export function newsRouter(service: NewsService, cache: CacheStore) {
       if (!['GET', 'HEAD'].includes(req.method))
         throw new HttpError(405, 'METHOD_NOT_ALLOWED', 'News is read-only.');
       const parsed = (
-        req.path.replace(/\/$/, '').toLowerCase() === '/news' ? NewsQuery : NewsDetailQuery
+        req.path.replace(/\/$/, '').toLowerCase() === '/news/economic-releases'
+          ? EconomicQuery
+          : req.path.replace(/\/$/, '').toLowerCase() === '/news'
+            ? NewsQuery
+            : NewsDetailQuery
       ).safeParse(req.query);
       if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Check the news filters.');
       res.locals['query'] = parsed.data;
@@ -57,6 +61,9 @@ export function newsRouter(service: NewsService, cache: CacheStore) {
   });
   router.get('/news', async (_req, res) =>
     res.json(await service.page(res.locals['identity'], res.locals['query'])),
+  );
+  router.get('/news/economic-releases', async (_req, res) =>
+    res.json(await service.economic(res.locals['query'])),
   );
   router.get('/news/:articleId', async (req, res) => {
     const id = z.string().safeParse(req.params['articleId']);

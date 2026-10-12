@@ -1,6 +1,16 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
-import { NewsArticle, NewsPage, NewsDetail, NewsQuery, NewsDetailQuery } from '@folio/shared';
+import {
+  NewsArticle,
+  NewsPage,
+  NewsDetail,
+  NewsQuery,
+  NewsDetailQuery,
+  EconomicPage,
+  EconomicQuery,
+  EconomicRelease,
+} from '@folio/shared';
+import { Types } from 'mongoose';
 import type { Env } from '../config/env.ts';
 import type { Identity } from '../services/auth.ts';
 import type { DomainService } from '../services/domain.ts';
@@ -12,9 +22,11 @@ import { parseFeed, hash, normalize } from './content.ts';
 import { newsProviders } from './providers.ts';
 import type { FeedProvider } from './providers.ts';
 import { instrumentMaster } from '../models/instrument-master.ts';
+import { parseEconomic } from './economic.ts';
+import { classify } from './classification.ts';
 const unavailable = () => new HttpError(404, 'RESOURCE_NOT_FOUND', 'This resource is unavailable.');
 // Bump when content/entitlement rules change: old validators cannot validate a new parser policy.
-const policyVersion = 1;
+const policyVersion = 2;
 const changed = () =>
   new HttpError(
     409,
@@ -48,7 +60,8 @@ export class NewsService {
     this.providers = providers ?? newsProviders(env);
     this.models = newsModels(domain.auth.connection);
     if (
-      this.providers.length > 6 ||
+      this.providers.length > 11 ||
+      this.providers.filter((p) => p.enabled).length > 6 ||
       new Set(this.providers.map((p) => p.id)).size !== this.providers.length
     )
       throw new Error('Invalid source registry');
@@ -64,48 +77,107 @@ export class NewsService {
     const sources = this.providers.filter((p) => p.enabled);
     stats.requested = sources.length;
     if (!sources.length) stats.missing = 1;
-    for (const provider of sources) {
+    await guard();
+    signal.throwIfAborted();
+    // Bounded parallel network reads, serial Mongo publication. Six fixed feeds at most;
+    // each transport has a five-second deadline within the unchanged job deadline.
+    const observations = await Promise.all(
+      sources.map(async (provider) => {
+        const state = await this.models.Source.findById(provider.id).lean();
+        const started = performance.now();
+        try {
+          if (provider.fixture !== Boolean(this.env.LOCAL_FIXTURE_MODE || this.env.DEMO_MODE))
+            throw new Error('News mode mismatch');
+          const currentPolicy = state?.policyVersion === policyVersion;
+          return {
+            provider,
+            state,
+            currentPolicy,
+            response: await provider.read(
+              currentPolicy ? (state.etag ?? null) : null,
+              currentPolicy ? (state.modified ?? null) : null,
+              signal,
+            ),
+            error: null,
+            elapsed: performance.now() - started,
+          };
+        } catch {
+          return {
+            provider,
+            state,
+            currentPolicy: false,
+            response: null,
+            error: 'FEED_UNAVAILABLE',
+            elapsed: performance.now() - started,
+          };
+        }
+      }),
+    );
+    for (const observation of observations) {
+      const { provider, state, currentPolicy, response } = observation;
       await guard();
       signal.throwIfAborted();
       if (provider.fixture !== Boolean(this.env.LOCAL_FIXTURE_MODE || this.env.DEMO_MODE))
         throw new Error('News mode mismatch');
-      const state = await this.models.Source.findById(provider.id).lean();
-      const started = performance.now();
       try {
-        const currentPolicy = state?.policyVersion === policyVersion;
-        const response = await provider.read(
-          currentPolicy ? (state.etag ?? null) : null,
-          currentPolicy ? (state.modified ?? null) : null,
-          signal,
-        );
+        if (!response || observation.error) throw new Error('Feed unavailable');
         await guard();
         signal.throwIfAborted();
         if (response.status === 304 && (!state?.fetchedAt || !currentPolicy))
           throw new Error('No prior observation');
         const parsed =
-          response.status === 200
+          response.status === 200 && !provider.economic
             ? await parseFeed(
                 response.xml ?? '',
                 instrumentMaster,
                 this.now(),
                 provider.boardOwnedOnly,
+                provider.nationalTopic,
               )
             : null;
         if (parsed && parsed.rejected && !parsed.articles.length)
           throw new Error('Invalid feed items');
         const acceptedAt = this.now();
+        const releases =
+          response.status === 200 && provider.economic
+            ? await parseEconomic(
+                response.xml ?? '',
+                provider.economic,
+                acceptedAt,
+                provider.fixture,
+              )
+            : [];
         const rejected = parsed?.rejected ?? state?.rejected ?? 0;
         await this.domain.auth.connection.transaction(async (session) => {
           await guard(session);
           signal.throwIfAborted();
           for (const article of parsed?.articles ?? []) {
             // Shared source lease + Mongo job generation fence serialize ingestion. The first attribution wins on cross-source duplicates.
-            if (
-              await this.models.Article.exists({
-                $or: [{ _id: article.id }, { titleHash: article.titleHash }],
-              }).session(session)
-            )
+            const prior = await this.models.Article.findOne({
+              $or: [{ _id: article.id }, { titleHash: article.titleHash }],
+            })
+              .session(session)
+              .lean();
+            if (prior) {
+              if (prior._id === article.id && prior.sourceId === provider.id)
+                await this.models.Article.updateOne(
+                  { _id: prior._id },
+                  {
+                    $set: {
+                      ...classify(
+                        prior.headline,
+                        prior.snippet ?? null,
+                        provider.nationalTopic,
+                        instrumentMaster
+                          .filter((i) => prior.instruments.includes(i.id))
+                          .map((i) => i.assetClass),
+                      ),
+                    },
+                  },
+                  { session },
+                );
               continue;
+            }
             const { id, ...fields } = article;
             await this.models.Article.create(
               [
@@ -122,6 +194,32 @@ export class NewsService {
               { session },
             );
           }
+          for (const release of releases) {
+            const prior = await this.models.Release.findById(release.metric)
+              .session(session)
+              .lean();
+            // Late/out-of-order responses never overwrite a newer period or newer observation.
+            if (
+              prior &&
+              (prior.period > release.period || prior.reportedAt > new Date(release.reportedAt))
+            )
+              throw new Error('Older numerical release');
+            const { value, ...metadata } = release;
+            const decimalValue = Types.Decimal128.fromString(value);
+            await this.models.Release.updateOne(
+              { _id: release.metric },
+              {
+                $set: {
+                  value: decimalValue,
+                  metadata,
+                  reportedAt: new Date(release.reportedAt),
+                  period: release.period,
+                  fixture: release.fixture,
+                },
+              },
+              { upsert: true, session },
+            );
+          }
           await this.models.Source.updateOne(
             { _id: provider.id },
             {
@@ -131,7 +229,7 @@ export class NewsService {
                 etag: response.etag,
                 modified: response.modified,
                 error: rejected ? 'PARTIAL_FEED' : null,
-                accepted: parsed?.articles.length ?? state?.accepted ?? 0,
+                accepted: parsed?.articles.length ?? (releases.length || state?.accepted || 0),
                 rejected,
                 policyVersion,
               },
@@ -158,7 +256,7 @@ export class NewsService {
         });
         void error; // Raw XML/provider error bodies are never persisted or logged.
       } finally {
-        stats.providerMs += Math.max(0, performance.now() - started);
+        stats.providerMs += Math.max(0, observation.elapsed);
       }
     }
     await this.housekeeping(stats, guard);
@@ -201,43 +299,47 @@ export class NewsService {
           q.view,
           normalize(q.query),
           q.source ?? null,
+          q.countries.split(',').filter(Boolean).sort(),
+          q.topics.split(',').filter(Boolean).sort(),
           q.limit,
         ]),
       ),
     };
   }
-  async sources() {
+  async sources(economic = false) {
     const rows = await this.models.Source.find({
       _id: { $in: this.providers.map((p) => p.id) },
     }).lean();
-    return this.providers.map((provider) => {
-      const row = rows.find((r) => r._id === provider.id);
-      return {
-        id: provider.id,
-        name: provider.name,
-        enabled: provider.enabled,
-        status: !provider.enabled
-          ? ('disabled' as const)
-          : row?.error === 'PARTIAL_FEED'
-            ? ('partial' as const)
-            : row?.error
-              ? ('unavailable' as const)
-              : !row?.fetchedAt
-                ? ('never' as const)
-                : this.now().getTime() - row.fetchedAt.getTime() > 15 * 60000
-                  ? ('stale' as const)
-                  : ('fresh' as const),
-        reason:
-          provider.reason ??
-          (row?.error === 'PARTIAL_FEED'
-            ? 'Some feed items were invalid; valid headlines retained.'
-            : row?.error
-              ? 'The source could not be checked. Previous headlines are retained.'
-              : null),
-        checkedAt: row?.checkedAt?.toISOString() ?? null,
-        fetchedAt: row?.fetchedAt?.toISOString() ?? null,
-      };
-    });
+    return this.providers
+      .filter((p) => Boolean(p.economic) === economic)
+      .map((provider) => {
+        const row = rows.find((r) => r._id === provider.id);
+        return {
+          id: provider.id,
+          name: provider.name,
+          enabled: provider.enabled,
+          status: !provider.enabled
+            ? ('disabled' as const)
+            : row?.error === 'PARTIAL_FEED'
+              ? ('partial' as const)
+              : row?.error
+                ? ('unavailable' as const)
+                : !row?.fetchedAt
+                  ? ('never' as const)
+                  : this.now().getTime() - row.fetchedAt.getTime() > 15 * 60000
+                    ? ('stale' as const)
+                    : ('fresh' as const),
+          reason:
+            provider.reason ??
+            (row?.error === 'PARTIAL_FEED'
+              ? 'Some feed items were invalid; valid headlines retained.'
+              : row?.error
+                ? 'The source could not be checked. Previous headlines are retained.'
+                : null),
+          checkedAt: row?.checkedAt?.toISOString() ?? null,
+          fetchedAt: row?.fetchedAt?.toISOString() ?? null,
+        };
+      });
   }
   async page(identity: Identity, input: NewsQuery) {
     const q = NewsQuery.parse(input),
@@ -279,6 +381,18 @@ export class NewsService {
       ingestedAt: { $lte: new Date(asOf) },
     };
     if (q.view === 'portfolio') filter['instruments'] = { $in: scope.held };
+    const clauses: Record<string, unknown>[] = [];
+    for (const field of ['countries', 'topics'] as const)
+      if (q[field]) {
+        const selected = q[field].split(',');
+        const unknown = selected.includes(field === 'countries' ? 'unknown' : 'uncategorized');
+        clauses.push(
+          unknown
+            ? { $or: [{ [field]: { $in: selected } }, { [field]: { $exists: false } }] }
+            : { [field]: { $in: selected } },
+        );
+      }
+    if (clauses.length) filter['$and'] = clauses;
     if (q.query) {
       const literal = normalize(q.query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter['$or'] = [
@@ -364,6 +478,10 @@ export class NewsService {
       relevantInstruments,
       relevance: relevantInstruments.length,
       fixture: row['fixture'],
+      countries: row['countries'] ?? ['unknown'],
+      topics: row['topics'] ?? ['uncategorized'],
+      classification:
+        row['classification'] ?? 'Classification unavailable for retained legacy metadata.',
     });
   }
   async detail(identity: Identity, id: string, input: { portfolioId?: string }) {
@@ -380,6 +498,28 @@ export class NewsService {
       article: this.article(row, scope.held),
       sources: await this.sources(),
       asOf: this.now().toISOString(),
+    });
+  }
+  async economic(input: z.infer<typeof EconomicQuery>) {
+    const q = EconomicQuery.parse(input),
+      fixture = Boolean(this.env.LOCAL_FIXTURE_MODE || this.env.DEMO_MODE);
+    const active = this.providers.filter((p) => p.enabled && p.economic).map((p) => p.id);
+    const rows = await this.models.Release.find({ fixture }).sort({ _id: 1 }).limit(4).lean();
+    const items = rows
+      .map((row) => EconomicRelease.parse({ ...row.metadata, value: row.value.toString() }))
+      .filter(
+        (r) =>
+          active.includes(r.sourceId) &&
+          (!q.countries || q.countries.split(',').includes(r.country)) &&
+          (!q.topics || q.topics.split(',').includes(r.topic)),
+      );
+    return EconomicPage.parse({
+      items,
+      sources: await this.sources(true),
+      fixture,
+      asOf: this.now().toISOString(),
+      methodology:
+        'Latest observed official US BLS values, not forecasts or original-release vintages. Period and seasonal adjustment are metric-specific. Reported time is the source feed update; observation time is Folio retrieval. Values may be revised by BLS; only latest validated observations are retained. Feed freshness is separate from the monthly reference period. No portfolio calculation, consensus or surprise.',
     });
   }
 }

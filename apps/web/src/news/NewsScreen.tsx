@@ -1,12 +1,20 @@
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { NewsPage, NewsDetail } from '@folio/shared';
+import {
+  NewsPage,
+  NewsDetail,
+  NewsFilters as Filters,
+  countryLabels,
+  topicLabels,
+} from '@folio/shared';
 import type { NewsQuery, NewsSourceId } from '@folio/shared';
 import { api, ApiError } from '../auth/client';
 import { useSession } from '../auth/session';
 import { usePortfolios, useFinancialDisplay } from '../domain/client';
 import { Button, FormField, ContentState } from '../design-system/primitives';
 import './news.css';
+import { NewsFilters } from './NewsFilters';
+import { EconomicReleases } from './EconomicReleases';
 export function NewsScreen() {
   const queryClient = useQueryClient();
   const portfolios = usePortfolios(),
@@ -20,10 +28,14 @@ export function NewsScreen() {
     [cursors, setCursors] = useState<string[]>([]),
     [selected, setSelected] = useState<string | null>(null);
   const detailHeading = useRef<HTMLHeadingElement>(null);
+  const [filters, setFilters] = useState(Filters.parse({}));
+  const [showReleases, setShowReleases] = useState(false);
   const params = new URLSearchParams({
     view,
     query,
     limit: '20',
+    countries: filters.countries.join(','),
+    topics: filters.topics.join(','),
     ...(source ? { source } : {}),
     ...(portfolio ? { portfolioId: portfolio.id } : {}),
     ...(cursors.length ? { cursor: cursors.at(-1)! } : {}),
@@ -107,8 +119,8 @@ export function NewsScreen() {
         !feed.data.fixture &&
         feed.data.sources.some((s) => s.id === 'federal-reserve' && s.enabled) && (
           <p className="type-compact text-secondary">
-            Current live coverage: official Federal Reserve macroeconomic and policy releases.
-            Company-news publishers remain disabled pending verified display and retention
+            Current live coverage: official Federal Reserve policy and BLS US inflation/employment
+            releases. Company-news publishers remain disabled pending verified display and retention
             permission.
           </p>
         )}
@@ -186,6 +198,30 @@ export function NewsScreen() {
           Check latest
         </Button>
       </div>
+      <NewsFilters
+        value={filters}
+        pending={feed.isFetching}
+        onApply={(value) => {
+          setFilters(value);
+          reset();
+        }}
+      />
+      <div className="news-views">
+        <Button
+          className="news-release-control"
+          aria-expanded={showReleases}
+          onClick={() => setShowReleases(!showReleases)}
+        >
+          {showReleases ? 'Hide economic release data' : 'Show economic release data'}
+        </Button>
+      </div>
+      {showReleases && (
+        <EconomicReleases
+          owner={session.data?.user.id}
+          countries={filters.countries.join(',')}
+          topics={filters.topics.join(',')}
+        />
+      )}
       {portfolios.isError && (
         <div role="alert">
           <p className="type-body">Portfolio context could not be loaded.</p>
@@ -225,11 +261,13 @@ export function NewsScreen() {
             <ContentState>
               {feed.data.sources.filter((s) => !source || s.id === source).every((s) => !s.enabled)
                 ? 'Live news sources are not enabled: publisher display/retention permissions remain unverified.'
-                : query
-                  ? 'No headlines match this search.'
-                  : view === 'portfolio'
-                    ? 'No headlines match your currently held instruments.'
-                    : 'No headlines are available yet.'}
+                : filters.countries.length || filters.topics.length
+                  ? 'No permitted headlines match these country/topic filters. Current source coverage is limited; this does not mean no news exists.'
+                  : query
+                    ? 'No headlines match this search.'
+                    : view === 'portfolio'
+                      ? 'No headlines match your currently held instruments.'
+                      : 'No headlines are available yet.'}
             </ContentState>
           )}
           {feed.data?.items.map((article) => (
@@ -261,6 +299,10 @@ export function NewsScreen() {
                     ? article.relevantInstruments.join(' · ')
                     : 'General market'}
                   {article.fixture ? ' · Synthetic' : ''}
+                  {' · ' +
+                    article.countries.map((c) => countryLabels[c]).join(', ') +
+                    ' · ' +
+                    article.topics.map((t) => topicLabels[t]).join(', ')}
                 </p>
                 <a
                   className="type-caption foundation-link"
@@ -337,6 +379,12 @@ export function NewsScreen() {
                 <dd>{display.date(detail.data.asOf)}</dd>
                 <dt>Matched instruments</dt>
                 <dd>{detail.data.article.instruments.join(', ') || 'No canonical match'}</dd>
+                <dt>Country / market</dt>
+                <dd>{detail.data.article.countries.map((c) => countryLabels[c]).join(', ')}</dd>
+                <dt>Topics</dt>
+                <dd>{detail.data.article.topics.map((t) => topicLabels[t]).join(', ')}</dd>
+                <dt>Classification basis</dt>
+                <dd>{detail.data.article.classification}</dd>
               </dl>
               <a
                 className="foundation-link type-compact"

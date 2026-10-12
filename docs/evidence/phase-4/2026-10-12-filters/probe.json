@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://www.bls.gov/feed/cpi.rss",
+    "checkedAt": "2026-10-12T05:57:56.713Z",
+    "status": 200,
+    "contentType": "application/rss+xml",
+    "bytes": 8394,
+    "rssItems": 0,
+    "atomEntries": 12,
+    "xml": true,
+    "redirect": null,
+    "rawBodyStored": false
+  },
+  {
+    "url": "https://www.bls.gov/feed/empsit.rss",
+    "checkedAt": "2026-10-12T05:57:56.800Z",
+    "status": 200,
+    "contentType": "application/rss+xml",
+    "bytes": 8482,
+    "rssItems": 0,
+    "atomEntries": 12,
+    "xml": true,
+    "redirect": null,
+    "rawBodyStored": false
+  }
+]

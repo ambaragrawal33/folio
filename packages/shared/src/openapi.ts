@@ -4,7 +4,14 @@ import { DecimalString, ErrorEnvelope, HealthResponse, ReadyResponse } from './i
 import { authContracts } from './auth.ts';
 import { domainContracts } from './domain.ts';
 import { JobName, JobRun, OperatorJobRequest } from './jobs.ts';
-import { NewsQuery, NewsDetailQuery, NewsPage, NewsDetail } from './news.ts';
+import {
+  NewsQuery,
+  NewsDetailQuery,
+  NewsPage,
+  NewsDetail,
+  EconomicQuery,
+  EconomicPage,
+} from './news.ts';
 type OasSchema = NonNullable<
   NonNullable<ReturnType<OpenApiGeneratorV3['generateDocument']>['components']>['schemas']
 >[string];
@@ -292,18 +299,26 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
   for (const [path, response] of [
     ['/api/v1/news', NewsPage],
     ['/api/v1/news/{articleId}', NewsDetail],
+    ['/api/v1/news/economic-releases', EconomicPage],
   ] as const) {
     registry.registerPath({
       method: 'get',
       path,
-      summary: path.endsWith('}')
-        ? 'Attributed news detail with owned relevance'
-        : 'Bounded news feed and owned relevance',
-      description:
-        'Authenticated no-store read-only news. Strict view/query/source/portfolioId/cursor/limit filters; default20/max30. Owned scope enforced; signed10-minute cursor binds owner/auth version, query and portfolio revision and snapshot time. Changed/expired/tampered cursor409. Only permitted headline/snippet searched, never full text. Live sources default disabled until feed-specific display/retention rights verified. Synthetic feeds only in explicit isolated local/test/demo modes. Per-user/IP Redis limit60/minute; source failure retains valid prior headlines and reports unavailable/stale state. No sentiment/LLM ranking.',
+      summary: path.endsWith('economic-releases')
+        ? 'Latest verified US inflation and employment figures with exact units and provenance'
+        : path.endsWith('}')
+          ? 'Attributed news detail with owned relevance'
+          : 'Bounded news feed and owned relevance',
+      description: path.endsWith('economic-releases')
+        ? 'Authenticated no-store read of four latest observed US BLS measures. Strict comma-separated country/topic filters. Decimal strings, units, monthly reference/comparison periods, exact series/basis/SA or NSA, preliminary/revision markers, source feed update and Folio observation times, and source URLs. Latest observations only; no original-release vintage, forecast/consensus/surprise or portfolio calculation. Failed/malformed/older responses retain prior valid data with source status. Synthetic mode isolated. Shared user/IP Redis60/minute limiter; no user feed URLs or write endpoint.'
+        : 'Authenticated no-store read-only news. Strict view/query/source/portfolioId/countries/topics/cursor/limit filters; country/topic comma-separated enum selections (OR within dimension, AND across dimensions), country concerns story market, not publisher home. Unknown/uncategorized explicit; classification basis disclosed. Default20/max30. Owned scope enforced; signed10-minute cursor binds owner/auth version, all filters and portfolio revision and snapshot time. Changed/expired/tampered cursor409. Only permitted headline/snippet searched, never full text. Live sources default disabled until feed-specific display/retention rights verified. Synthetic feeds only in explicit isolated local/test/demo modes. Per-user/IP Redis limit60/minute; source failure retains valid prior headlines and reports unavailable/stale state. No sentiment/LLM ranking.',
       security: [{ bearerAuth: [] }],
       request: {
-        query: path.endsWith('}') ? NewsDetailQuery : NewsQuery,
+        query: path.endsWith('economic-releases')
+          ? EconomicQuery
+          : path.endsWith('}')
+            ? NewsDetailQuery
+            : NewsQuery,
         ...(path.endsWith('}') ? { params: z.object({ articleId: z.string() }) } : {}),
       },
       responses: {

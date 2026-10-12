@@ -15,6 +15,12 @@ const articleSchema = new Schema(
     expiresAt: { type: Date, required: true },
     instruments: { type: [String], required: true },
     fixture: { type: Boolean, required: true },
+    countries: { type: [String], default: ['unknown'] },
+    topics: { type: [String], default: ['uncategorized'] },
+    classification: {
+      type: String,
+      default: 'Classification unavailable for retained legacy metadata.',
+    },
   },
   { strict: 'throw' },
 );
@@ -24,6 +30,19 @@ articleSchema.index({ publishedAt: -1, _id: 1 });
 articleSchema.index({ sourceId: 1, publishedAt: -1, _id: 1 });
 articleSchema.index({ instruments: 1, publishedAt: -1, _id: 1 });
 articleSchema.index({ expiresAt: 1 });
+articleSchema.index({ countries: 1, publishedAt: -1, _id: 1 });
+articleSchema.index({ topics: 1, publishedAt: -1, _id: 1 });
+const releaseSchema = new Schema(
+  {
+    _id: { type: String, required: true },
+    value: { type: Schema.Types.Decimal128, required: true },
+    metadata: { type: Schema.Types.Mixed, required: true },
+    reportedAt: { type: Date, required: true },
+    period: { type: String, required: true },
+    fixture: { type: Boolean, required: true },
+  },
+  { strict: 'throw' },
+);
 const sourceSchema = new Schema(
   {
     _id: { type: String, required: true },
@@ -40,12 +59,16 @@ const sourceSchema = new Schema(
 );
 export function newsModels(connection: Connection) {
   return {
+    Release:
+      connection.models['EconomicRelease'] ??
+      connection.model('EconomicRelease', releaseSchema, 'economic_releases'),
     Article:
       connection.models['NewsArticle'] ?? connection.model('NewsArticle', articleSchema, 'news'),
     Source:
       connection.models['NewsSource'] ??
       connection.model('NewsSource', sourceSchema, 'news_sources'),
   } as {
+    Release: Model<InferSchemaType<typeof releaseSchema>>;
     Article: Model<InferSchemaType<typeof articleSchema>>;
     Source: Model<InferSchemaType<typeof sourceSchema>>;
   };

@@ -4,7 +4,8 @@ import { beforeAll, beforeEach, afterAll, describe, it, expect, vi } from 'vites
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import request from 'supertest';
-import { NewsQuery } from '@folio/shared';
+import { NewsQuery, EconomicQuery } from '@folio/shared';
+import { syntheticEconomic } from '../src/news/economic.ts';
 import { parseEnv } from '../src/config/env.ts';
 import { AuthService } from '../src/services/auth.ts';
 import { DomainService } from '../src/services/domain.ts';
@@ -114,6 +115,7 @@ beforeEach(async () => {
   await domain.models.Portfolio.deleteMany({});
   await news.models.Article.deleteMany({});
   await news.models.Source.deleteMany({});
+  await news.models.Release.deleteMany({});
 });
 afterAll(async () => {
   await connection?.dropDatabase();
@@ -151,14 +153,241 @@ async function buy(u: Awaited<ReturnType<typeof user>>, instrumentId: string) {
     randomBytes(12).toString('hex'),
   );
 }
-const app = (cache = new MemoryCache()) =>
+const app = (cache = new MemoryCache(), selectedNews = news) =>
   createApp(
     env,
     { probe: async () => ({ mongo: true, redis: true }), close: async () => {} },
     createLogger('silent'),
     undefined,
-    { service: auth, domain, news, cache },
+    { service: auth, domain, news: selectedNews, cache },
   );
+describe('filtered news and separate economic observations', () => {
+  const economicProvider = (kind: 'cpi' | 'payroll' | 'unemployment'): FeedProvider => ({
+    ...provider,
+    id:
+      kind === 'cpi'
+        ? 'bls-cpi-data'
+        : kind === 'payroll'
+          ? 'bls-payroll-data'
+          : 'bls-unemployment-data',
+    economic: kind,
+    read: async () => ({
+      status: 200,
+      xml: syntheticEconomic(kind, clock()),
+      etag: '"numeric"',
+      modified: null,
+    }),
+  });
+  it('combines OR countries/topics with AND dimensions/search and keeps unknown separate', async () => {
+    const u = await user();
+    body = feed([
+      'India and United States inflation payroll bulletin',
+      'United States bond market update',
+      'Japan crypto market update',
+      'General bulletin',
+    ]);
+    await news.ingest(emptyStats(), guard, signal());
+    const page = await news.page(
+      u.identity,
+      NewsQuery.parse({ countries: 'IN,US', topics: 'employment,inflation' }),
+    );
+    expect(page.items.map((r) => r.headline)).toEqual([
+      'India and United States inflation payroll bulletin',
+    ]);
+    expect(page.items[0]).toMatchObject({
+      countries: ['IN', 'US'],
+      topics: ['employment', 'inflation'],
+    });
+    expect(
+      (await news.page(u.identity, NewsQuery.parse({ countries: 'US', topics: 'crypto' }))).items,
+    ).toEqual([]);
+    expect(
+      (await news.page(u.identity, NewsQuery.parse({ countries: 'unknown' }))).items.map(
+        (r) => r.headline,
+      ),
+    ).toEqual(['General bulletin']);
+    expect(
+      (await news.page(u.identity, NewsQuery.parse({ countries: 'US', query: 'bond' }))).items.map(
+        (r) => r.headline,
+      ),
+    ).toEqual(['United States bond market update']);
+  });
+  it('binds filters to cursors, normalizes selection ordering and rejects changed scope', async () => {
+    const u = await user();
+    body = feed([
+      'India US economy inflation first',
+      'India US economy inflation second',
+      'India US economy inflation third',
+    ]);
+    await news.ingest(emptyStats(), guard, signal());
+    const q = NewsQuery.parse({ countries: 'US,IN', topics: 'inflation', limit: 1 });
+    const first = await news.page(u.identity, q);
+    expect(first.nextCursor).toBeTruthy();
+    expect(
+      (await news.page(u.identity, { ...q, countries: 'IN,US', cursor: first.nextCursor! })).items,
+    ).toHaveLength(1);
+    await expect(
+      news.page(u.identity, { ...q, topics: 'stocks', cursor: first.nextCursor! }),
+    ).rejects.toMatchObject({ status: 409 });
+    await expect(
+      news.page(u.identity, { ...q, countries: 'US', cursor: first.nextCursor! }),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+  it('classifies retained legacy metadata without replacing first attribution or content', async () => {
+    const u = await user();
+    body = feed(['India inflation']);
+    await news.ingest(emptyStats(), guard, signal());
+    const first = await news.models.Article.findOne().lean();
+    await news.models.Article.collection.updateOne(
+      { _id: first!._id },
+      { $unset: { countries: 1, topics: 1, classification: 1 } },
+    );
+    body = feed(['Japan crypto']);
+    await news.ingest(emptyStats(), guard, signal());
+    const retained = (
+      await news.page(u.identity, NewsQuery.parse({ countries: 'IN', topics: 'inflation' }))
+    ).items;
+    expect(retained[0]?.headline).toBe('India inflation');
+    expect(retained[0]?.publishedAt).toBe(first!.publishedAt.toISOString());
+  });
+  it('stores exact Decimal128 numerical data separately with non-mutating filtered no-store reads', async () => {
+    const u = await user();
+    await buy(u, 'AAPL:US');
+    const data = new NewsService(
+      env,
+      domain,
+      [
+        provider,
+        economicProvider('cpi'),
+        economicProvider('payroll'),
+        economicProvider('unemployment'),
+      ],
+      clock,
+    );
+    await data.initialize();
+    const economics = JSON.stringify(await domain.models.Economic.find().lean()),
+      portfolio = JSON.stringify(await domain.models.Portfolio.find().lean());
+    const stats = emptyStats();
+    await data.ingest(stats, guard, signal());
+    expect(stats).toMatchObject({ requested: 4, accepted: 4, missing: 0 });
+    const page = await data.economic(EconomicQuery.parse({}));
+    expect(page.items).toHaveLength(4);
+    expect(page.items.every((r) => r.fixture)).toBe(true);
+    const persisted = await data.models.Release.findOne({ _id: 'payroll-change' }).lean();
+    expect(persisted?.value.toString()).toBe('12345');
+    expect(persisted?.value._bsontype).toBe('Decimal128');
+    expect((await data.economic(EconomicQuery.parse({ countries: 'IN' }))).items).toEqual([]);
+    expect(
+      (await data.economic(EconomicQuery.parse({ topics: 'employment' }))).items.map(
+        (r) => r.metric,
+      ),
+    ).toEqual(['payroll-change', 'unemployment-rate']);
+    const application = app(new MemoryCache(), data);
+    await request(application).get('/api/v1/news/economic-releases').expect(401);
+    const response = await request(application)
+      .get('/api/v1/news/economic-releases')
+      .auth(u.token, { type: 'bearer' })
+      .expect(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    for (const query of ['portfolioId=other', 'countries=US,US', 'topics=bad', 'source=bls-cpi'])
+      await request(application)
+        .get('/api/v1/news/economic-releases?' + query)
+        .auth(u.token, { type: 'bearer' })
+        .expect(400);
+    await request(application)
+      .post('/api/v1/news/economic-releases')
+      .auth(u.token, { type: 'bearer' })
+      .send({})
+      .expect(405);
+    expect(JSON.stringify(await domain.models.Economic.find().lean())).toBe(economics);
+    expect(JSON.stringify(await domain.models.Portfolio.find().lean())).toBe(portfolio);
+    expect(page.sources).toHaveLength(3);
+    expect((await data.page(u.identity, NewsQuery.parse({}))).sources).toHaveLength(1);
+  });
+  it('preserves valid figures on malformed/older responses and reports unavailable, stale and recovery', async () => {
+    let text = syntheticEconomic('payroll', clock());
+    const readNumeric = async () => ({
+      status: 200 as const,
+      xml: text,
+      etag: null,
+      modified: null,
+    });
+    const data = new NewsService(
+      env,
+      domain,
+      [{ ...economicProvider('payroll'), read: readNumeric }],
+      clock,
+    );
+    await data.initialize();
+    await data.ingest(emptyStats(), guard, signal());
+    const old = await data.models.Release.find().lean();
+    now = new Date(now.getTime() + 16 * 60000);
+    expect((await data.sources(true))[0]?.status).toBe('stale');
+    text = '<broken>';
+    await data.ingest(emptyStats(), guard, signal());
+    expect((await data.sources(true))[0]?.status).toBe('unavailable');
+    expect(await data.models.Release.find().lean()).toEqual(old);
+    text = syntheticEconomic('payroll', new Date('2026-09-01T00:00:00Z'));
+    await data.ingest(emptyStats(), guard, signal());
+    expect(await data.models.Release.find().lean()).toEqual(old);
+    text = syntheticEconomic('payroll', clock());
+    await data.ingest(emptyStats(), guard, signal());
+    expect((await data.sources(true))[0]?.status).toBe('fresh');
+    const changed = await data.models.Release.find().lean();
+    expect(changed[0]?.period).toBe('2026-10');
+    expect(await data.models.Release.countDocuments()).toBe(1);
+  });
+  it('caps parallel reads and prevents publishing when the generation guard is lost', async () => {
+    let active = 0,
+      peak = 0;
+    const providers = [
+      economicProvider('cpi'),
+      economicProvider('payroll'),
+      economicProvider('unemployment'),
+    ].map((p) => ({
+      ...p,
+      read: async (...args: Parameters<FeedProvider['read']>) => {
+        active++;
+        peak = Math.max(peak, active);
+        await new Promise((r) => setTimeout(r, 20));
+        active--;
+        return p.read(...args);
+      },
+    }));
+    const data = new NewsService(env, domain, providers, clock);
+    await data.initialize();
+    await data.ingest(emptyStats(), guard, signal());
+    expect(peak).toBe(3);
+    expect(await data.models.Release.countDocuments()).toBe(4);
+    await data.models.Release.deleteMany({});
+    let count = 0;
+    await expect(
+      data.ingest(
+        emptyStats(),
+        async () => {
+          if (++count > 1) throw new Error('Generation lost');
+        },
+        signal(),
+      ),
+    ).rejects.toThrow('Generation lost');
+    expect(await data.models.Release.countDocuments()).toBe(0);
+    expect(
+      () =>
+        new NewsService(
+          env,
+          domain,
+          [
+            ...providers,
+            provider,
+            { ...provider, id: 'yahoo' },
+            { ...provider, id: 'wsj' },
+            { ...provider, id: 'bloomberg' },
+          ],
+          clock,
+        ),
+    ).toThrow('Invalid source registry');
+  });
+});
 describe('owned news, bounded ingestion and strict read-only access', () => {
   it('ingests idempotently with canonical metadata and never mutates economic state', async () => {
     const u = await user();

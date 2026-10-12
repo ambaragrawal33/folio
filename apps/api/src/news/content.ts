@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import Parser from 'rss-parser';
 import type { Instrument } from '@folio/shared';
+import { classify } from './classification.ts';
 
 export const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 export const normalize = (value: string) =>
@@ -141,12 +142,16 @@ export type ParsedArticle = {
   url: string;
   publishedAt: Date;
   instruments: string[];
+  countries: string[];
+  topics: string[];
+  classification: string;
 };
 export async function parseFeed(
   xml: string,
   master: readonly Instrument[],
   now: Date,
   boardOwnedOnly = false,
+  nationalTopic?: 'inflation' | 'employment',
 ): Promise<{ articles: ParsedArticle[]; rejected: number }> {
   if (Buffer.byteLength(xml) > 256 * 1024 || /<!\s*(DOCTYPE|ENTITY)/i.test(xml))
     throw new Error('Unsafe feed');
@@ -176,6 +181,12 @@ export async function parseFeed(
       )
         throw new Error('Content entitlement unavailable');
       if (
+        nationalTopic &&
+        (new URL(url).hostname !== 'www.bls.gov' ||
+          !new URL(url).pathname.startsWith('/news.release/'))
+      )
+        throw new Error('Unexpected national release link');
+      if (
         !headline ||
         headline.length > 500 ||
         !Number.isFinite(publishedAt.getTime()) ||
@@ -192,6 +203,7 @@ export async function parseFeed(
       if (seen.has(canonicalUrl) || seen.has(titleHash)) continue;
       seen.add(canonicalUrl);
       seen.add(titleHash);
+      const instruments = tagInstruments(headline, snippet, master);
       articles.push({
         id: hash(canonicalUrl),
         canonicalUrl,
@@ -200,7 +212,13 @@ export async function parseFeed(
         snippet,
         url,
         publishedAt,
-        instruments: tagInstruments(headline, snippet, master),
+        instruments,
+        ...classify(
+          headline,
+          snippet,
+          nationalTopic,
+          master.filter((i) => instruments.includes(i.id)).map((i) => i.assetClass),
+        ),
       });
     } catch {
       rejected++;

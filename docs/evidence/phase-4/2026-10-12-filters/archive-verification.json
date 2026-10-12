@@ -1,0 +1,156 @@
+{
+  "checkedAt": "2026-10-12T12:39:34.956Z",
+  "reason": "Public Figma source-ID heuristic and possible heuristic token-shaped strings in base64 image bytes are false positives; no real credentials. Source metadata uses its public URL. MIME base64 wrapping uses20 characters; decoded captures remain byte-identical. Scanner configuration unchanged.",
+  "decodedImagesVerified": 36,
+  "hashes": [
+    {
+      "name": "synthetic-economic-dark-1440.png",
+      "sha256": "a21997dcf5556d1d976cf831a307f3b4c95a80d9f2b377a3405f65068889bd07"
+    },
+    {
+      "name": "synthetic-economic-dark-1440-viewport.png",
+      "sha256": "5231b951c40e5d81acedbcf77fc4bc770fbcbac98de6fce0b48c2bf8d6e37ed4"
+    },
+    {
+      "name": "no-country-coverage-light-390.png",
+      "sha256": "1e605c5a6203a3afee87795432600bc11c8c3eda15af6607fbd053cce9cf6e83"
+    },
+    {
+      "name": "no-country-coverage-light-390-viewport.png",
+      "sha256": "d425962b79aa5b1d46f9633988ca440b7492188b2579fd1c166dfb247bb34d94"
+    },
+    {
+      "name": "economic-source-unavailable-light-768.png",
+      "sha256": "ca826e69c20f8be9d85ad8e9baf2fd801b860f4ecc7d28f762271b7b0b881992"
+    },
+    {
+      "name": "economic-source-unavailable-light-768-viewport.png",
+      "sha256": "b88d63624dc8ba03c968a192916c2b9c69ba75ce64ee96930dcb99bb2d3290d9"
+    },
+    {
+      "name": "economic-stale-light-768.png",
+      "sha256": "c1f4600afb5e5ec36e3922f62c0764001266ecc12220fbec6fc9b2d31e008ec1"
+    },
+    {
+      "name": "economic-stale-light-768-viewport.png",
+      "sha256": "b88d63624dc8ba03c968a192916c2b9c69ba75ce64ee96930dcb99bb2d3290d9"
+    },
+    {
+      "name": "economic-retry-light-768.png",
+      "sha256": "4670ece3279110a6f09aff438c4b332a616252c7abb753d29f80beb709defbfd"
+    },
+    {
+      "name": "economic-retry-light-768-viewport.png",
+      "sha256": "2d010749f0864e95c0144752d32ffcab6e27b5f6e3e7aa870506128ff3b61679"
+    },
+    {
+      "name": "economic-pending-light-768.png",
+      "sha256": "139c81277a4142750b1a927c1c740841e27637257eeba3ca4f8a942fe2c4b21b"
+    },
+    {
+      "name": "economic-pending-light-768-viewport.png",
+      "sha256": "1cd8bf44c89706cea0c414b27e36350025997c0a3ae3bba486ec922f4bc7666d"
+    },
+    {
+      "name": "economic-light-768.png",
+      "sha256": "a492b03554022e38f86cf3750c1f58de4156740d0de0f4166839ae5e4ec602a8"
+    },
+    {
+      "name": "economic-light-768-viewport.png",
+      "sha256": "81adbe88304fe7ba77c6c6150140357a790a089b934f67d7afa0fbd96b74630a"
+    },
+    {
+      "name": "navigation-open-light-390.png",
+      "sha256": "7d794714d6fb68841d63ec176b036834be62456543718420cc0f0a7a632dcee2"
+    },
+    {
+      "name": "navigation-open-light-390-viewport.png",
+      "sha256": "4fd0d0c5f29cb239f69627283e42dfc7a814ba32b9f169111f74117719868e75"
+    },
+    {
+      "name": "economic-light-390.png",
+      "sha256": "794f81ba804fa18d01eb4978ecd6d15f9346c950f9f2d8ab576e901043c2fe36"
+    },
+    {
+      "name": "economic-light-390-viewport.png",
+      "sha256": "317ab826a6ff78d6fdc03c5dfcc1ad749d077a8e430122adf3e0ffd063899686"
+    },
+    {
+      "name": "filters-light-390.png",
+      "sha256": "2f28742f266b75814ab5c72c8c2dfb0924c34bd8714dcae3b4db18e4ba2064fd"
+    },
+    {
+      "name": "filters-light-390-viewport.png",
+      "sha256": "1f35ae0e28ab41596497f73ae6d6b0789098919048cf774046e9cfb535085e3e"
+    },
+    {
+      "name": "filters-economic-light-1440.png",
+      "sha256": "92a06562361853f4cde106bc67d3aaa67d34f1a06852dab873f3f749e4ec06cd"
+    },
+    {
+      "name": "filters-economic-light-1440-viewport.png",
+      "sha256": "06688b8777bf660fae4c8b02f5a5dd5841db6d273627b5fd267a6ac2de5eb2ed"
+    },
+    {
+      "name": "inflation-us-dark-1440.png",
+      "sha256": "ea18625c8ec10fdcc99a49be9e9e3ae1e70d168da9a2204b53b615568eb12dcc"
+    },
+    {
+      "name": "inflation-us-dark-1440-viewport.png",
+      "sha256": "9932bb094131797b1c46854c3641fc1beb13bebd2676325133558e35a417ea03"
+    },
+    {
+      "name": "economic-provenance-dark-1440.png",
+      "sha256": "6dc229cb60fce5450d369b658439fe2ad6305df27573e1c1146dc89971badb0c"
+    },
+    {
+      "name": "economic-provenance-dark-1440-viewport.png",
+      "sha256": "0634f36b300a0675f11b665d4eb86d5407609865cd25f2ab7f64ba3b7386855d"
+    },
+    {
+      "name": "economic-data-dark-1440.png",
+      "sha256": "28128fc314a64d3719b44ff8fdfa06f0791260e4ab52ebcb58008f641e1317ec"
+    },
+    {
+      "name": "economic-data-dark-1440-viewport.png",
+      "sha256": "e7642fa4f17bca1c66538cc2f2592248f275ea680eb497ddaa88195cfe09a1b1"
+    },
+    {
+      "name": "unsupported-coverage-dark-1440.png",
+      "sha256": "03d29906ff00cdf24aee7c6ab8e4502d5599d93844ae24c1516574adfd41d1ae"
+    },
+    {
+      "name": "unsupported-coverage-dark-1440-viewport.png",
+      "sha256": "a177f111d2ec2c9ec4c7c3529296c6a69faa817620b4b3e64f5cf697a600c7f3"
+    },
+    {
+      "name": "employment-source-dark-1440.png",
+      "sha256": "8b9c59809dafa63a9f06fd4eab4ad61f06a392f3b33e53d1e4c1feb3484f019e"
+    },
+    {
+      "name": "employment-source-dark-1440-viewport.png",
+      "sha256": "aebcbda73962598a06bb75a464b23b31642be3ec43d7a70f03a6af2cb22fbd08"
+    },
+    {
+      "name": "employment-us-dark-1440.png",
+      "sha256": "c4bbf44eb2426b5cbbe4c607c5cd4f398d32adb8ebb2dd67f825f68960c789f8"
+    },
+    {
+      "name": "employment-us-dark-1440-viewport.png",
+      "sha256": "5e88ee8a5ff832076bc8268b85be7616014661bbf8f048449f0bc8b5cc947c09"
+    },
+    {
+      "name": "filters-open-dark-1440.png",
+      "sha256": "d8dd74c8acc5af94493cd264ad89a0a2b2162bc034326a74c87f24030c39cbee"
+    },
+    {
+      "name": "filters-open-dark-1440-viewport.png",
+      "sha256": "98b7c89d60bfe07e7f3cc0c8fd25388ea3c844203f6f07111c6410879f6c3573"
+    }
+  ],
+  "offline": true,
+  "sections": 18,
+  "images": 36,
+  "allImagesLoaded": true,
+  "horizontalOverflow": 0
+}

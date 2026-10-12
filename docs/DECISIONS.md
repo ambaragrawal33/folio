@@ -1,4 +1,14 @@
-# Folio decisions — updated 2026-10-06
+# Folio decisions — updated 2026-10-12
+
+## News filters and numerical releases — 2026-10-12
+
+**N04 — user-confirmed:** country means the story's market/country, not publisher nationality. Uncertain classification remains Unknown. Requested filters cover stocks, bonds, employment, inflation and crypto. Implementation: bounded OR selections within each group, AND across groups/search/source/owned relevance; conservative explicit terms and verified national-program scope, with basis/version disclosed. Verified instrument asset class may classify a topic, never a country. Monetary-policy/uncategorized categories avoid misleading bond classification.
+
+**N05 — user-confirmed:** include verified numerical releases in addition to news announcements. Under the approved gated-source policy, the implementation selects official attributed BLS CPI/employment and Latest Numbers RSS after current RSS/reuse verification. This is an implementation choice under the requested scope, not a claim of separately granted publisher rights. First numerical coverage: US CPI-U monthly SA and yearly NSA changes, payroll monthly SA net jobs change, unemployment SA rate. Other-country numerical coverage remains unavailable.
+
+Direct reported Decimal strings/Decimal128 and exact period, units, adjustment, preliminary/revision markers and provenance are distinct from news classification. Feed update is not original release time. No forecasts/consensus/surprises or first-release vintages. Only latest validated values are retained; older/malformed responses cannot replace valid data. Monthly reference periods and feed freshness are distinct. Financial authority/immutability remain unchanged.
+
+At most six fixed enabled reads concurrently, each five seconds/256KiB, within the existing bounded News job and serial fenced publication. No new financial job/dependency/provider-price entitlement or production scheduler. Synthetic economic test inputs remain explicitly isolated. New filters/release panels and Light/mobile/tablet are DERIVED, with user visual review pending. No Figma write, baseline replacement, AI, hosting, spending, deployment or main merge.
 
 ## Final local acceptance CLOSED; Phase4 explicitly authorized — 2026-10-11
 

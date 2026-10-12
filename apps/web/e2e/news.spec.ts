@@ -123,11 +123,14 @@ test('normal fresh account sees real official news, truthful limited coverage, s
   expect(
     raw.items.every(
       (i: { sourceId: string; fixture: boolean; url: string }) =>
-        i.sourceId === 'federal-reserve' &&
+        ['federal-reserve', 'bls-cpi', 'bls-employment'].includes(i.sourceId) &&
         !i.fixture &&
-        new URL(i.url).hostname === 'www.federalreserve.gov',
+        new URL(i.url).hostname ===
+          (i.sourceId === 'federal-reserve' ? 'www.federalreserve.gov' : 'www.bls.gov'),
     ),
   ).toBe(true);
+  await page.getByRole('combobox').selectOption('federal-reserve');
+  await expect(page.locator('.news-article').first()).toBeVisible();
   await capture(page, 'real-market-dark-1440', 'Real Federal Reserve feed');
   await page.locator('.news-article-title').first().focus();
   await page.keyboard.press('Enter');

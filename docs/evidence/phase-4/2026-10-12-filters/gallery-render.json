@@ -1,0 +1,224 @@
+{
+  "checkedAt": "2026-10-12T12:39:31.522Z",
+  "httpStatus": 200,
+  "sections": 18,
+  "images": [
+    {
+      "src": "visual/filters-open-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/filters-open-dark-1440.png",
+      "width": 1440,
+      "height": 3587,
+      "loaded": true
+    },
+    {
+      "src": "visual/employment-us-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/employment-us-dark-1440.png",
+      "width": 1440,
+      "height": 1230,
+      "loaded": true
+    },
+    {
+      "src": "visual/employment-source-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/employment-source-dark-1440.png",
+      "width": 1440,
+      "height": 1714,
+      "loaded": true
+    },
+    {
+      "src": "visual/unsupported-coverage-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/unsupported-coverage-dark-1440.png",
+      "width": 1440,
+      "height": 1230,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-data-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-data-dark-1440.png",
+      "width": 1440,
+      "height": 4255,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-provenance-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-provenance-dark-1440.png",
+      "width": 1440,
+      "height": 4383,
+      "loaded": true
+    },
+    {
+      "src": "visual/inflation-us-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/inflation-us-dark-1440.png",
+      "width": 1440,
+      "height": 1648,
+      "loaded": true
+    },
+    {
+      "src": "visual/filters-economic-light-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/filters-economic-light-1440.png",
+      "width": 1440,
+      "height": 4255,
+      "loaded": true
+    },
+    {
+      "src": "visual/filters-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/filters-light-390.png",
+      "width": 390,
+      "height": 6317,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-light-390.png",
+      "width": 390,
+      "height": 6317,
+      "loaded": true
+    },
+    {
+      "src": "visual/navigation-open-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/navigation-open-light-390.png",
+      "width": 390,
+      "height": 6774,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-light-768-viewport.png",
+      "width": 768,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-light-768.png",
+      "width": 768,
+      "height": 4675,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-pending-light-768-viewport.png",
+      "width": 768,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-pending-light-768.png",
+      "width": 768,
+      "height": 4705,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-retry-light-768-viewport.png",
+      "width": 768,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-retry-light-768.png",
+      "width": 768,
+      "height": 4745,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-stale-light-768-viewport.png",
+      "width": 768,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-stale-light-768.png",
+      "width": 768,
+      "height": 4745,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-source-unavailable-light-768-viewport.png",
+      "width": 768,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/economic-source-unavailable-light-768.png",
+      "width": 768,
+      "height": 4745,
+      "loaded": true
+    },
+    {
+      "src": "visual/no-country-coverage-light-390-viewport.png",
+      "width": 390,
+      "height": 844,
+      "loaded": true
+    },
+    {
+      "src": "visual/no-country-coverage-light-390.png",
+      "width": 390,
+      "height": 2247,
+      "loaded": true
+    },
+    {
+      "src": "visual/synthetic-economic-dark-1440-viewport.png",
+      "width": 1440,
+      "height": 1024,
+      "loaded": true
+    },
+    {
+      "src": "visual/synthetic-economic-dark-1440.png",
+      "width": 1440,
+      "height": 2120,
+      "loaded": true
+    }
+  ],
+  "horizontalOverflow": 0
+}

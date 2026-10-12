@@ -1,5 +1,13 @@
 # Folio progress
 
+## Current — Phase4 News filters and numerical releases verified; review pending — 2026-10-12
+
+The user requested detailed country/topic News filters and confirmed market/country semantics plus verified numerical releases. This authorized extension is implemented on `codex/phase-4-news`: strict bounded combined filters, conservative disclosed classification, official attributed BLS announcements and4 direct US economic measures, isolated Decimal128 storage and authenticated no-store read contract. No added dependency, engine rewrite, provider-price activation, Figma write, AI, spending, deployment or main merge. [Plan](NEWS_FILTERS_PLAN.md), [actual evidence](NEWS_FILTERS_EVIDENCE.md), [new derived visual review](NEWS_FILTERS_VISUAL_REVIEW.md).
+
+Full regression:286 tests/26 suites,93.04% overall lines/financial-core minimum95.65%;24/24 real-service E2E plus2/2 focused post-polish browser tests;28/28 dedicated jobs/outage tests and1/1 opt-in encrypted Redis test. Actual source/feed/Mongo/Redis/MailHog/OpenAPI39/dependency/security/release evidence is linked in the new document. Eighteen new states/36 captures report0 axe/overflow/independent scroll.505 existing PNGs and protected financial/foundation/Compose paths verified unchanged. The build warning remains visible, unsuppressed; exact latest size is recorded in the new output.
+
+Real coverage remains limited Fed/BLS policy/US inflation/employment; no broad company/crypto/global feed or other-country numerical coverage is implied. Normal mode uses real validated values; synthetic evidence stays isolated and visibly labelled. New panels and Light/mobile/tablet are DERIVED, not Figma-approved. **Phase4 engineering/product/visual approval remains pending. STOP for review; no automatic next milestone or push.** Earlier dated verification entries remain historical.
+
 ## Current — final domain acceptance CLOSED; Phase4 local News authorized — 2026-10-11
 
 The subsequent explicit product-owner direction expands the final local release target to planned P1/P2 through separate milestones, with AI deferred. Real-data provider acceptance is mandatory for normal product completion; synthetic fixtures prove tests only. [Full local roadmap](LOCAL_RELEASE_ROADMAP.md). Phase4 is the only active implementation milestone; no historical/risk/tax/accounting choice has been inferred.

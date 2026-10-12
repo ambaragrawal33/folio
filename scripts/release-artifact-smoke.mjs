@@ -88,10 +88,40 @@ try {
   assert.equal(news.fixture, true);
   assert.equal(news.items.length, 5);
   assert(news.items.every((article) => article.fixture && article.sourceId === 'local-fixture'));
+  assert(
+    news.items.every(
+      (article) =>
+        Array.isArray(article.countries) &&
+        Array.isArray(article.topics) &&
+        typeof article.classification === 'string',
+    ),
+  );
   const detailResponse = await fetch(base + '/api/v1/news/' + news.items[0].id, { headers });
   assert.equal(detailResponse.status, 200);
   assert.equal((await detailResponse.json()).article.id, news.items[0].id);
   console.log('Compiled News list/detail: five isolated synthetic demo articles, no-store PASS');
+  const figuresResponse = await fetch(base + '/api/v1/news/economic-releases', { headers });
+  assert.equal(figuresResponse.status, 200);
+  assert.equal(figuresResponse.headers.get('cache-control'), 'no-store');
+  const figures = await figuresResponse.json();
+  assert.equal(figures.items.length, 4);
+  assert.equal(figures.fixture, true);
+  assert(
+    figures.items.every(
+      (item) =>
+        item.fixture &&
+        typeof item.value === 'string' &&
+        item.source.includes('synthetic') &&
+        item.dataUrl.includes('example.invalid'),
+    ),
+  );
+  const filtered = await fetch(base + '/api/v1/news/economic-releases?countries=IN', {
+    headers,
+  }).then((r) => r.json());
+  assert.equal(filtered.items.length, 0);
+  console.log(
+    'Compiled country/topic metadata and four isolated synthetic numerical releases; other-country unavailable; no-store PASS',
+  );
   const denied = await fetch(base + '/api/v1/portfolios/' + id + '/ledger', {
     method: 'POST',
     headers: {

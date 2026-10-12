@@ -1,5 +1,7 @@
 import type { Env } from '../config/env.ts';
 import type { NewsSourceId } from '@folio/shared';
+import { economicFeeds, syntheticEconomic } from './economic.ts';
+import type { EconomicFeed } from './economic.ts';
 export interface FeedProvider {
   id: NewsSourceId;
   name: string;
@@ -7,6 +9,8 @@ export interface FeedProvider {
   fixture: boolean;
   reason: string | null;
   boardOwnedOnly?: boolean;
+  nationalTopic?: 'inflation' | 'employment';
+  economic?: EconomicFeed;
   read(
     etag: string | null,
     modified: string | null,
@@ -25,6 +29,9 @@ const urls: Record<string, string> = {
   wsj: 'https://feeds.a.dj.com/rss/RSSMarketsMain.xml',
   bloomberg: 'https://feeds.bloomberg.com/markets/news.rss',
   'federal-reserve': 'https://www.federalreserve.gov/feeds/press_all.xml',
+  'bls-cpi': 'https://www.bls.gov/feed/cpi.rss',
+  'bls-employment': 'https://www.bls.gov/feed/empsit.rss',
+  ...Object.fromEntries(Object.values(economicFeeds).map((f) => [f.id, f.url])),
 };
 export class RssTransport {
   private readonly fetcher: typeof fetch;
@@ -127,6 +134,23 @@ export function newsProviders(env: Env): FeedProvider[] {
           };
         },
       },
+      ...Object.entries(economicFeeds).map(([economic, feed]) => ({
+        id: feed.id,
+        name: 'Synthetic ' + economic + ' figures',
+        enabled: true,
+        fixture: true,
+        reason: null,
+        economic: economic as EconomicFeed,
+        async read(_etag: string | null, _modified: string | null, signal: AbortSignal) {
+          signal.throwIfAborted();
+          return {
+            status: 200 as const,
+            xml: syntheticEconomic(economic as EconomicFeed, new Date()),
+            etag: null,
+            modified: null,
+          };
+        },
+      })),
     ];
   const transport = new RssTransport();
   return Object.entries(urls).map(([id, url]) => ({
@@ -138,16 +162,32 @@ export function newsProviders(env: Env): FeedProvider[] {
       wsj: 'Wall Street Journal',
       bloomberg: 'Bloomberg',
       'federal-reserve': 'Federal Reserve Board',
+      'bls-cpi': 'BLS inflation releases',
+      'bls-employment': 'BLS employment releases',
+      'bls-cpi-data': 'BLS CPI figures',
+      'bls-payroll-data': 'BLS payroll figures',
+      'bls-unemployment-data': 'BLS unemployment figures',
     }[id]!,
-    enabled: id === 'federal-reserve',
+    enabled: id === 'federal-reserve' || id.startsWith('bls-'),
     fixture: false,
     ...(id === 'federal-reserve' ? { boardOwnedOnly: true } : {}),
+    ...(id === 'bls-cpi'
+      ? { nationalTopic: 'inflation' as const }
+      : id === 'bls-employment'
+        ? { nationalTopic: 'employment' as const }
+        : {}),
+    ...Object.entries(economicFeeds).reduce(
+      (props, [kind, feed]) => (id === feed.id ? { economic: kind as EconomicFeed } : props),
+      {} as { economic?: EconomicFeed },
+    ),
     reason:
       id === 'federal-reserve'
         ? 'Official Board-owned macro/policy releases only; attributed public-domain metadata. No broad company-news coverage, third-party content or logos.'
-        : id === 'yahoo'
-          ? 'Feed URL returned404 on11 Oct2026; feed-specific display and retention permission remain unverified.'
-          : 'Publisher-specific display and retention permission are not verified; no content ingestion is enabled.',
+        : id.startsWith('bls-')
+          ? 'Official US national BLS program only; attributed public-domain metadata/data, no photos or emblem. No other-country or company-news coverage.'
+          : id === 'yahoo'
+            ? 'Feed URL returned404 on11 Oct2026; feed-specific display and retention permission remain unverified.'
+            : 'Publisher-specific display and retention permission are not verified; no content ingestion is enabled.',
     read: (etag, modified, signal) => transport.read(url, etag, modified, signal),
   }));
 }

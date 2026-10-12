@@ -1,0 +1,111 @@
+[
+  {
+    "feed": "https://www.bls.gov/feed/cpi_latest.rss",
+    "status": 200,
+    "checkedAt": "2026-10-12T06:17:55.218Z",
+    "values": [
+      {
+        "metric": "cpi-monthly",
+        "label": "US CPI-U all items — monthly change",
+        "country": "US",
+        "topic": "inflation",
+        "value": "0.4",
+        "unit": "percent",
+        "period": "2026-08",
+        "comparisonPeriod": null,
+        "seriesId": "CUSR0000SA0",
+        "basis": "1-month percent change, seasonally adjusted",
+        "adjustment": "SA",
+        "preliminary": false,
+        "revision": "not-indicated",
+        "reportedAt": "2026-10-09T14:00:30.000Z",
+        "observedAt": "2026-10-12T06:17:55.218Z",
+        "source": "U.S. Bureau of Labor Statistics",
+        "sourceId": "bls-cpi-data",
+        "sourceUrl": "https://www.bls.gov/feed/cpi_latest.rss",
+        "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=CUSR0000SA0&output_view=pct_1mth",
+        "fixture": false
+      },
+      {
+        "metric": "cpi-yearly",
+        "label": "US CPI-U all items — annual change",
+        "country": "US",
+        "topic": "inflation",
+        "value": "3.4",
+        "unit": "percent",
+        "period": "2026-08",
+        "comparisonPeriod": "2025-08",
+        "seriesId": "CUUR0000SA0",
+        "basis": "12-month percent change, not seasonally adjusted",
+        "adjustment": "NSA",
+        "preliminary": false,
+        "revision": "not-indicated",
+        "reportedAt": "2026-10-09T14:00:30.000Z",
+        "observedAt": "2026-10-12T06:17:55.218Z",
+        "source": "U.S. Bureau of Labor Statistics",
+        "sourceId": "bls-cpi-data",
+        "sourceUrl": "https://www.bls.gov/feed/cpi_latest.rss",
+        "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=CUUR0000SA0&output_view=pct_12mths",
+        "fixture": false
+      }
+    ]
+  },
+  {
+    "feed": "https://www.bls.gov/feed/ces_latest.rss",
+    "status": 200,
+    "checkedAt": "2026-10-12T06:17:55.455Z",
+    "values": [
+      {
+        "metric": "payroll-change",
+        "label": "US nonfarm payroll — monthly change",
+        "country": "US",
+        "topic": "employment",
+        "value": "29000",
+        "unit": "jobs",
+        "period": "2026-09",
+        "comparisonPeriod": null,
+        "seriesId": "CES0000000001",
+        "basis": "Number of jobs, 1-month net change, seasonally adjusted",
+        "adjustment": "SA",
+        "preliminary": true,
+        "revision": "not-indicated",
+        "reportedAt": "2026-10-09T14:00:29.000Z",
+        "observedAt": "2026-10-12T06:17:55.455Z",
+        "source": "U.S. Bureau of Labor Statistics",
+        "sourceId": "bls-payroll-data",
+        "sourceUrl": "https://www.bls.gov/feed/ces_latest.rss",
+        "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=CES0000000001&output_view=net_1mth",
+        "fixture": false
+      }
+    ]
+  },
+  {
+    "feed": "https://www.bls.gov/feed/cps_latest.rss",
+    "status": 200,
+    "checkedAt": "2026-10-12T06:17:55.587Z",
+    "values": [
+      {
+        "metric": "unemployment-rate",
+        "label": "US unemployment rate",
+        "country": "US",
+        "topic": "employment",
+        "value": "4.2",
+        "unit": "percent",
+        "period": "2026-09",
+        "comparisonPeriod": null,
+        "seriesId": "LNS14000000",
+        "basis": "In percent, seasonally adjusted",
+        "adjustment": "SA",
+        "preliminary": false,
+        "revision": "not-indicated",
+        "reportedAt": "2026-10-09T14:00:30.000Z",
+        "observedAt": "2026-10-12T06:17:55.587Z",
+        "source": "U.S. Bureau of Labor Statistics",
+        "sourceId": "bls-unemployment-data",
+        "sourceUrl": "https://www.bls.gov/feed/cps_latest.rss",
+        "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=LNS14000000",
+        "fixture": false
+      }
+    ]
+  }
+]

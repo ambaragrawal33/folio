@@ -170,6 +170,66 @@
   border: 1px solid var(--border-default);
   padding: var(--space-12);
 }
+.news-filter-panel,
+.news-economic {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-base);
+  padding: var(--space-16);
+  min-width: 0;
+}
+.news-filter-panel summary,
+.news-economic summary {
+  cursor: pointer;
+}
+.news-screen .ds-button.news-release-control {
+  width: auto;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.news-filter-panel form,
+.news-economic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.news-filter-panel form {
+  padding-top: var(--space-16);
+}
+.news-filter-groups,
+.news-economic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.news-filter-groups fieldset {
+  min-width: 0;
+  border: 1px solid var(--border-default);
+  padding: var(--space-12);
+  border-radius: var(--radius-control);
+}
+.news-filter-groups legend {
+  padding: 0 var(--space-4);
+}
+.news-filter-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) 0;
+  cursor: pointer;
+}
+.news-filter-choice input {
+  accent-color: var(--accent-primary);
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+}
+@media (max-width: 639px) {
+  .news-filter-groups,
+  .news-economic-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 1023px) {
   .news-layout {
     grid-template-columns: minmax(0, 1fr);

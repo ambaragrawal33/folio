@@ -171,10 +171,17 @@ describe('RSS capability and transport boundary', () => {
       newsProviders(env)
         .filter((p) => p.enabled)
         .map((p) => p.id),
-    ).toEqual(['federal-reserve']);
+    ).toEqual([
+      'federal-reserve',
+      'bls-cpi',
+      'bls-employment',
+      'bls-cpi-data',
+      'bls-payroll-data',
+      'bls-unemployment-data',
+    ]);
     expect(
       newsProviders(env)
-        .filter((p) => p.id !== 'federal-reserve')
+        .filter((p) => p.id !== 'federal-reserve' && !p.id.startsWith('bls-'))
         .every((p) => !p.enabled && !p.fixture),
     ).toBe(true);
     const fetcher = vi.fn<typeof fetch>();

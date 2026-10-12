@@ -1,0 +1,477 @@
+{
+  "checkedAt": "2026-10-12T12:30:19.229Z",
+  "result": [
+    {
+      "dbName": "folio",
+      "articles": 18,
+      "newsSources": [
+        "bls-employment",
+        "federal-reserve"
+      ],
+      "fixtureFlags": [
+        false
+      ],
+      "sources": [
+        {
+          "_id": "federal-reserve",
+          "accepted": 17,
+          "checkedAt": "2026-10-12T12:19:18.389Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:18.389Z",
+          "rejected": 0,
+          "policyVersion": 2
+        },
+        {
+          "_id": "bls-cpi",
+          "accepted": 0,
+          "checkedAt": "2026-10-12T12:19:18.421Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:18.421Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-employment",
+          "accepted": 1,
+          "checkedAt": "2026-10-12T12:19:18.453Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:18.453Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-cpi-data",
+          "accepted": 2,
+          "checkedAt": "2026-10-12T12:19:18.494Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:18.494Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-payroll-data",
+          "accepted": 1,
+          "checkedAt": "2026-10-12T12:19:18.527Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:18.527Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-unemployment-data",
+          "accepted": 1,
+          "checkedAt": "2026-10-12T12:19:18.559Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:18.559Z",
+          "policyVersion": 2,
+          "rejected": 0
+        }
+      ],
+      "releases": [
+        {
+          "metric": "cpi-monthly",
+          "value": "0.4",
+          "label": "US CPI-U all items — monthly change",
+          "country": "US",
+          "topic": "inflation",
+          "unit": "percent",
+          "period": "2026-08",
+          "comparisonPeriod": null,
+          "seriesId": "CUSR0000SA0",
+          "basis": "1-month percent change, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-09T14:00:30.000Z",
+          "observedAt": "2026-10-12T06:28:21.409Z",
+          "source": "U.S. Bureau of Labor Statistics",
+          "sourceId": "bls-cpi-data",
+          "sourceUrl": "https://www.bls.gov/feed/cpi_latest.rss",
+          "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=CUSR0000SA0&output_view=pct_1mth",
+          "fixture": false
+        },
+        {
+          "metric": "cpi-yearly",
+          "value": "3.4",
+          "label": "US CPI-U all items — annual change",
+          "country": "US",
+          "topic": "inflation",
+          "unit": "percent",
+          "period": "2026-08",
+          "comparisonPeriod": "2025-08",
+          "seriesId": "CUUR0000SA0",
+          "basis": "12-month percent change, not seasonally adjusted",
+          "adjustment": "NSA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-09T14:00:30.000Z",
+          "observedAt": "2026-10-12T06:28:21.409Z",
+          "source": "U.S. Bureau of Labor Statistics",
+          "sourceId": "bls-cpi-data",
+          "sourceUrl": "https://www.bls.gov/feed/cpi_latest.rss",
+          "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=CUUR0000SA0&output_view=pct_12mths",
+          "fixture": false
+        },
+        {
+          "metric": "payroll-change",
+          "value": "29000",
+          "label": "US nonfarm payroll — monthly change",
+          "country": "US",
+          "topic": "employment",
+          "unit": "jobs",
+          "period": "2026-09",
+          "comparisonPeriod": null,
+          "seriesId": "CES0000000001",
+          "basis": "Number of jobs, 1-month net change, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": true,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-09T14:00:29.000Z",
+          "observedAt": "2026-10-12T06:28:21.443Z",
+          "source": "U.S. Bureau of Labor Statistics",
+          "sourceId": "bls-payroll-data",
+          "sourceUrl": "https://www.bls.gov/feed/ces_latest.rss",
+          "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=CES0000000001&output_view=net_1mth",
+          "fixture": false
+        },
+        {
+          "metric": "unemployment-rate",
+          "value": "4.2",
+          "label": "US unemployment rate",
+          "country": "US",
+          "topic": "employment",
+          "unit": "percent",
+          "period": "2026-09",
+          "comparisonPeriod": null,
+          "seriesId": "LNS14000000",
+          "basis": "In percent, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-09T14:00:30.000Z",
+          "observedAt": "2026-10-12T06:28:21.467Z",
+          "source": "U.S. Bureau of Labor Statistics",
+          "sourceId": "bls-unemployment-data",
+          "sourceUrl": "https://www.bls.gov/feed/cps_latest.rss",
+          "dataUrl": "https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&series_id=LNS14000000",
+          "fixture": false
+        }
+      ],
+      "latestNewsJob": [
+        {
+          "attempts": 1,
+          "error": null,
+          "name": "news-ingest",
+          "state": "completed",
+          "stats": {
+            "requested": 6,
+            "accepted": 6,
+            "missing": 0,
+            "stale": 0,
+            "reused": 0,
+            "durationMs": 1178.3823169991374,
+            "providerMs": 3667.1461350023746,
+            "lockWaitMs": 2.4020350016653538,
+            "cleaned": 0
+          }
+        }
+      ]
+    },
+    {
+      "dbName": "folio_local_fixture",
+      "articles": 5,
+      "newsSources": [
+        "local-fixture"
+      ],
+      "fixtureFlags": [
+        true
+      ],
+      "sources": [
+        {
+          "_id": "local-fixture",
+          "accepted": 5,
+          "checkedAt": "2026-10-12T12:19:22.820Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:22.820Z",
+          "rejected": 0,
+          "policyVersion": 2
+        },
+        {
+          "_id": "bls-cpi-data",
+          "accepted": 2,
+          "checkedAt": "2026-10-12T12:19:22.839Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:22.839Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-payroll-data",
+          "accepted": 1,
+          "checkedAt": "2026-10-12T12:19:22.856Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:22.856Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-unemployment-data",
+          "accepted": 1,
+          "checkedAt": "2026-10-12T12:19:22.868Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T12:19:22.868Z",
+          "policyVersion": 2,
+          "rejected": 0
+        }
+      ],
+      "releases": [
+        {
+          "metric": "cpi-monthly",
+          "value": "0.2",
+          "label": "US CPI-U all items — monthly change",
+          "country": "US",
+          "topic": "inflation",
+          "unit": "percent",
+          "period": "2026-10",
+          "comparisonPeriod": null,
+          "seriesId": "CUSR0000SA0",
+          "basis": "1-month percent change, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T12:19:22.000Z",
+          "observedAt": "2026-10-12T12:19:22.839Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-cpi-data",
+          "sourceUrl": "https://example.invalid/economic/cpi",
+          "dataUrl": "https://example.invalid/economic/cpi-monthly",
+          "fixture": true
+        },
+        {
+          "metric": "cpi-yearly",
+          "value": "2.5",
+          "label": "US CPI-U all items — annual change",
+          "country": "US",
+          "topic": "inflation",
+          "unit": "percent",
+          "period": "2026-10",
+          "comparisonPeriod": "2025-10",
+          "seriesId": "CUUR0000SA0",
+          "basis": "12-month percent change, not seasonally adjusted",
+          "adjustment": "NSA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T12:19:22.000Z",
+          "observedAt": "2026-10-12T12:19:22.839Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-cpi-data",
+          "sourceUrl": "https://example.invalid/economic/cpi",
+          "dataUrl": "https://example.invalid/economic/cpi-yearly",
+          "fixture": true
+        },
+        {
+          "metric": "payroll-change",
+          "value": "12345",
+          "label": "US nonfarm payroll — monthly change",
+          "country": "US",
+          "topic": "employment",
+          "unit": "jobs",
+          "period": "2026-10",
+          "comparisonPeriod": null,
+          "seriesId": "CES0000000001",
+          "basis": "Number of jobs, 1-month net change, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": true,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T12:19:22.000Z",
+          "observedAt": "2026-10-12T12:19:22.856Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-payroll-data",
+          "sourceUrl": "https://example.invalid/economic/payroll",
+          "dataUrl": "https://example.invalid/economic/payroll-change",
+          "fixture": true
+        },
+        {
+          "metric": "unemployment-rate",
+          "value": "4.1",
+          "label": "US unemployment rate",
+          "country": "US",
+          "topic": "employment",
+          "unit": "percent",
+          "period": "2026-10",
+          "comparisonPeriod": null,
+          "seriesId": "LNS14000000",
+          "basis": "In percent, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T12:19:22.000Z",
+          "observedAt": "2026-10-12T12:19:22.868Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-unemployment-data",
+          "sourceUrl": "https://example.invalid/economic/unemployment",
+          "dataUrl": "https://example.invalid/economic/unemployment-rate",
+          "fixture": true
+        }
+      ],
+      "latestNewsJob": [
+        {
+          "attempts": 1,
+          "error": null,
+          "name": "news-ingest",
+          "state": "completed",
+          "stats": {
+            "requested": 4,
+            "accepted": 4,
+            "missing": 0,
+            "stale": 0,
+            "reused": 0,
+            "durationMs": 73.22883499786258,
+            "providerMs": 0.07156899943947792,
+            "lockWaitMs": 0.38178499788045883,
+            "cleaned": 0
+          }
+        }
+      ]
+    },
+    {
+      "dbName": "folio_demo",
+      "articles": 5,
+      "newsSources": [
+        "local-fixture"
+      ],
+      "fixtureFlags": [
+        true
+      ],
+      "sources": [
+        {
+          "_id": "local-fixture",
+          "accepted": 5,
+          "checkedAt": "2026-10-12T06:54:20.955Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T06:54:20.955Z",
+          "rejected": 0,
+          "policyVersion": 2
+        },
+        {
+          "_id": "bls-cpi-data",
+          "accepted": 2,
+          "checkedAt": "2026-10-12T06:54:21.000Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T06:54:21.000Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-payroll-data",
+          "accepted": 1,
+          "checkedAt": "2026-10-12T06:54:21.047Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T06:54:21.047Z",
+          "policyVersion": 2,
+          "rejected": 0
+        },
+        {
+          "_id": "bls-unemployment-data",
+          "accepted": 1,
+          "checkedAt": "2026-10-12T06:54:21.077Z",
+          "error": null,
+          "fetchedAt": "2026-10-12T06:54:21.077Z",
+          "policyVersion": 2,
+          "rejected": 0
+        }
+      ],
+      "releases": [
+        {
+          "metric": "cpi-monthly",
+          "value": "0.2",
+          "label": "US CPI-U all items — monthly change",
+          "country": "US",
+          "topic": "inflation",
+          "unit": "percent",
+          "period": "2026-10",
+          "comparisonPeriod": null,
+          "seriesId": "CUSR0000SA0",
+          "basis": "1-month percent change, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T06:54:20.000Z",
+          "observedAt": "2026-10-12T06:54:21.000Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-cpi-data",
+          "sourceUrl": "https://example.invalid/economic/cpi",
+          "dataUrl": "https://example.invalid/economic/cpi-monthly",
+          "fixture": true
+        },
+        {
+          "metric": "cpi-yearly",
+          "value": "2.5",
+          "label": "US CPI-U all items — annual change",
+          "country": "US",
+          "topic": "inflation",
+          "unit": "percent",
+          "period": "2026-10",
+          "comparisonPeriod": "2025-10",
+          "seriesId": "CUUR0000SA0",
+          "basis": "12-month percent change, not seasonally adjusted",
+          "adjustment": "NSA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T06:54:20.000Z",
+          "observedAt": "2026-10-12T06:54:21.000Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-cpi-data",
+          "sourceUrl": "https://example.invalid/economic/cpi",
+          "dataUrl": "https://example.invalid/economic/cpi-yearly",
+          "fixture": true
+        },
+        {
+          "metric": "payroll-change",
+          "value": "12345",
+          "label": "US nonfarm payroll — monthly change",
+          "country": "US",
+          "topic": "employment",
+          "unit": "jobs",
+          "period": "2026-10",
+          "comparisonPeriod": null,
+          "seriesId": "CES0000000001",
+          "basis": "Number of jobs, 1-month net change, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": true,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T06:54:20.000Z",
+          "observedAt": "2026-10-12T06:54:21.047Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-payroll-data",
+          "sourceUrl": "https://example.invalid/economic/payroll",
+          "dataUrl": "https://example.invalid/economic/payroll-change",
+          "fixture": true
+        },
+        {
+          "metric": "unemployment-rate",
+          "value": "4.1",
+          "label": "US unemployment rate",
+          "country": "US",
+          "topic": "employment",
+          "unit": "percent",
+          "period": "2026-10",
+          "comparisonPeriod": null,
+          "seriesId": "LNS14000000",
+          "basis": "In percent, seasonally adjusted",
+          "adjustment": "SA",
+          "preliminary": false,
+          "revision": "not-indicated",
+          "reportedAt": "2026-10-12T06:54:20.000Z",
+          "observedAt": "2026-10-12T06:54:21.077Z",
+          "source": "Folio synthetic economic fixtures — not BLS observations",
+          "sourceId": "bls-unemployment-data",
+          "sourceUrl": "https://example.invalid/economic/unemployment",
+          "dataUrl": "https://example.invalid/economic/unemployment-rate",
+          "fixture": true
+        }
+      ],
+      "latestNewsJob": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+12:40PM INF scanned ~27226360 bytes (27.23 MB) in 32.2s
+12:40PM INF no leaks found
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+12:43PM INF 28 commits scanned.
+12:43PM INF scanned ~25983682 bytes (25.98 MB) in 2m49s
+12:43PM INF no leaks found
+Trackable working files and full Git history: no leaks PASS
