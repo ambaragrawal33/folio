@@ -1,4 +1,6 @@
-# News filters and releases — visual review pending
+# News filters and releases — visual review APPROVED / CLOSED
+
+Product-owner approval recorded12October2026 for implementation `277a4b0b04161f9ffa92e49ac51881041aaf68d1` and the submitted18-state/36-capture pack. Light/mobile/tablet and new workflow composition remain approved DERIVED implementations, not Figma-approved. No implementation, Figma or capture changes; no next milestone authorization.
 
 [Rendered gallery](evidence/phase-4/2026-10-12-filters/review.html). **18 states /36 actual captures**; [per-state checks](evidence/phase-4/2026-10-12-filters/visual/browser-checks.json). 505 existing PNGs byte-identical to621427a.
 

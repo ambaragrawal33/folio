@@ -1,5 +1,11 @@
 # Folio progress
 
+## News filters and economic-release review APPROVED / CLOSED — 2026-10-12
+
+The product owner accepts the submitted implementation and engineering/visual evidence at `277a4b0b04161f9ffa92e49ac51881041aaf68d1`, including the18-state/36-capture focused review. This closes the submitted local News filters/economic-release review; earlier pending-review entries are historical. [Accepted evidence](NEWS_FILTERS_EVIDENCE.md), [accepted visual review](NEWS_FILTERS_VISUAL_REVIEW.md).
+
+Existing limited Fed/BLS coverage, conservative classification, synthetic isolation and derived Light/mobile/tablet distinctions remain binding. No worldwide company/crypto coverage, live financial-market entitlement, full master-plan completion or production readiness is implied. The604.47kB/180.22kB gzip warning remains unsuppressed. Application code, Figma and captures are unchanged by this documentation-only closure. No push, merge, deployment, spending, AI or further milestone is authorized by this acceptance. STOP.
+
 ## Current — Phase4 News filters and numerical releases verified; review pending — 2026-10-12
 
 The user requested detailed country/topic News filters and confirmed market/country semantics plus verified numerical releases. This authorized extension is implemented on `codex/phase-4-news`: strict bounded combined filters, conservative disclosed classification, official attributed BLS announcements and4 direct US economic measures, isolated Decimal128 storage and authenticated no-store read contract. No added dependency, engine rewrite, provider-price activation, Figma write, AI, spending, deployment or main merge. [Plan](NEWS_FILTERS_PLAN.md), [actual evidence](NEWS_FILTERS_EVIDENCE.md), [new derived visual review](NEWS_FILTERS_VISUAL_REVIEW.md).

@@ -1,5 +1,9 @@
 # Folio decisions — updated 2026-10-12
 
+## Submitted News review APPROVED / CLOSED — 2026-10-12
+
+The product owner's "accepted" response approves the submitted News filters/economic-release implementation and evidence at `277a4b0b04161f9ffa92e49ac51881041aaf68d1`, including the18-state/36-capture focused visual review. This supersedes pending-review statements for that submission without changing N01–N05 or source/coverage policies. New composition and Light/mobile/tablet remain accepted DERIVED implementations, not Figma-approved. No broader provider rights, global news coverage, public readiness, push/main merge or next milestone is authorized. No product semantics change.
+
 ## News filters and numerical releases — 2026-10-12
 
 **N04 — user-confirmed:** country means the story's market/country, not publisher nationality. Uncertain classification remains Unknown. Requested filters cover stocks, bonds, employment, inflation and crypto. Implementation: bounded OR selections within each group, AND across groups/search/source/owned relevance; conservative explicit terms and verified national-program scope, with basis/version disclosed. Verified instrument asset class may classify a topic, never a country. Monetary-policy/uncategorized categories avoid misleading bond classification.

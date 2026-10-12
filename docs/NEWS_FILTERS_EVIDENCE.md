@@ -1,5 +1,7 @@
 # News filters and official releases — measured local evidence
 
+**Review APPROVED / CLOSED,12October2026:** the product owner accepts the submitted engineering/product/visual evidence at `277a4b0b04161f9ffa92e49ac51881041aaf68d1`. Measurements below remain the original actual verification; historical pending statements reflect the submission time. Existing source/coverage limitations and derived-design distinctions remain binding. This documentation-only closure authorizes no push, merge, deployment, spending, AI or further milestone.
+
 12 October 2026. Branch `codex/phase-4-news`, starting from621427aabbeb9c87d26d379f023f4172dd99f99e. This extends the explicitly authorized local Phase4 News workflow. User engineering/product/visual review remains pending. No AI, hosting, spending, deployment, main merge, financial-engine change or Figma write.
 
 ## Implemented scope

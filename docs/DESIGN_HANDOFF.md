@@ -1,5 +1,9 @@
 # Folio design handoff
 
+## News filters / release-data visual review APPROVED / CLOSED — 2026-10-12
+
+The product owner accepts the submitted18-state/36-capture review at `277a4b0b04161f9ffa92e49ac51881041aaf68d1`. Country/topic controls, numerical cards/provenance, pending/retry/stale/unavailable states, keyboard/focus and responsive navigation are accepted as submitted. This supersedes the pending status below for this review. New workflow composition, including Dark, and Light/mobile/tablet remain DERIVED, not Figma-approved. Existing source relationships/accessibility substitutions remain binding. No application, palette/token, capture or Figma change accompanies closure. [Accepted review](NEWS_FILTERS_VISUAL_REVIEW.md).
+
 ## News filters / release-data derived workflow — 2026-10-12
 
 Connected read-only Figma design context and screenshot re-inspected News57:335 before UI changes, using the design-to-code skill. Canonical title57:377, tabs/search57:381–389, rows57:390–414 and detail57:415–423 retain their existing source roles/geometry. No static source asset is omitted/replaced; this frame has no image asset requirement. No token, palette, shell, foundation, financial display or prior capture change.
