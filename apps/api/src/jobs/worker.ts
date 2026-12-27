@@ -39,7 +39,7 @@ try {
         await runtime.jobs.operator('eod-close-capture', 'local_' + hour);
         await runtime.jobs.operator('housekeeping', 'local_' + hour);
       }
-      await runtime.jobs.operator('news-ingest', 'local_' + Math.floor(Date.now() / 900000));
+      await runtime.jobs.operator('news-ingest', 'local_v4_' + Math.floor(Date.now() / 900000));
     } catch {
       runtime.logger.warn('Local scheduler unavailable; no provider fallback');
     } finally {
@@ -69,5 +69,6 @@ try {
   process.stderr.write(
     'Local job worker startup failed; check local configuration and services.\n',
   );
-  process.exitCode = 1;
+  // Redis connections may still be open after a failed start. Let Compose retry.
+  process.exit(1);
 }

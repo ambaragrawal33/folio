@@ -1,3 +1,4 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -62,10 +63,9 @@ async function record(
   pendingCheck = false,
 ) {
   await page.getByRole('button', { name: 'Record transaction', exact: true }).click();
-  await page.getByLabel('Canonical instrument').selectOption('TCS:NSE');
+  await selectAsset(page, 'TCS:NSE');
   await page.getByLabel('Transaction type').selectOption(type);
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T10:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
   for (const [label, value] of Object.entries(fields))
     await page.getByLabel(label, { exact: true }).fill(value);
   await capture(page, 'manual-' + type.toLowerCase() + '-dark-1440');
@@ -123,29 +123,29 @@ test('real ledger entry/review/FIFO/split/dividend/void, truthful degraded valua
     page,
     'BUY',
     {
-      Quantity: '10',
-      'Native price · INR': '100',
-      'Native fees / withholding': '10',
+      Units: '10',
+      'Price per unit · INR': '100',
+      'Fees / withholding': '10',
     },
     true,
   );
   await record(page, 'BUY', {
-    Quantity: '5',
-    'Native price · INR': '120',
-    'Native fees / withholding': '5',
+    Units: '5',
+    'Price per unit · INR': '120',
+    'Fees / withholding': '5',
   });
   await record(page, 'SELL', {
-    Quantity: '12',
-    'Native price · INR': '150',
-    'Native fees / withholding': '12',
+    Units: '12',
+    'Price per unit · INR': '150',
+    'Fees / withholding': '12',
   });
   await record(page, 'SPLIT', {
     'Split numerator · new units': '2',
     'Split denominator · old units': '1',
   });
   await record(page, 'DIVIDEND', {
-    'Gross native dividend': '30',
-    'Native fees / withholding': '2',
+    'Gross dividend': '30',
+    'Fees / withholding': '2',
   });
   const globalSearch = page.getByRole('searchbox', { name: 'Global search' });
   await globalSearch.fill('TCS');
@@ -186,17 +186,16 @@ test('real ledger entry/review/FIFO/split/dividend/void, truthful degraded valua
     await page.getByRole('button', { name: 'Review transaction' }).click();
     await expect(page.getByRole('alert')).toContainText('plain decimal');
     await capture(page, 'entry-validation-' + theme + '-1440');
-    await page.getByLabel('Canonical instrument').selectOption('AAPL:US');
+    await selectAsset(page, 'AAPL:US');
     await page.getByLabel('Explicit historical FX override').check();
     await page.getByLabel('Historical FX · INR per native unit').fill('83');
     await page.getByLabel('Actual FX rate date').fill('2026-01-05');
     await page
       .getByLabel('FX source / provenance reference')
       .fill('Explicit browser-test historical FX fixture');
-    await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-    await page.getByLabel('Exchange trading date').fill('2026-01-05');
-    await page.getByLabel('Quantity', { exact: true }).fill('10');
-    await page.getByLabel('Native price · USD').fill('100');
+    await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+    await page.getByLabel('Units', { exact: true }).fill('10');
+    await page.getByLabel('Price per unit · USD').fill('100');
     await capture(page, 'fx-override-' + theme + '-1440');
     await page.getByRole('button', { name: 'Review transaction' }).click();
     await capture(page, 'transaction-review-' + theme + '-1440');
@@ -234,15 +233,14 @@ test('real ledger entry/review/FIFO/split/dividend/void, truthful degraded valua
   await page.getByLabel('Split denominator · old units').fill('1');
   await capture(page, 'manual-split-light-390', true);
   await page.getByLabel('Transaction type').selectOption('DIVIDEND');
-  await page.getByLabel('Gross native dividend').fill('30');
-  await page.getByLabel('Native fees / withholding').fill('2');
+  await page.getByLabel('Gross dividend').fill('30');
+  await page.getByLabel('Fees / withholding').fill('2');
   await capture(page, 'manual-dividend-light-390', true);
   await page.getByLabel('Transaction type').selectOption('BUY');
-  await page.getByLabel('Canonical instrument').selectOption('AAPL:US');
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
-  await page.getByLabel('Quantity', { exact: true }).fill('10');
-  await page.getByLabel('Native price · USD').fill('100');
+  await selectAsset(page, 'AAPL:US');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+  await page.getByLabel('Units', { exact: true }).fill('10');
+  await page.getByLabel('Price per unit · USD').fill('100');
   await page.getByLabel('Explicit historical FX override').check();
   await page.getByLabel('Historical FX · INR per native unit').fill('83');
   await page.getByLabel('Actual FX rate date').fill('2026-01-05');
@@ -254,10 +252,10 @@ test('real ledger entry/review/FIFO/split/dividend/void, truthful degraded valua
   await expect(page.getByRole('heading', { name: 'Review transaction' })).toBeFocused();
   await capture(page, 'transaction-review-light-390', true);
   await page.getByRole('button', { name: 'Back to entry', exact: true }).click();
-  await page.getByLabel('Canonical instrument').selectOption('TCS:NSE');
+  await selectAsset(page, 'TCS:NSE');
   await expect(page.getByLabel('Explicit historical FX override')).toHaveCount(0);
   await page.getByLabel('Transaction type').selectOption('SELL');
-  await page.getByLabel('Quantity', { exact: true }).fill('100');
+  await page.getByLabel('Units', { exact: true }).fill('100');
   await page.getByRole('button', { name: 'Review transaction' }).click();
   await expect(page.getByRole('alert')).toContainText('sell more units than held');
   await expect(page.getByRole('button', { name: 'Confirm record', exact: true })).toHaveCount(0);

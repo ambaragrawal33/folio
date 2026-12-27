@@ -1,3 +1,4 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -219,12 +220,11 @@ test('isolated fixture account gets canonical owned relevance after actual previ
   const base = 'http://127.0.0.1:5190',
     session = await register(page, request, base);
   await page.getByRole('button', { name: 'Record transaction', exact: true }).click();
-  await page.getByLabel('Canonical instrument').selectOption('AAPL:US');
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
-  await page.getByLabel('Quantity', { exact: true }).fill('2');
-  await page.getByLabel(/^Native price ·/).fill('100');
-  await page.getByLabel('Native fees / withholding', { exact: true }).fill('1');
+  await selectAsset(page, 'AAPL:US');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+  await page.getByLabel('Units', { exact: true }).fill('2');
+  await page.getByLabel(/^Price per unit ·/).fill('100');
+  await page.getByLabel('Fees / withholding', { exact: true }).fill('1');
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Review transaction', exact: true }),

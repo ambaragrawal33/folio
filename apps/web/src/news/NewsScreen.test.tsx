@@ -14,6 +14,7 @@ vi.mock('../auth/session', () => ({
   useSession: () => ({ data: { user: { id: 'test-owner' } } }),
 }));
 vi.mock('../domain/client', () => ({
+  useActivePortfolio: () => (mocks.portfolioError ? undefined : { id: 'owned', revision: 1 }),
   usePortfolios: () => ({
     isPending: false,
     isError: mocks.portfolioError,
@@ -221,7 +222,7 @@ it('explains that empty filters are limited permitted coverage, not a claim of n
   fireEvent.click(screen.getByText(/Country and topic filters/));
   fireEvent.click(screen.getByRole('checkbox', { name: 'India' }));
   fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-  await screen.findByText(/this does not mean no news exists/);
+  await screen.findByText(/No matching headlines. Select Latest to reset filters/);
 });
 it('renders exact independent numerical units/periods/provenance and synthetic distinction', async () => {
   const release = {

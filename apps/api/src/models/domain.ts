@@ -27,7 +27,11 @@ const instrumentSchema = new Schema(
     currency: { type: String, required: true },
     assetClass: { type: String, enum: ['equity', 'etf', 'crypto'], required: true },
     sector: { type: String, required: true },
-    provider: { type: String, enum: ['yahoo', 'coingecko'], required: true },
+    provider: {
+      type: String,
+      enum: ['yahoo', 'coingecko', 'upstox', 'coinbase', 'nasdaq'],
+      required: true,
+    },
     providerId: { type: String, required: true },
     metadataSource: { type: String, required: true },
     aliases: { type: [String], default: undefined },
@@ -64,6 +68,7 @@ const economicSchema = new Schema(
     },
     effectiveAt: { type: Date, required: true, immutable: true },
     tradingDate: { type: String, required: true, immutable: true },
+    indiaDate: { type: String, immutable: true },
     currency: { type: String, required: true, immutable: true },
     baseCurrency: { type: String, required: true, immutable: true },
     fx: { type: fxSchema, required: true, immutable: true },
@@ -141,13 +146,63 @@ const deletionSchema = new Schema(
 );
 deletionSchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true });
 immutable(deletionSchema);
+const creationSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, required: true, immutable: true },
+    portfolioId: { type: Schema.Types.ObjectId, required: true, immutable: true },
+    idempotencyKey: { type: String, required: true, immutable: true },
+    requestHash: { type: String, required: true, immutable: true },
+    createdAt: { type: Date, required: true, immutable: true },
+  },
+  { strict: 'throw', versionKey: false },
+);
+creationSchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true });
+immutable(creationSchema);
+const planningSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, required: true, unique: true },
+    data: { type: Schema.Types.Mixed, required: true },
+    active: { type: Boolean, required: true },
+    nextCheck: { type: Date, required: true },
+  },
+  { strict: 'throw', versionKey: false },
+);
+planningSchema.index({ active: 1, nextCheck: 1 });
+const taxProfileSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, required: true, index: true },
+    year: { type: Number, required: true },
+    version: { type: Number, required: true },
+    data: { type: Schema.Types.Mixed, required: true },
+  },
+  { strict: 'throw', timestamps: true },
+);
+taxProfileSchema.index({ userId: 1, year: 1 }, { unique: true });
+const valueHistorySchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, required: true, index: true },
+    portfolioId: { type: Schema.Types.ObjectId, required: true, unique: true },
+    points: { type: [Schema.Types.Mixed], required: true, default: [] },
+    expiresAt: { type: Date, required: true },
+  },
+  { strict: 'throw', versionKey: false },
+);
+valueHistorySchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export function domainModels(connection: Connection) {
   return {
+    Planning: connection.model('Planning', planningSchema, 'planning'),
     Portfolio: connection.model('Portfolio', portfolioSchema, 'portfolios'),
     Instrument: connection.model('Instrument', instrumentSchema, 'instruments'),
     Economic: connection.model('EconomicRecord', economicSchema, 'economic_records'),
     Void: connection.model('VoidEvent', voidSchema, 'void_events'),
     Projection: connection.model('PositionProjection', projectionSchema, 'position_projections'),
     Deletion: connection.model('PortfolioDeletion', deletionSchema, 'portfolio_deletions'),
+    Creation: connection.model('PortfolioCreation', creationSchema, 'portfolio_creations'),
+    TaxProfile: connection.model('TaxProfile', taxProfileSchema, 'tax_profiles'),
+    ValueHistory: connection.model(
+      'PortfolioValueHistory',
+      valueHistorySchema,
+      'portfolio_value_history',
+    ),
   };
 }

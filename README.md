@@ -1,6 +1,8 @@
 # Folio
 
-The implemented P0 domain product is locally verified and user-approved: authentication/privacy, single-portfolio management, canonical discovery, server transaction preview, immutable Decimal/FIFO economics, holdings/lots/activity, valuation/coverage and refresh/recovery. Phase 4 adds authenticated News with permitted real Federal Reserve/BLS releases, country/topic filters, separate verified US economic figures and explicit publisher gates; its separate visual review remains pending. AI is deferred. Planned P1/P2 work follows separate milestones in the [local release roadmap](docs/LOCAL_RELEASE_ROADMAP.md). This is not completion of the entire master plan or production readiness; public deployment and operational/provider gates remain deferred.
+Folio is a local investment portfolio tracker. It supports multiple portfolios, reviewed transactions, FIFO lots, holdings, observed value charts, allocation and performance analysis. It also includes Indian tax estimates, a watchlist, in-app price alerts, news, account security and CSV exports.
+
+The normal local app uses the configured market providers. US stocks and ETFs are searchable through Nasdaq Trader, with external chart links when quotes are unavailable. News uses official releases and Bitcoin Core updates. The local worker checks feeds every 15 minutes. Public hosting, AI and full global price coverage remain future work.
 
 The [master audit](docs/PHASE_0_EVIDENCE.md), [handoff](docs/DESIGN_HANDOFF.md), [decisions](docs/DECISIONS.md), [Phase 3 evidence](docs/PHASE_3_EVIDENCE.md), [visual review](docs/PHASE_3_VISUAL_REVIEW.md) and [deployment boundary](docs/DEPLOYMENT.md) record requirements, actual verification and limits. Light/mobile are derived; Figma is unchanged.
 
@@ -9,8 +11,10 @@ The [master audit](docs/PHASE_0_EVIDENCE.md), [handoff](docs/DESIGN_HANDOFF.md),
 Prerequisites: Git and Docker Desktop with Linux containers/Compose. All exposed services bind to loopback. Keep these unauthenticated development infrastructure services local.
 
 ```sh
-docker compose up --build -d --wait --wait-timeout 300
+docker compose -f docker-compose.yml -f docker-compose.demo.yml -f docker-compose.fixture.yml -f docker-compose.jobs.yml up --build -d --wait --wait-timeout 300 mongo redis mailhog api worker web
 ```
+
+On Windows, run `node scripts/init-local-env.mjs` once with Node 24, then double-click `Start Folio.cmd`. The launcher uses your local Docker Desktop installation and existing data volumes. For optional market access see [Local Upstox setup](docs/LOCAL_UPSTOX.md). Without provider credentials, the app still supports account and ledger workflows with explicit unavailable prices.
 
 Open [registration](http://localhost:5173/auth/register), [login](http://localhost:5173/auth/login), the [component gallery](http://localhost:5173/dev/design-system), [API docs](http://localhost:3000/docs/), and [MailHog](http://localhost:8025). Registration sends a real verification email to the local MailHog inbox; open its link and explicitly verify before login. MailHog captures mail locally and does not deliver to an external inbox. Settings saves real profile/preferences, changes passwords, exports JSON/CSV and deletes the account with password plus DELETE confirmation.
 

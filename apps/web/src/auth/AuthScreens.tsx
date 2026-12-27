@@ -60,6 +60,7 @@ export function AuthScreens() {
           email: input.email,
           password: input.password,
         });
+        client.clear();
         acceptSession(session);
         client.setQueryData(['me'], { user: session.user });
         navigate('/dashboard');
@@ -93,13 +94,17 @@ export function AuthScreens() {
     <div className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title" data-figma="57:283">
         <LocalFixtureNotice />
-        <p className="auth-brand">Folio</p>
+        <p className="auth-brand">
+          <Link to="/" aria-label="Folio home">
+            Folio
+          </Link>
+        </p>
         <h1 id="auth-title" className="auth-title">
           {titles[mode] ?? 'Sign in to your account'}
         </h1>
         <p className="auth-description">
           {mode === 'login'
-            ? 'Access portfolio valuation, analytics, news and the read-only AI assistant.'
+            ? 'Access your portfolio, transactions and market insights.'
             : mode === 'register'
               ? 'Create an account, then verify your email before signing in.'
               : mode === 'verify-email'
@@ -235,10 +240,11 @@ export function PrivacyPage() {
         </p>
         <p className="auth-message">
           Export your account data or delete your account in Settings. Deletion removes your
-          account, credentials, tokens, owned portfolios, economic records, void events, projections
-          and associated audit records. An anonymous deletion event is retained without your
-          identity. Folio records your financial ledger and retrieves permitted market data to value
-          holdings. AI data processing is not implemented.
+          account, credentials, tokens, portfolios, ledger, voids, projections, tax settings, saved
+          assets, goals, alerts, notifications, value history and associated audit records. An
+          anonymous deletion event is retained without your identity. Folio records your financial
+          ledger and retrieves permitted market data to value holdings. AI data processing is not
+          implemented.
         </p>
         <Link className="auth-link" to="/auth/login">
           Back to sign in

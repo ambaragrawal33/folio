@@ -1,5 +1,7 @@
+import { Statement } from './Statement';
+import { WatchButton } from './planning-client';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, CSSProperties } from 'react';
 import { z } from 'zod';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,20 +19,29 @@ import {
   VoidResponse,
   financialTone,
   formatPercent,
-  pricePlot,
+  allocationPlot,
+  indiaTransactionDate,
 } from '@folio/shared';
 import type { Valuation, ValuedHolding as Holding } from '@folio/shared';
-import { Button, ContentState, DataStatus, FormField, Tab } from '../design-system/primitives';
+import { Button, ContentState, DataStatus, FormField } from '../design-system/primitives';
 import { Icon } from '../design-system/Icon';
 import { api, ApiError } from '../auth/client';
 import { TransactionReview } from './TransactionReview';
 import { useSession } from '../auth/session';
-import { useFinancialDisplay, usePortfolios, useValuation } from './client';
+import { useActivePortfolio, useFinancialDisplay, usePortfolios, useValuation } from './client';
 import './domain.css';
-import { InstrumentPicker } from './InstrumentPicker';
+import { TransactionMarket } from './TransactionMarket';
 import { RefreshControl } from './RefreshControl';
+import { PriceChart } from './PriceChart';
+import { DashboardPricePanel } from './MarketScreen';
+import { AssetSearch } from './AssetSearch';
+import { RollingNumber } from './RollingNumber';
+import { useDisplayValues, DisplayCurrencyNotice } from './DisplayValues';
+import { LiveStatus, useLiveInstrument } from './LiveMarket';
+import { usePortfolioView } from './portfolio-view';
+import './overview.css';
 const instrumentResponse = z.strictObject({ instruments: z.array(Instrument) });
-function Metric({
+export function Metric({
   label,
   value,
   large = false,
@@ -45,12 +56,12 @@ function Metric({
     <div className="portfolio-metric">
       <p className="type-caption text-muted">{label}</p>
       <p className={large ? 'type-metric' : 'type-numeric'} data-tone={tone}>
-        {value}
+        <RollingNumber value={value} />
       </p>
     </div>
   );
 }
-function Panel({
+export function Panel({
   title,
   children,
   source,
@@ -69,11 +80,8 @@ function Panel({
 export function DemoBanner() {
   return useSession().data?.user.demoReadonly ? (
     <aside className="demo-banner type-compact" aria-label="Read-only demo">
-      <strong>Read-only demo · hand-computed fixtures</strong>
-      <p>
-        Prices and FX are labelled fixtures, not live market data. Financial and account changes are
-        unavailable. Normal accounts never receive these fixtures.
-      </p>
+      <strong>Read-only demo · synthetic data</strong>
+      <p>Prices and FX are fixtures. Account and financial changes are disabled.</p>
     </aside>
   ) : null;
 }
@@ -92,12 +100,13 @@ function RecordAction() {
     </Button>
   );
 }
-function PortfolioBoundary({
+export function PortfolioBoundary({
   children,
 }: {
   children: (p: z.infer<typeof Portfolio>) => ReactNode;
 }) {
   const list = usePortfolios();
+  const activePortfolio = useActivePortfolio();
   const location = useLocation();
   const deletedNotice = useRef<HTMLParagraphElement>(null),
     deletionFocused = useRef(false);
@@ -118,7 +127,7 @@ function PortfolioBoundary({
   });
   if (list.isPending) return <ContentState loading>Loading your portfolio…</ContentState>;
   if (list.error) return <ContentState>{list.error.message}</ContentState>;
-  const p = list.data.portfolios[0];
+  const p = activePortfolio;
   if (!p)
     return (
       <div className="portfolio-screen onboarding" data-figma="57:301">
@@ -129,15 +138,14 @@ function PortfolioBoundary({
             </p>
           )}
           <p className="type-body text-secondary">
-            All figures come from your append-only transaction ledger.
+            Add your investments to see your holdings and returns.
           </p>
           <div className="portfolio-summary">
             <Metric label="Base currency" value="INR" />
             <Metric label="Cost basis" value="FIFO" />
           </div>
           <p className="type-compact text-secondary">
-            Your base currency locks after the first transaction. Add and review transactions
-            manually; CSV import is a later release.
+            Base currency locks after your first transaction.
           </p>
           <Button
             kind="Primary"
@@ -148,6 +156,9 @@ function PortfolioBoundary({
           >
             Create portfolio
           </Button>
+          <Link className="auth-link type-compact" to="/markets">
+            Explore asset prices
+          </Link>
           {creation.error && (
             <p role="alert" className="text-negative">
               {creation.error.message}
@@ -158,55 +169,87 @@ function PortfolioBoundary({
     );
   return children(p);
 }
-function Summary({ v }: { v: Valuation }) {
+function Summary({ v, overview = false }: { v: Valuation; overview?: boolean }) {
   const f = useFinancialDisplay();
+  const d = useDisplayValues();
   return (
     <>
-      <div className="portfolio-summary" data-figma="27:637">
+      <div
+        className={'portfolio-summary' + (overview ? ' overview-metrics' : '')}
+        data-figma="27:637"
+      >
         <Metric
-          label={
-            v.complete ? 'Holdings value · excludes cash' : 'Known-valued subtotal · incomplete'
+          label={v.complete ? 'Holdings value' : 'Known value · incomplete'}
+          value={
+            v.complete
+              ? d.total('totalValue', v.totalValue)
+              : d.total('knownValuedSubtotal', v.knownValuedSubtotal)
           }
-          value={f.money(v.complete ? v.totalValue : v.knownValuedSubtotal)}
           large
         />
-        <Metric label="Remaining historical cost" value={f.money(v.totalBaseCost)} />
+        <Metric label="Remaining cost" value={d.total('totalBaseCost', v.totalBaseCost)} />
         <Metric
           label="Unrealized P&L"
-          value={f.money(v.unrealizedBase)}
+          value={d.total('unrealizedBase', v.unrealizedBase)}
           tone={financialTone(v.unrealizedBase)}
         />
         <Metric
-          label="Cost-based unrealized return"
+          label="Unrealized return"
           value={f.percent(v.costBasedReturn)}
           tone={financialTone(v.costBasedReturn)}
         />
-        <Metric
-          label="Current holdings movement"
-          value={f.money(v.movementBase)}
-          tone={financialTone(v.movementBase)}
-        />
+        {!overview && (
+          <Metric
+            label="Holdings movement"
+            value={d.total('movementBase', v.movementBase)}
+            tone={financialTone(v.movementBase)}
+          />
+        )}
       </div>
+      <DisplayCurrencyNotice />
       <div className="portfolio-status">
         <DataStatus
           state={v.status === 'fresh' ? 'Fresh' : v.status === 'stale' ? 'Stale' : 'Unavailable'}
         />
         <span className="type-caption text-secondary">
-          Valued {v.coverage.valued} of {v.coverage.total} positions
-          {v.asOf ? ' · Oldest input: ' + f.date(v.asOf) : ' · No market as-of available'}.{' '}
-          {v.movementLabel}.
+          {v.coverage.valued}/{v.coverage.total} positions valued
+          {v.asOf ? ' · As of ' + f.date(v.asOf) : ' · No price date'}
         </span>
+        <details className="ui-details valuation-details">
+          <summary>Valuation details</summary>
+          <div className="ui-details-content">
+            {overview && (
+              <Metric
+                label="Holdings movement"
+                value={d.total('movementBase', v.movementBase)}
+                tone={financialTone(v.movementBase)}
+              />
+            )}
+            <p>Holdings value excludes cash. Unrealized return is based on remaining cost.</p>
+            {!v.complete && <p>Incomplete valuation. Weights and totals may be unavailable.</p>}
+            <p>As-of uses the oldest input. {v.movementLabel}.</p>
+          </div>
+        </details>
       </div>
     </>
   );
 }
-function Allocation({ v }: { v: Valuation }) {
+export function Allocation({ v }: { v: Valuation }) {
   const f = useFinancialDisplay();
-  const [dimension, setDimension] = useState<'assetClass' | 'currency'>('assetClass');
+  const d = useDisplayValues();
+  const [dimension, setDimension] = useState<'assetClass' | 'instrument'>('assetClass');
+  const items = v.allocation?.filter((a) => a.dimension === dimension) ?? [];
+  const arcs = allocationPlot(items.map((a) => a.weight));
+  const colors = [
+    'var(--accent-primary)',
+    'var(--text-secondary)',
+    'var(--text-primary)',
+    'var(--border-strong)',
+  ];
   return (
-    <Panel title="Current allocation" source="17:352">
+    <Panel title="Allocation" source="17:352">
       <div className="portfolio-filters" aria-label="Allocation dimension">
-        {(['assetClass', 'currency'] as const).map((d) => (
+        {(['assetClass', 'instrument'] as const).map((d) => (
           <Button
             key={d}
             kind="Tertiary"
@@ -214,37 +257,109 @@ function Allocation({ v }: { v: Valuation }) {
             aria-pressed={dimension === d}
             onClick={() => setDimension(d)}
           >
-            {d === 'assetClass' ? 'Asset class' : 'Currency'}
+            {d === 'assetClass' ? 'Asset class' : 'Detailed allocation'}
           </Button>
         ))}
       </div>
       {v.allocation && v.coverage.total ? (
-        <ul className="allocation-list">
-          {v.allocation
-            .filter((a) => a.dimension === dimension)
-            .map((a) => (
+        <div className="allocation-visual">
+          <svg
+            className="allocation-donut"
+            viewBox="0 0 200 200"
+            role="img"
+            aria-label={
+              'Current allocation by ' +
+              (dimension === 'assetClass' ? 'asset class' : 'individual holding') +
+              '. Exact weights and values follow.'
+            }
+          >
+            <circle cx="100" cy="100" r="76" stroke="var(--border-default)" />
+            {items.map((a, index) => (
+              <circle
+                key={a.label}
+                cx="100"
+                cy="100"
+                r="76"
+                pathLength="100"
+                stroke={colors[index % colors.length]}
+                strokeDasharray={arcs[index]!.length + ' 100'}
+                strokeDashoffset={arcs[index]!.offset}
+                transform="rotate(-90 100 100)"
+              />
+            ))}
+            <text x="100" y="96" textAnchor="middle" fontSize="24">
+              {v.coverage.total}
+            </text>
+            <text x="100" y="119" textAnchor="middle" fontSize="11">
+              {v.coverage.total === 1 ? 'position' : 'positions'}
+            </text>
+          </svg>
+          <ul className="allocation-list">
+            {items.map((a) => (
               <li key={a.label}>
                 <div>
-                  <span className="type-compact">{a.label}</span>
+                  <span
+                    className="type-compact allocation-key"
+                    style={
+                      {
+                        '--chart-color': colors[items.indexOf(a) % colors.length],
+                      } as CSSProperties
+                    }
+                  >
+                    {dimension === 'instrument'
+                      ? (() => {
+                          const instrument = v.holdings.find(
+                            (h) => h.instrumentId === a.label,
+                          )?.instrument;
+                          return instrument
+                            ? instrument.symbol + ' · ' + instrument.exchange
+                            : a.label;
+                        })()
+                      : a.label === 'equity'
+                        ? 'Equities'
+                        : a.label === 'etf'
+                          ? 'ETFs'
+                          : a.label === 'crypto'
+                            ? 'Crypto'
+                            : a.label}
+                  </span>
                   <span className="type-numeric">{f.percent(a.weight)}</span>
                 </div>
                 <div className="allocation-track">
                   <span style={{ width: formatPercent(a.weight, 'international') }} />
                 </div>
-                <span className="type-caption text-muted">{f.money(a.baseValue)}</span>
+                <span className="type-caption text-muted">
+                  {d.allocation(a.dimension, a.label, a.baseValue)}
+                </span>
               </li>
             ))}
-        </ul>
+          </ul>
+        </div>
       ) : (
         <ContentState>
-          Allocation is unavailable until every position has a valid price and FX rate.
+          {v.coverage.total ? 'Complete prices and FX needed for allocation.' : 'No holdings yet.'}
         </ContentState>
       )}
     </Panel>
   );
 }
-function HoldingsTable({ items }: { items: Holding[] }) {
+function HoldingIdentity({ holding }: { holding: Holding }) {
+  return (
+    <>
+      <strong>{holding.instrument.symbol}</strong>
+      <span className="type-caption text-secondary">
+        {holding.instrument.name} · {holding.instrument.exchange}
+      </span>
+    </>
+  );
+}
+function HoldingsTable({ items, overview = false }: { items: Holding[]; overview?: boolean }) {
   const f = useFinancialDisplay();
+  const d = useDisplayValues();
+  const current = useValuation(useActivePortfolio()?.id).data;
+  const visible = items.map(
+    (h) => current?.holdings.find((latest) => latest.instrumentId === h.instrumentId) ?? h,
+  );
   return (
     <table className="portfolio-table">
       <caption className="sr-only">
@@ -254,31 +369,55 @@ function HoldingsTable({ items }: { items: Holding[] }) {
         <tr>
           <th>Security</th>
           <th>Quantity</th>
-          <th>Native price</th>
-          <th>Base value · INR</th>
-          <th>Average native cost</th>
+          <th>Price</th>
+          <th>Value · {d.currency}</th>
+          <th>Avg. cost</th>
           <th>Weight</th>
-          <th>Unrealized P&L · INR</th>
+          <th>Unrealized P&L · {d.currency}</th>
         </tr>
       </thead>
       <tbody>
-        {items.map((h) => (
+        {visible.map((h) => (
           <tr key={h.instrumentId}>
             <td data-label="Security">
-              <Link to={'/holdings/' + encodeURIComponent(h.instrumentId)}>
-                <strong>{h.instrument.symbol}</strong>
-                <span className="type-caption text-secondary">
-                  {h.instrument.name} · {h.instrument.exchange}
-                </span>
+              <Link
+                className={overview ? 'overview-security' : undefined}
+                to={'/holdings/' + encodeURIComponent(h.instrumentId)}
+              >
+                {overview && (
+                  <span
+                    className="holding-avatar"
+                    data-asset={h.instrument.assetClass}
+                    aria-hidden="true"
+                  >
+                    {h.instrument.symbol.slice(0, 2)}
+                  </span>
+                )}
+                {overview ? (
+                  <span className="overview-security-name">
+                    <HoldingIdentity holding={h} />
+                  </span>
+                ) : (
+                  <HoldingIdentity holding={h} />
+                )}
               </Link>
             </td>
             <td data-label="Quantity">{f.quantity(h.quantity)}</td>
-            <td data-label="Native price">{f.price(h.quote?.price ?? null, h.currency)}</td>
-            <td data-label="Base value · INR">{f.money(h.baseValue)}</td>
-            <td data-label="Average native cost">{f.money(h.averageCost, h.currency)}</td>
+            <td data-label="Price">
+              <RollingNumber value={f.price(h.quote?.price ?? null, h.currency)} />
+            </td>
+            <td data-label={'Value · ' + d.currency}>
+              <RollingNumber value={d.holding(h.instrumentId, 'baseValue', h.baseValue)} />
+            </td>
+            <td data-label="Avg. cost">{f.money(h.averageCost, h.currency)}</td>
             <td data-label="Weight">{f.percent(h.weight)}</td>
-            <td data-label="Unrealized P&L · INR" data-tone={financialTone(h.unrealizedBase)}>
-              {f.money(h.unrealizedBase)}
+            <td
+              data-label={'Unrealized P&L · ' + d.currency}
+              data-tone={financialTone(h.unrealizedBase)}
+            >
+              <RollingNumber
+                value={d.holding(h.instrumentId, 'unrealizedBase', h.unrealizedBase)}
+              />
               {h.unavailableReason && (
                 <span className="type-caption text-secondary">{h.unavailableReason}</span>
               )}
@@ -306,19 +445,28 @@ function Pagination({
   return (
     <nav className="portfolio-pagination" aria-label={label}>
       <span className="type-caption text-secondary">
-        {total} records · page {page} of {pages}
+        {total} {total === 1 ? 'record' : 'records'}
+        {pages > 1 ? ' · page ' + page + ' of ' + pages : ''}
       </span>
-      <Button size="Compact" disabled={page <= 1} onClick={() => change(page - 1)}>
-        Previous
-      </Button>
-      <Button size="Compact" disabled={page >= pages} onClick={() => change(page + 1)}>
-        Next
-      </Button>
+      {pages > 1 && (
+        <>
+          <Button size="Compact" disabled={page <= 1} onClick={() => change(page - 1)}>
+            Previous
+          </Button>
+          <Button size="Compact" disabled={page >= pages} onClick={() => change(page + 1)}>
+            Next
+          </Button>
+        </>
+      )}
     </nav>
   );
 }
 export function PortfolioScreen({ view }: { view: 'dashboard' | 'holdings' | 'transactions' }) {
-  return <PortfolioBoundary>{(p) => <PortfolioContent p={p} view={view} />}</PortfolioBoundary>;
+  return (
+    <PortfolioBoundary>
+      {(p) => <PortfolioContent key={p.id + view} p={p} view={view} />}
+    </PortfolioBoundary>
+  );
 }
 function PortfolioContent({
   p,
@@ -327,14 +475,24 @@ function PortfolioContent({
   p: z.infer<typeof Portfolio>;
   view: 'dashboard' | 'holdings' | 'transactions';
 }) {
+  const navigate = useNavigate();
   const valuation = useValuation(p.id);
+  const cache = useQueryClient();
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const [search, setSearch] = useState(params.get('record') ?? ''),
     [page, setPage] = useState(1),
     [asset, setAsset] = useState(''),
     [sort, setSort] = useState('baseValue'),
     [order, setOrder] = useState('desc'),
     [type, setType] = useState('');
+  useEffect(() => {
+    if (location.state?.fromSearch && params.get('record')) {
+      setSearch(params.get('record')!);
+      setPage(1);
+      setType('');
+    }
+  }, [location.key, location.state, params]);
   const ledger = useQuery({
     queryKey: ['domain', 'ledger', p.id, search, page, type, order],
     queryFn: () =>
@@ -369,93 +527,134 @@ function PortfolioContent({
     retry: false,
   });
   const f = useFinancialDisplay();
-  const title = view[0]!.toUpperCase() + view.slice(1);
+  const title =
+    view === 'dashboard' ? 'Portfolio overview' : view[0]!.toUpperCase() + view.slice(1);
   const v = valuation.data;
   const selected = ledger.data?.items.find((l) => l.record.id === params.get('record'));
   return (
     <div
       className={'portfolio-screen ' + view}
-      data-figma={view === 'dashboard' ? '10:485' : view === 'holdings' ? '27:390' : '47:2'}
+      data-figma={view === 'dashboard' ? undefined : view === 'holdings' ? '27:390' : '47:2'}
+      data-design-reference={view === 'dashboard' ? 'landing-concept-2026-10-31' : undefined}
     >
       <DemoBanner />
       <div className="portfolio-heading">
         <div>
           <h1>{title}</h1>
-          <p className="type-body text-secondary">
-            {p.name} · FIFO ·{' '}
-            {view === 'transactions'
-              ? 'Immutable economic records and void events.'
-              : 'Positions and current exposure from your ledger.'}
-          </p>
         </div>
-        <RecordAction />
+        <div className="portfolio-actions">
+          {view === 'holdings' && v && v.holdings.length > 0 && (
+            <Statement portfolioId={p.id} valuation={v} />
+          )}
+          {view === 'transactions' && <Statement portfolioId={p.id} />}
+          <Button kind="Secondary" size="Compact" onClick={() => navigate('/markets')}>
+            Explore assets
+          </Button>
+          <RecordAction />
+        </div>
       </div>
-      {view !== 'transactions' && <RefreshControl key={p.id} portfolioId={p.id} />}
-      {valuation.isPending ? (
-        <ContentState loading />
-      ) : valuation.error ? (
-        <ContentState>{valuation.error.message}</ContentState>
-      ) : (
-        v && <Summary v={v} />
+      {view === 'dashboard' && (
+        <div className="overview-feed">
+          <LiveStatus />
+          <Button
+            size="Compact"
+            disabled={valuation.isFetching}
+            onClick={() => {
+              void valuation.refetch();
+              void cache.invalidateQueries({ queryKey: ['domain', 'display', p.id] });
+              void cache.invalidateQueries({ queryKey: ['domain', 'value-history', p.id] });
+            }}
+          >
+            {valuation.isFetching ? 'Updating…' : 'Refresh prices'}
+          </Button>
+        </div>
       )}
-      {view === 'dashboard' && v && (
+      {view === 'holdings' && (
         <>
-          <div className="portfolio-two-columns">
-            <Panel title="Portfolio performance" source="17:297">
-              <div role="tablist" aria-label="Performance views">
-                <Tab state="Disabled">Value</Tab>
-                <Tab state="Disabled">Return</Tab>
-              </div>
-              <ContentState>
-                Historical performance, TWR, XIRR and benchmark analytics remain unavailable until
-                their engines exist.
-              </ContentState>
-            </Panel>
-            <Allocation v={v} />
-          </div>
-          <Panel title="Holdings" source="17:375">
-            {v.holdings.length ? (
-              <>
-                <HoldingsTable items={v.holdings.slice(0, 5)} />
-                <Link className="auth-link" to="/holdings">
-                  View all holdings
-                </Link>
-              </>
-            ) : (
-              <ContentState>No positions yet. Record and review your first BUY.</ContentState>
-            )}
-          </Panel>
-          <Panel title="Performance attribution" source="17:426">
-            <ContentState>
-              Historical attribution is unavailable until its engine exists. Current cost-based
-              price and FX decomposition is available in each holding.
-            </ContentState>
-          </Panel>
-          <Panel title="Current concentration" source="17:459">
-            {v.concentration ? (
-              v.concentration.length ? (
-                <ul>
-                  {v.concentration.map((c) => (
-                    <li key={c.dimension + c.label} className="type-compact">
-                      {c.label} · {f.percent(c.weight)} ·{' '}
-                      {c.dimension === 'instrument'
-                        ? 'above 25% instrument limit'
-                        : 'above 40% sector limit'}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="type-compact">No current instrument concentration warning.</p>
-              )
-            ) : (
-              <ContentState>Concentration is unavailable with incomplete valuation.</ContentState>
-            )}
-            {v.sectorConcentrationUnavailableReason && (
-              <p className="type-caption text-muted">{v.sectorConcentrationUnavailableReason}</p>
-            )}
-          </Panel>
+          <RefreshControl key={p.id} portfolioId={p.id} />
+          <LiveStatus />
         </>
       )}
+      {valuation.error && v && <p role="alert">Refresh failed · Showing the last valuation.</p>}
+      {valuation.isPending ? (
+        <ContentState loading />
+      ) : valuation.error && !v ? (
+        <ContentState>
+          {valuation.error.message}
+          <Button onClick={() => void valuation.refetch()}>Retry</Button>
+        </ContentState>
+      ) : (
+        v &&
+        (v.coverage.total > 0 || view !== 'dashboard') && (
+          <Summary v={v} overview={view === 'dashboard'} />
+        )
+      )}
+      {view === 'dashboard' &&
+        v &&
+        (v.coverage.total === 0 ? (
+          <>
+            <AssetSearch
+              onSelect={(instrument) => navigate('/markets/' + encodeURIComponent(instrument.id))}
+            />
+            <Panel title="Your investments">
+              <ContentState>No investments yet.</ContentState>
+            </Panel>
+          </>
+        ) : (
+          <>
+            <div className="portfolio-two-columns">
+              <DashboardPricePanel instruments={v.holdings.map((h) => h.instrument)} />
+              <Allocation v={v} />
+            </div>
+            <Panel title="Holdings" source="17:375">
+              {v.holdings.length ? (
+                <>
+                  <HoldingsTable items={v.holdings.slice(0, 5)} overview />
+                  <div className="plan-actions">
+                    <Link className="auth-link" to="/holdings">
+                      View all holdings
+                    </Link>
+                    <Link className="auth-link" to="/performance">
+                      View performance
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <ContentState>No positions yet. Record and review your first BUY.</ContentState>
+              )}
+            </Panel>
+            <details className="ui-details overview-insights">
+              <summary>Portfolio details</summary>
+              <Panel title="Concentration" source="17:459">
+                {v.concentration ? (
+                  v.concentration.length ? (
+                    <ul>
+                      {v.concentration.map((c) => (
+                        <li key={c.dimension + c.label} className="type-compact">
+                          {c.label} · {f.percent(c.weight)} ·{' '}
+                          {c.dimension === 'instrument'
+                            ? 'above 25% instrument limit'
+                            : 'above 40% sector limit'}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="type-compact">No current instrument concentration warning.</p>
+                  )
+                ) : (
+                  <ContentState>
+                    Concentration is unavailable with incomplete valuation.
+                  </ContentState>
+                )}
+                {v.sectorConcentrationUnavailableReason && (
+                  <p className="type-caption text-muted">
+                    {v.sectorConcentrationUnavailableReason}
+                  </p>
+                )}
+              </Panel>
+            </details>
+          </>
+        ))}
       {view !== 'dashboard' && (
         <>
           <div className="portfolio-toolbar">
@@ -590,7 +789,9 @@ function PortfolioContent({
                   <tbody>
                     {ledger.data.items.map((l) => (
                       <tr key={l.record.id} data-selected={l.record.id === selected?.record.id}>
-                        <td data-label="Effective date">{f.date(l.record.effectiveAt)}</td>
+                        <td data-label="Effective date">
+                          {l.record.indiaDate ?? f.date(l.record.effectiveAt)}
+                        </td>
                         <td data-label="Type / security">
                           {l.record.type}
                           <span>{l.record.instrumentId}</span>
@@ -626,7 +827,9 @@ function PortfolioContent({
                           >
                             Details · {l.void ? 'Voided' : 'Recorded'}
                           </Button>
-                          <span className="ledger-id type-caption">{l.record.id}</span>
+                          <span className="ledger-id type-caption" title={l.record.id}>
+                            {l.record.id}
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -637,7 +840,17 @@ function PortfolioContent({
                 )}
                 <Pagination page={page} total={ledger.data.total} size={20} change={setPage} />
               </Panel>
-              {selected && <LedgerDetail p={p} row={selected} close={() => setParams({})} />}
+              {selected && (
+                <LedgerDetail
+                  key={selected.record.id}
+                  p={p}
+                  row={selected}
+                  close={() => {
+                    if (search === selected.record.id) setSearch('');
+                    setParams({});
+                  }}
+                />
+              )}
             </>
           )}
         </>
@@ -691,9 +904,13 @@ function LedgerDetail({
         <dt>Ledger ID</dt>
         <dd>{row.record.id}</dd>
         <dt>Effective date</dt>
-        <dd>{f.date(row.record.effectiveAt)}</dd>
-        <dt>Trading date</dt>
-        <dd>{row.record.tradingDate}</dd>
+        <dd>{row.record.indiaDate ?? f.date(row.record.effectiveAt)}</dd>
+        {!row.record.indiaDate && (
+          <>
+            <dt>Trading date</dt>
+            <dd>{row.record.tradingDate}</dd>
+          </>
+        )}
         <dt>Sequence</dt>
         <dd>{row.record.sequence}</dd>
         <dt>Historical FX</dt>
@@ -748,22 +965,30 @@ function LedgerDetail({
   );
 }
 export function RecordTransaction() {
-  return <PortfolioBoundary>{(p) => <TransactionForm p={p} />}</PortfolioBoundary>;
+  return <PortfolioBoundary>{(p) => <TransactionForm key={p.id} p={p} />}</PortfolioBoundary>;
 }
 function TransactionForm({ p }: { p: z.infer<typeof Portfolio> }) {
   const user = useSession().data?.user,
     client = useQueryClient(),
     navigate = useNavigate();
   const [params] = useSearchParams();
-  const instruments = useQuery({
-    queryKey: ['domain', 'instruments'],
-    queryFn: () => api('/instruments', instrumentResponse),
-    retry: false,
-  });
   const [type, setType] = useState<'BUY' | 'SELL' | 'DIVIDEND' | 'SPLIT'>('BUY'),
     [instrumentId, setInstrument] = useState(params.get('instrument') ?? '');
+  const [chosenInstrument, setChosenInstrument] = useState<z.infer<typeof Instrument>>(),
+    [searchEditing, setSearchEditing] = useState(false);
+  const instruments = useQuery({
+    queryKey: ['domain', 'instruments', instrumentId],
+    placeholderData: (previous) => previous,
+    queryFn: () =>
+      api(
+        '/instruments' + (instrumentId ? '?' + new URLSearchParams({ q: instrumentId }) : ''),
+        instrumentResponse,
+      ),
+    retry: false,
+    enabled: Boolean(instrumentId),
+    refetchOnWindowFocus: false,
+  });
   const [effective, setEffective] = useState(''),
-    [trading, setTrading] = useState(''),
     [quantity, setQuantity] = useState(''),
     [price, setPrice] = useState(''),
     [fees, setFees] = useState('0'),
@@ -790,7 +1015,28 @@ function TransactionForm({ p }: { p: z.infer<typeof Portfolio> }) {
   useEffect(() => {
     if (review) heading.current?.focus();
   }, [review, blocked]);
-  const instrument = instruments.data?.instruments.find((i) => i.id === instrumentId);
+  const instrument =
+    chosenInstrument?.id === instrumentId
+      ? chosenInstrument
+      : instruments.data?.instruments.find((i) => i.id === instrumentId);
+  function selectAsset(i: z.infer<typeof Instrument>) {
+    setChosenInstrument(i);
+    setInstrument(i.id);
+    setSearchEditing(false);
+    setError('');
+    if (i.id !== instrumentId) {
+      setQuantity('');
+      setPrice('');
+      setFees('0');
+      setGross('');
+      setNumerator('');
+      setDenominator('');
+      setOverride(false);
+      setRate('');
+      setRateDate('');
+      setReference('');
+    }
+  }
   const action = useMutation({
     mutationFn: (data: TransactionInput) =>
       api('/portfolios/' + p.id + '/ledger', AppendResponse, data, 'POST', true, {
@@ -828,8 +1074,7 @@ function TransactionForm({ p }: { p: z.infer<typeof Portfolio> }) {
     const input = {
       type,
       instrumentId,
-      effectiveAt: effective ? effective + ':00.000Z' : '',
-      tradingDate: trading,
+      ...(instrument ? indiaTransactionDate(effective, instrument.exchange) : null),
       ...(type === 'BUY' || type === 'SELL'
         ? { quantity, price, fees }
         : type === 'DIVIDEND'
@@ -840,10 +1085,8 @@ function TransactionForm({ p }: { p: z.infer<typeof Portfolio> }) {
         : {}),
     };
     const parsed = TransactionInput.safeParse(input);
-    if (!parsed.success || !instrument) {
-      setError(
-        'Choose an instrument and enter valid dates and plain decimal values. Quantity and split ratios must be positive; FX overrides need a rate, date and source reference.',
-      );
+    if (!parsed.success || !instrument || searchEditing) {
+      setError('Select an asset and check the date and amounts.');
       return;
     }
     setKey(crypto.randomUUID());
@@ -851,7 +1094,9 @@ function TransactionForm({ p }: { p: z.infer<typeof Portfolio> }) {
     action.reset();
   }
   return (
-    <div className="portfolio-screen transaction-entry">
+    <div
+      className={'portfolio-screen transaction-entry' + (review ? ' transaction-review-mode' : '')}
+    >
       <DemoBanner />
       <div className="portfolio-heading">
         <h1 ref={heading} tabIndex={-1}>
@@ -861,21 +1106,13 @@ function TransactionForm({ p }: { p: z.infer<typeof Portfolio> }) {
           Back to ledger
         </Link>
       </div>
-      <p className="type-compact text-secondary">
-        {p.baseCurrency} · FIFO ·{' '}
-        {p.currencyLockedAt
-          ? 'Base currency locked after your first transaction.'
-          : 'Base currency locks when you record the first transaction.'}{' '}
-        This records an economic event; Folio does not execute trades.
-      </p>
+      {!review && <LiveStatus />}
       {user?.demoReadonly ? (
         <ContentState>
           This public demo is read-only. Financial mutations are disabled.
         </ContentState>
-      ) : instruments.isPending ? (
-        <ContentState loading />
-      ) : instruments.error ? (
-        <ContentState>{instruments.error.message}</ContentState>
+      ) : instrumentId && !instrument && instruments.isPending ? (
+        <ContentState loading>Loading asset…</ContentState>
       ) : review ? (
         <Panel title="Confirm economic record">
           <TransactionReview preview={review} />
@@ -953,162 +1190,187 @@ function TransactionForm({ p }: { p: z.infer<typeof Portfolio> }) {
           )}
         </Panel>
       ) : (
-        <Panel title="Manual economic entry">
-          <form className="portfolio-form" noValidate onSubmit={prepare}>
-            <InstrumentPicker
-              catalogue={instruments.data.instruments}
-              value={instrumentId}
-              onSelect={(id) => {
-                setInstrument(id);
-                setOverride(false);
-                setRate('');
-                setRateDate('');
-                setReference('');
-              }}
-            />
-            <div className="portfolio-form-grid">
-              <label className="portfolio-select">
-                Transaction type
-                <select
-                  aria-label="Transaction type"
-                  value={type}
-                  onChange={(e) => setType(e.target.value as typeof type)}
-                >
-                  {['BUY', 'SELL', 'DIVIDEND', 'SPLIT'].map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <FormField
-                label="Effective date and time · UTC"
-                type="datetime-local"
-                value={effective}
-                onChange={(e) => setEffective(e.target.value)}
+        <div className="transaction-workspace">
+          <Panel title="Transaction details">
+            <form className="portfolio-form" noValidate onSubmit={prepare}>
+              <AssetSearch
+                onSelect={selectAsset}
+                selectedInstrument={instrument}
+                onEditingChange={setSearchEditing}
               />
-              <FormField
-                label="Exchange trading date"
-                type="date"
-                value={trading}
-                onChange={(e) => setTrading(e.target.value)}
-              />
-              {type === 'BUY' || type === 'SELL' ? (
-                <>
-                  <FormField
-                    label="Quantity"
-                    inputMode="decimal"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                  />
-                  <FormField
-                    label={'Native price · ' + (instrument?.currency ?? 'choose instrument')}
-                    inputMode="decimal"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                  />
-                </>
-              ) : type === 'DIVIDEND' ? (
-                <FormField
-                  label="Gross native dividend"
-                  inputMode="decimal"
-                  value={gross}
-                  onChange={(e) => setGross(e.target.value)}
-                />
-              ) : (
-                <>
-                  <FormField
-                    label="Split numerator · new units"
-                    inputMode="decimal"
-                    value={numerator}
-                    onChange={(e) => setNumerator(e.target.value)}
-                  />
-                  <FormField
-                    label="Split denominator · old units"
-                    inputMode="decimal"
-                    value={denominator}
-                    onChange={(e) => setDenominator(e.target.value)}
-                  />
-                </>
+              {instrument && (
+                <div className="transaction-selected" role="group" aria-label="Selected asset">
+                  <strong>{instrument.name}</strong>
+                  <span className="type-caption text-secondary">
+                    {instrument.symbol} · {instrument.exchange} · {instrument.currency}
+                  </span>
+                </div>
               )}
-              {type !== 'SPLIT' && (
-                <FormField
-                  label="Native fees / withholding"
-                  inputMode="decimal"
-                  value={fees}
-                  onChange={(e) => setFees(e.target.value)}
-                />
+              {instruments.error && !instrument && (
+                <p className="type-compact text-negative" role="alert">
+                  Asset details unavailable. Search again.
+                </p>
               )}
-            </div>
-            {instrument && (
-              <p className="type-caption text-muted">
-                {instrument.name} · Sector: {instrument.sector} · Metadata:{' '}
-                {instrument.metadataSource}
-              </p>
-            )}
-            {instrument && instrument.currency !== p.baseCurrency && (
-              <>
-                <label className="portfolio-check">
-                  <input
-                    type="checkbox"
-                    checked={override}
-                    onChange={(e) => setOverride(e.target.checked)}
-                  />
-                  Explicit historical FX override
+              <div className="portfolio-form-grid">
+                <label className="portfolio-select">
+                  Transaction type
+                  <select
+                    aria-label="Transaction type"
+                    value={type}
+                    onChange={(e) => setType(e.target.value as typeof type)}
+                  >
+                    {['BUY', 'SELL', 'DIVIDEND', 'SPLIT'].map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
                 </label>
-                {override && (
-                  <div className="portfolio-form-grid">
+                <FormField
+                  label="Date"
+                  type="date"
+                  value={effective}
+                  max={new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Kolkata',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                  }).format(new Date())}
+                  onChange={(e) => setEffective(e.target.value)}
+                />
+                {type === 'BUY' || type === 'SELL' ? (
+                  <>
                     <FormField
-                      label="Historical FX · INR per native unit"
+                      label="Units"
                       inputMode="decimal"
-                      value={rate}
-                      onChange={(e) => setRate(e.target.value)}
+                      value={quantity}
+                      onChange={(e) => setQuantity(e.target.value)}
                     />
                     <FormField
-                      label="Actual FX rate date"
-                      type="date"
-                      value={rateDate}
-                      onChange={(e) => setRateDate(e.target.value)}
+                      label={'Price per unit' + (instrument ? ' · ' + instrument.currency : '')}
+                      inputMode="decimal"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                    />
+                  </>
+                ) : type === 'DIVIDEND' ? (
+                  <FormField
+                    label="Gross dividend"
+                    inputMode="decimal"
+                    value={gross}
+                    onChange={(e) => setGross(e.target.value)}
+                  />
+                ) : (
+                  <>
+                    <FormField
+                      label="Split numerator · new units"
+                      inputMode="decimal"
+                      value={numerator}
+                      onChange={(e) => setNumerator(e.target.value)}
                     />
                     <FormField
-                      label="FX source / provenance reference"
-                      maxLength={240}
-                      value={reference}
-                      onChange={(e) => setReference(e.target.value)}
+                      label="Split denominator · old units"
+                      inputMode="decimal"
+                      value={denominator}
+                      onChange={(e) => setDenominator(e.target.value)}
                     />
-                  </div>
+                  </>
                 )}
-              </>
-            )}
-            <p className="type-caption text-secondary">
-              BUY records negative gross plus fees; SELL records positive net proceeds; DIVIDEND
-              records positive net income without changing units. SPLIT preserves lot cost and
-              rejects unsupported fractional cash-in-lieu.
-            </p>
-            {previewAction.error && (
-              <p role="alert" className="text-negative">
-                {previewError}
+                {type !== 'SPLIT' && (
+                  <FormField
+                    label="Fees / withholding"
+                    inputMode="decimal"
+                    value={fees}
+                    onChange={(e) => setFees(e.target.value)}
+                  />
+                )}
+              </div>
+              {instrument && instrument.currency !== p.baseCurrency && (
+                <>
+                  <label className="portfolio-check">
+                    <input
+                      type="checkbox"
+                      checked={override}
+                      onChange={(e) => setOverride(e.target.checked)}
+                    />
+                    Explicit historical FX override
+                  </label>
+                  {override && (
+                    <div className="portfolio-form-grid">
+                      <FormField
+                        label="Historical FX · INR per native unit"
+                        inputMode="decimal"
+                        value={rate}
+                        onChange={(e) => setRate(e.target.value)}
+                      />
+                      <FormField
+                        label="Actual FX rate date"
+                        type="date"
+                        value={rateDate}
+                        onChange={(e) => setRateDate(e.target.value)}
+                      />
+                      <FormField
+                        label="FX source / provenance reference"
+                        maxLength={240}
+                        value={reference}
+                        onChange={(e) => setReference(e.target.value)}
+                      />
+                    </div>
+                  )}
+                </>
+              )}
+              <details className="ui-details">
+                <summary>Accounting details</summary>
+                <div className="ui-details-content">
+                  <p>
+                    {p.baseCurrency} · FIFO ·{' '}
+                    {p.currencyLockedAt
+                      ? 'Base currency locked.'
+                      : 'Base currency locks after the first transaction.'}
+                  </p>
+                  <p>
+                    BUY includes fees in cost. SELL uses net proceeds. Dividends do not change
+                    units. SPLIT preserves total cost; cash-in-lieu is unsupported.
+                  </p>
+                  {instrument && <p>Identity source: {instrument.metadataSource}</p>}
+                </div>
+              </details>
+              {previewAction.error && (
+                <p role="alert" className="text-negative">
+                  {previewError}
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="text-negative">
+                  {error}
+                </p>
+              )}
+              <div className="portfolio-actions">
+                <Button
+                  kind="Primary"
+                  type="submit"
+                  disabled={
+                    previewAction.isPending ||
+                    searchEditing ||
+                    (Boolean(instrumentId) && !instrument)
+                  }
+                  state={
+                    previewAction.isPending ||
+                    searchEditing ||
+                    (Boolean(instrumentId) && !instrument)
+                      ? 'Disabled'
+                      : 'Default'
+                  }
+                  aria-busy={previewAction.isPending}
+                >
+                  {previewAction.isPending ? 'Resolving review…' : 'Review transaction'}
+                </Button>
+              </div>
+              <p className="type-caption text-secondary">
+                Records your transaction. No broker order is placed.
               </p>
-            )}
-            {error && (
-              <p role="alert" className="text-negative">
-                {error}
-              </p>
-            )}
-            <div className="portfolio-actions">
-              <Button
-                kind="Primary"
-                type="submit"
-                disabled={previewAction.isPending}
-                state={previewAction.isPending ? 'Disabled' : 'Default'}
-                aria-busy={previewAction.isPending}
-              >
-                {previewAction.isPending ? 'Resolving review…' : 'Review transaction'}
-              </Button>
-              <Button disabled title="CSV import is P1">
-                Import CSV · unavailable
-              </Button>
-            </div>
-          </form>
-        </Panel>
+            </form>
+          </Panel>
+          <TransactionMarket instrument={instrument} />
+        </div>
       )}
     </div>
   );
@@ -1123,6 +1385,8 @@ function AssetContent({ p }: { p: z.infer<typeof Portfolio> }) {
   const { instrumentId = '' } = useParams(),
     f = useFinancialDisplay(),
     navigate = useNavigate();
+  useLiveInstrument(instrumentId);
+  const display = useDisplayValues();
   const [page, setPage] = useState(1),
     [lotPage, setLotPage] = useState(1);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -1194,9 +1458,7 @@ function AssetContent({ p }: { p: z.infer<typeof Portfolio> }) {
         </div>
         <p className="type-metric">{f.price(h?.quote?.price ?? null, instrument.currency)}</p>
         <div className="portfolio-actions">
-          <Button disabled size="Compact">
-            Watchlist · P1
-          </Button>
+          <WatchButton id={instrumentId} />
           <Button
             kind="Primary"
             size="Compact"
@@ -1210,16 +1472,21 @@ function AssetContent({ p }: { p: z.infer<typeof Portfolio> }) {
         </div>
       </div>
       <RefreshControl key={p.id} portfolioId={p.id} />
+      <LiveStatus />
+      <DisplayCurrencyNotice />
       <div className="portfolio-summary" data-figma="34:68">
         <Metric label="Quantity" value={f.quantity(position?.quantity ?? '0')} />
-        <Metric label="Base value · INR" value={f.money(h?.baseValue ?? null)} />
+        <Metric
+          label={'Value · ' + display.currency}
+          value={display.holding(instrumentId, 'baseValue', h?.baseValue ?? null)}
+        />
         <Metric
           label="Average native cost"
           value={f.price(position?.averageCost ?? null, instrument.currency)}
         />
         <Metric
-          label="Unrealized P&L · INR"
-          value={f.money(h?.unrealizedBase ?? null)}
+          label={'Unrealized P&L · ' + display.currency}
+          value={display.holding(instrumentId, 'unrealizedBase', h?.unrealizedBase ?? null)}
           tone={financialTone(h?.unrealizedBase ?? null)}
         />
         <Metric label="Current weight" value={f.percent(h?.weight ?? null)} />
@@ -1259,39 +1526,11 @@ function AssetContent({ p }: { p: z.infer<typeof Portfolio> }) {
               <p className="type-caption text-secondary">{history.data.label}</p>
               {history.data.status === 'available' && history.data.points.length > 0 ? (
                 <>
-                  <ObservedChart
+                  <PriceChart
                     points={history.data.points}
                     currency={instrument.currency}
                     fixture={Boolean(localFixture)}
                   />
-                  <details>
-                    <summary className="auth-link type-compact">
-                      {localFixture ? 'View exact fixture prices' : 'View exact observed prices'}
-                    </summary>
-                    <table className="portfolio-table">
-                      <caption className="sr-only">
-                        {localFixture
-                          ? 'Synthetic local test prices; not observed market data'
-                          : 'Observed price-only series, never a historical portfolio valuation'}
-                      </caption>
-                      <thead>
-                        <tr>
-                          <th>Date</th>
-                          <th>Native close · {instrument.currency}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {history.data.points.map((point) => (
-                          <tr key={point.date}>
-                            <td data-label="Date">{point.date}</td>
-                            <td data-label="Native close">
-                              {f.price(point.price, instrument.currency)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </details>
                 </>
               ) : (
                 <ContentState>{history.data.reason}</ContentState>
@@ -1393,10 +1632,12 @@ function AssetRecords({
               <Fragment key={lot.transactionId}>
                 <tr data-asset-lot="true">
                   <td data-label="Acquisition">
-                    {f.date(lot.acquisition.effectiveAt)}
-                    <span className="type-caption text-secondary">
-                      Exchange date {lot.acquisition.tradingDate}
-                    </span>
+                    {lot.acquisition.indiaDate ?? f.date(lot.acquisition.effectiveAt)}
+                    {!lot.acquisition.indiaDate && (
+                      <span className="type-caption text-secondary">
+                        Exchange date {lot.acquisition.tradingDate}
+                      </span>
+                    )}
                   </td>
                   <td data-label="Remaining quantity">{f.quantity(lot.quantity)}</td>
                   <td data-label="Remaining local cost">{f.money(lot.localCost, currency)}</td>
@@ -1485,10 +1726,12 @@ function AssetRecords({
               <Fragment key={row.record.id}>
                 <tr>
                   <td data-label="Effective date">
-                    {f.date(row.record.effectiveAt)}
-                    <span className="type-caption text-secondary">
-                      Exchange date {row.record.tradingDate}
-                    </span>
+                    {row.record.indiaDate ?? f.date(row.record.effectiveAt)}
+                    {!row.record.indiaDate && (
+                      <span className="type-caption text-secondary">
+                        Exchange date {row.record.tradingDate}
+                      </span>
+                    )}
                   </td>
                   <td data-label="Type / status">
                     {row.record.type}
@@ -1561,48 +1804,9 @@ function AssetRecords({
     </>
   );
 }
-function ObservedChart({
-  points,
-  currency,
-  fixture = false,
-}: {
-  points: z.infer<typeof PriceHistory>['points'];
-  currency: string;
-  fixture?: boolean;
-}) {
-  const plot = pricePlot(points.map((p) => p.price)),
-    f = useFinancialDisplay();
-  return (
-    <div className="observed-chart" data-figma="34:109">
-      <p className="type-caption text-secondary">{f.price(plot.high, currency)}</p>
-      <svg
-        viewBox="-4 -4 648 188"
-        role="img"
-        aria-label={
-          (fixture
-            ? 'Synthetic local fixture prices from '
-            : 'Observed native closing prices from ') +
-          points[0]!.date +
-          ' to ' +
-          points.at(-1)!.date +
-          '. Exact prices follow.'
-        }
-      >
-        <polyline
-          points={plot.points}
-          fill="none"
-          stroke="var(--accent-primary)"
-          strokeWidth="2"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <p className="type-caption text-secondary">
-        {f.price(plot.low, currency)} · {points[0]!.date} — {points.at(-1)!.date}
-      </p>
-    </div>
-  );
-}
 export function GlobalSearch() {
+  const user = useSession().data?.user;
+  const updateView = usePortfolioView((s) => s.update);
   const [query, setQuery] = useState(''),
     [term, setTerm] = useState(''),
     [open, setOpen] = useState(false);
@@ -1620,6 +1824,9 @@ export function GlobalSearch() {
   return (
     <div
       className="global-search portfolio-global-search"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') setOpen(false);
       }}
@@ -1629,7 +1836,7 @@ export function GlobalSearch() {
         type="search"
         className="type-compact"
         aria-label="Global search"
-        placeholder="Search instruments or your ledger"
+        placeholder="Search assets or trades"
         maxLength={100}
         value={query}
         onChange={(e) => {
@@ -1637,9 +1844,9 @@ export function GlobalSearch() {
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
-        aria-controls={open && query.length >= 2 ? 'global-search-results' : undefined}
+        aria-controls={open && query.trim().length >= 2 ? 'global-search-results' : undefined}
       />
-      {open && query.length >= 2 && (
+      {open && query.trim().length >= 2 && (
         <section
           id="global-search-results"
           className="global-search-results"
@@ -1648,20 +1855,20 @@ export function GlobalSearch() {
           <Button kind="Tertiary" size="Compact" onClick={() => setOpen(false)}>
             Close search
           </Button>
-          {result.isPending ? (
+          {term !== query.trim() || result.isPending ? (
             <ContentState loading />
           ) : result.error ? (
             <p role="alert">{result.error.message}</p>
           ) : (
             <>
-              <h2 className="type-caption">Canonical instruments</h2>
+              <h2 className="type-caption">Assets</h2>
               {result.data.instruments.map((i) => (
                 <Button
                   kind="Tertiary"
                   key={i.id}
                   onClick={() => {
                     setOpen(false);
-                    navigate('/transactions/new?instrument=' + encodeURIComponent(i.id));
+                    navigate('/markets/' + encodeURIComponent(i.id));
                   }}
                 >
                   {i.symbol} · {i.exchange} · {i.name}
@@ -1674,7 +1881,10 @@ export function GlobalSearch() {
                   key={l.record.id}
                   onClick={() => {
                     setOpen(false);
-                    navigate('/transactions?record=' + l.record.id);
+                    if (user) updateView(user.id, { portfolioId: l.portfolioId });
+                    navigate('/transactions?record=' + l.record.id, {
+                      state: { fromSearch: true },
+                    });
                   }}
                 >
                   {l.record.type} · {l.record.instrumentId} · {l.record.tradingDate}

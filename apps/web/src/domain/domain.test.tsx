@@ -107,6 +107,7 @@ const valuation = {
   movementReturn: '0.0294117647',
   movementLabel: 'Mixed reference periods',
   allocation: [
+    { dimension: 'instrument', label: 'TCS:NSE', baseValue: '420', weight: '1' },
     { dimension: 'assetClass', label: 'equity', baseValue: '420', weight: '1' },
     { dimension: 'currency', label: 'INR', baseValue: '420', weight: '1' },
   ],
@@ -134,6 +135,27 @@ let replies: Record<string, unknown>;
 beforeEach(() => {
   useAccess.setState({ status: 'authenticated', token: 'unit-test-token' });
   replies = {
+    ['/portfolios/' + p.id + '/value-history']: {
+      portfolioId: p.id,
+      currency: 'INR',
+      retainedCount: 1,
+      startedAt: quote.asOf,
+      points: [
+        {
+          observedAt: quote.asOf,
+          marketAsOf: quote.asOf,
+          revision: 1,
+          value: '420',
+          knownValue: '420',
+          status: 'fresh',
+          valued: 1,
+          total: 1,
+          fixture: true,
+          sources: ['explicit unit-test fixture'],
+          gapBefore: false,
+        },
+      ],
+    },
     ['/portfolios/' + p.id + '/refresh']: {
       enabled: false,
       reason: 'Local refresh workers are not enabled.',
@@ -228,6 +250,33 @@ beforeEach(() => {
   };
   fetcher = vi.fn(async (address, options) => {
     const path = String(address).replace('/api/v1', '').split('?')[0]!;
+    const marketId = path.match(/^\/instruments\/([^/]+)\/market$/)?.[1];
+    if (marketId) {
+      const id = decodeURIComponent(marketId),
+        currency = id.endsWith(':CRYPTO') || id.endsWith(':US') ? 'USD' : 'INR';
+      const info = {
+        ...instrument,
+        id,
+        symbol: id.split(':')[0]!,
+        exchange: id.split(':')[1]!,
+        currency,
+        assetClass: id.endsWith(':CRYPTO') ? 'crypto' : 'equity',
+      };
+      return response({
+        instrument: info,
+        quote: { ...quote, instrumentId: id, currency },
+        history: {
+          status: 'unavailable',
+          reason: 'Explicit unit-test fixture',
+          label: 'Fixture history unavailable',
+          points: [],
+          source: null,
+          fixture: true,
+        },
+        checkedAt: quote.asOf,
+        unavailableReason: null,
+      });
+    }
     if (options?.method === 'POST' && path.endsWith('/ledger/preview')) {
       const input = JSON.parse(String(options.body));
       const chosen = (
@@ -328,12 +377,37 @@ function show(node: React.ReactNode, path = '/dashboard', demo = false) {
   );
   return client;
 }
+async function chooseAsset(id: string) {
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Search assets' }), {
+    target: { value: id },
+  });
+  const [symbol, exchange] = id.split(':');
+  fireEvent.click(
+    await screen.findByRole(
+      'option',
+      { name: new RegExp('^' + symbol + ' · .* · ' + exchange + ' · ') },
+      { timeout: 3000 },
+    ),
+  );
+}
 it('presents real fixture-derived totals, gated analytics, allocation dimensions and truthful partial states', async () => {
   const client = show(<PortfolioScreen view="dashboard" />);
-  expect(await screen.findByText('₹420.00', { selector: 'p' })).toBeTruthy();
+  await waitFor(() =>
+    expect(
+      screen
+        .getByText('Holdings value')
+        .parentElement?.querySelector('output')
+        ?.getAttribute('aria-label'),
+    ).toBe('₹420.00'),
+  );
   expect(screen.getByText(/TWR, XIRR/)).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Currency' }));
-  expect(screen.getByText('INR', { selector: 'span' })).toBeTruthy();
+  const detail = screen.getByText('Valuation details').closest('details')!;
+  expect(detail.open).toBe(false);
+  expect(detail.textContent).toContain('excludes cash');
+  expect(detail.textContent).toContain('remaining cost');
+  fireEvent.click(screen.getByRole('button', { name: 'Detailed allocation' }));
+  expect(screen.getByText('TCS · NSE', { selector: 'span' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Currency' })).toBeNull();
   replies['/portfolios/' + p.id + '/valuation'] = {
     ...valuation,
     complete: false,
@@ -358,8 +432,8 @@ it('presents real fixture-derived totals, gated analytics, allocation dimensions
     ],
   };
   await client.invalidateQueries({ queryKey: ['domain'] });
-  expect(await screen.findByText('Known-valued subtotal · incomplete')).toBeTruthy();
-  expect(screen.getByText(/Allocation is unavailable/)).toBeTruthy();
+  expect(await screen.findByText('Known value · incomplete')).toBeTruthy();
+  expect(screen.getByText('Complete prices and FX needed for allocation.')).toBeTruthy();
   expect(screen.getByText(/Concentration is unavailable/)).toBeTruthy();
   expect(screen.getByText('Price missing')).toBeTruthy();
 });
@@ -386,17 +460,14 @@ it('reviews an exact transaction, preserves an idempotency key on confirmation, 
   show(<RecordTransaction />, '/transactions/new');
   const submit = await screen.findByRole('button', { name: 'Review transaction' });
   fireEvent.click(submit);
-  expect(screen.getByRole('alert').textContent).toContain('plain decimal');
-  fireEvent.change(screen.getByLabelText('Canonical instrument'), { target: { value: 'TCS:NSE' } });
-  fireEvent.change(screen.getByLabelText('Effective date and time · UTC'), {
-    target: { value: '2026-01-05T10:00' },
-  });
-  fireEvent.change(screen.getByLabelText('Exchange trading date'), {
+  expect(screen.getByRole('alert').textContent).toContain('Select an asset');
+  await chooseAsset('TCS:NSE');
+  fireEvent.change(screen.getByLabelText('Date'), {
     target: { value: '2026-01-05' },
   });
-  fireEvent.change(screen.getByLabelText('Quantity'), { target: { value: '10' } });
-  fireEvent.change(screen.getByLabelText('Native price · INR'), { target: { value: '100' } });
-  fireEvent.change(screen.getByLabelText('Native fees / withholding'), { target: { value: '10' } });
+  fireEvent.change(screen.getByLabelText('Units'), { target: { value: '10' } });
+  fireEvent.change(screen.getByLabelText('Price per unit · INR'), { target: { value: '100' } });
+  fireEvent.change(screen.getByLabelText('Fees / withholding'), { target: { value: '10' } });
   fireEvent.click(submit);
   expect(await screen.findByRole('heading', { name: 'Review transaction' })).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Review transaction' }));
@@ -413,16 +484,44 @@ it('reviews an exact transaction, preserves an idempotency key on confirmation, 
     ).toBe(true),
   );
 });
+it('keeps market prices separate from purchase inputs and prevents booking unfinished asset searches', async () => {
+  show(<RecordTransaction />, '/transactions/new');
+  await chooseAsset('TCS:NSE');
+  expect(screen.queryByText('Choose instrument')).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Other instruments' })).toBeTruthy();
+  expect((screen.getByLabelText('Price per unit · INR') as HTMLInputElement).value).toBe('');
+  fireEvent.change(screen.getByLabelText('Units'), { target: { value: '2' } });
+  fireEvent.change(screen.getByLabelText('Price per unit · INR'), { target: { value: '100' } });
+  fireEvent.change(screen.getByLabelText('Date'), {
+    target: { value: '2026-01-05' },
+  });
+  expect(screen.queryByLabelText('Trading date')).toBeNull();
+  expect((screen.getByLabelText('Date') as HTMLInputElement).value).toBe('2026-01-05');
+  const search = screen.getByRole('combobox', { name: 'Search assets' });
+  fireEvent.change(search, { target: { value: 'unfinished search' } });
+  expect(
+    (screen.getByRole('button', { name: 'Review transaction' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  fireEvent.keyDown(search, { key: 'Escape' });
+  expect((screen.getByLabelText('Units') as HTMLInputElement).value).toBe('2');
+  expect(
+    (screen.getByRole('button', { name: 'Review transaction' }) as HTMLButtonElement).disabled,
+  ).toBe(false);
+  await chooseAsset('AAPL:US');
+  expect((screen.getByLabelText('Units') as HTMLInputElement).value).toBe('');
+  expect((screen.getByLabelText('Price per unit · USD') as HTMLInputElement).value).toBe('');
+  expect(
+    fetcher.mock.calls.some(
+      ([url, options]) => String(url).includes('/ledger') && options?.method === 'POST',
+    ),
+  ).toBe(false);
+});
 it('requires explicit historical FX provenance and supports split/dividend entry without unsupported fields', async () => {
   show(<RecordTransaction />, '/transactions/new');
-  await screen.findByRole('option', { name: /AAPL/ });
-  fireEvent.change(screen.getByLabelText('Canonical instrument'), { target: { value: 'AAPL:US' } });
+  await chooseAsset('AAPL:US');
   fireEvent.change(screen.getByLabelText('Transaction type'), { target: { value: 'DIVIDEND' } });
-  fireEvent.change(screen.getByLabelText('Gross native dividend'), { target: { value: '30' } });
-  fireEvent.change(screen.getByLabelText('Effective date and time · UTC'), {
-    target: { value: '2026-01-05T15:00' },
-  });
-  fireEvent.change(screen.getByLabelText('Exchange trading date'), {
+  fireEvent.change(screen.getByLabelText('Gross dividend'), { target: { value: '30' } });
+  fireEvent.change(screen.getByLabelText('Date'), {
     target: { value: '2026-01-05' },
   });
   fireEvent.click(screen.getByLabelText('Explicit historical FX override'));
@@ -450,14 +549,12 @@ it('requires explicit historical FX provenance and supports split/dividend entry
 });
 async function prepareNativeReview() {
   show(<RecordTransaction />, '/transactions/new');
-  await screen.findByRole('option', { name: /TCS/ });
+  await chooseAsset('TCS:NSE');
   for (const [label, value] of [
-    ['Canonical instrument', 'TCS:NSE'],
-    ['Effective date and time · UTC', '2026-01-05T15:00'],
-    ['Exchange trading date', '2026-01-05'],
-    ['Quantity', '10'],
-    ['Native price · INR', '100'],
-    ['Native fees / withholding', '10'],
+    ['Date', '2026-01-05'],
+    ['Units', '10'],
+    ['Price per unit · INR', '100'],
+    ['Fees / withholding', '10'],
   ])
     fireEvent.change(screen.getByLabelText(label!), { target: { value } });
   fireEvent.click(screen.getByRole('button', { name: 'Review transaction' }));
@@ -699,4 +796,42 @@ it('enters the isolated demo using a real-shaped session instead of synthesizing
   );
   fireEvent.click(screen.getByRole('button', { name: 'Explore read-only demo' }));
   await waitFor(() => expect(useAccess.getState().token).toBe('demo-unit-token'));
+});
+
+it('marks loss values red semantically and defaults the dashboard to total portfolio with individual allocation', async () => {
+  replies['/portfolios/' + p.id + '/valuation'] = {
+    ...valuation,
+    unrealizedBase: '-57',
+    costBasedReturn: '-0.1',
+    movementBase: '-12',
+  };
+  show(<PortfolioScreen view="dashboard" />);
+  await waitFor(() =>
+    expect(
+      screen
+        .getByText('Unrealized P&L')
+        .parentElement?.querySelector('[data-tone]')
+        ?.getAttribute('data-tone'),
+    ).toBe('negative'),
+  );
+  expect(
+    screen
+      .getByText('Unrealized return')
+      .parentElement?.querySelector('[data-tone]')
+      ?.getAttribute('data-tone'),
+  ).toBe('negative');
+  expect((screen.getByRole('combobox', { name: 'Chart view' }) as HTMLSelectElement).value).toBe(
+    'portfolio',
+  );
+  await screen.findByRole('heading', { name: 'Portfolio value' });
+  fireEvent.click(screen.getByRole('button', { name: 'Detailed allocation' }));
+  expect(
+    screen.getByRole('img', { name: /Current allocation by individual holding/ }),
+  ).toBeTruthy();
+  expect(screen.getByText(/^TCS.*NSE$/, { selector: 'span' })).toBeTruthy();
+  fireEvent.change(screen.getByRole('combobox', { name: 'Chart view' }), {
+    target: { value: 'TCS:NSE' },
+  });
+  await screen.findByRole('region', { name: 'Instrument market data' });
+  expect(screen.queryByRole('heading', { name: 'Portfolio value' })).toBeNull();
 });

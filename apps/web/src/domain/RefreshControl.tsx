@@ -78,16 +78,12 @@ export function RefreshControl({ portfolioId }: { portfolioId: string }) {
       } catch (error) {
         if (signal.aborted) throw error;
         if (!(error instanceof ApiError && error.status >= 500) || n === 6) throw error;
-        setMessage(
-          'Refresh status is temporarily unavailable. Retrying within this bounded check.',
-        );
+        setMessage('Refresh status is temporarily unavailable. Retrying…');
       }
     }
     if (pending(value)) {
       setFailed(true);
-      setMessage(
-        'The refresh is still queued or running. Automatic checks have stopped; check again explicitly.',
-      );
+      setMessage('Still running. Automatic checks have stopped. Check again.');
       return;
     }
     const unsuccessful = ['failed', 'unavailable', 'cancelled'].includes(value.state);
@@ -95,12 +91,12 @@ export function RefreshControl({ portfolioId }: { portfolioId: string }) {
     requestId.current = null;
     setMessage(
       value.state === 'completed'
-        ? 'Refresh completed. Source and as-of labels remain authoritative.'
+        ? 'Refresh completed.'
         : value.state === 'degraded'
-          ? 'Refresh completed with missing or stale inputs. Existing valid observations were retained.'
+          ? 'Refresh completed with missing or stale prices. Previous valid prices kept.'
           : value.state === 'unavailable'
-            ? 'No permitted quote was returned. Missing values remain unavailable.'
-            : 'Refresh failed. Existing valid data was retained; retry explicitly.',
+            ? 'No quote returned. Missing values remain unavailable.'
+            : 'Refresh failed. Previous valid prices kept. Retry.',
     );
     await client.invalidateQueries({
       predicate: (q) =>
@@ -118,7 +114,7 @@ export function RefreshControl({ portfolioId }: { portfolioId: string }) {
       current.abort();
       setBusy(false);
       setFailed(true);
-      setMessage('Refresh checks timed out. The worker may still finish; check again explicitly.');
+      setMessage('Checks timed out. Refresh may still finish. Check again.');
     }, 35000);
     setBusy(true);
     setFailed(false);
@@ -145,7 +141,7 @@ export function RefreshControl({ portfolioId }: { portfolioId: string }) {
         setMessage(
           error instanceof ApiError
             ? error.message
-            : 'Refresh is unavailable. Existing data was retained; retry explicitly.',
+            : 'Refresh is unavailable. Previous data kept. Retry.',
         );
       }
     } finally {
@@ -155,14 +151,11 @@ export function RefreshControl({ portfolioId }: { portfolioId: string }) {
   };
   const latest = run ?? status.data?.latest;
   return (
-    <aside className="portfolio-notice" aria-label="Market refresh">
-      <div className="portfolio-toolbar">
-        <p className="type-caption text-secondary">
-          Refresh current prices without changing your transactions. Source and as-of labels remain
-          visible.
-        </p>
+    <aside className="refresh-control" aria-label="Market refresh">
+      <div className="refresh-control-main">
         <Button
           kind="Tertiary"
+          size="Compact"
           disabled={busy || status.isFetching || status.isPending || status.data?.enabled === false}
           aria-busy={busy}
           onClick={() => void refresh()}
@@ -175,22 +168,23 @@ export function RefreshControl({ portfolioId }: { portfolioId: string }) {
                 ? 'Retry refresh'
                 : 'Refresh prices'}
         </Button>
-      </div>
-      <p className="type-caption text-secondary" role="status">
-        {message ||
-          status.data?.reason ||
-          (status.isError
-            ? 'Refresh status is unavailable. Retry refresh explicitly.'
-            : 'Refresh runs only when requested.')}{' '}
-        {busy && latest ? 'Refresh ' + latest.state + '.' : ''}
-      </p>
-      {latest && (
-        <p className="type-caption text-secondary">
-          Last refresh: {latest.state} · attempts {latest.attempts} · accepted{' '}
-          {latest.stats.accepted}/{latest.stats.requested} · stale {latest.stats.stale} · missing{' '}
-          {latest.stats.missing}
-          {latest.finishedAt ? ' · ' + latest.finishedAt : ''}
+        <p className="type-caption text-secondary" role="status">
+          {message ||
+            status.data?.reason ||
+            (status.isError ? 'Refresh status unavailable. Retry.' : '')}{' '}
+          {busy && latest ? 'Refresh ' + latest.state + '.' : ''}
         </p>
+      </div>
+      {latest && (
+        <details className="ui-details">
+          <summary>Refresh details</summary>
+          <p className="ui-details-content">
+            Last refresh: {latest.state} · attempts {latest.attempts} · accepted{' '}
+            {latest.stats.accepted}/{latest.stats.requested} · stale {latest.stats.stale} · missing{' '}
+            {latest.stats.missing}
+            {latest.finishedAt ? ' · ' + latest.finishedAt : ''}
+          </p>
+        </details>
       )}
     </aside>
   );

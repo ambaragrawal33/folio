@@ -6,6 +6,19 @@ function value(input: string) {
     throw new Error('A plain decimal string is required.');
   return new D(input);
 }
+// Progress is a display ratio over the complete server valuation. Never substitute a partial subtotal.
+export function goalProgress(total: string | null, target: string) {
+  if (total === null || !value(target).isPositive() || value(target).isZero()) return null;
+  const goal = value(target),
+    balance = value(total),
+    fraction = balance.div(goal);
+  return {
+    ratio: fraction.toFixed(),
+    fill: D.min(100, D.max(0, fraction.times(100))).toFixed(3),
+    remaining: D.max(0, goal.minus(balance)).toFixed(),
+    reached: balance.gte(goal),
+  };
+}
 export function formatDecimal(
   input: string | null,
   places = 2,
@@ -54,6 +67,15 @@ export function financialTone(input: string | null): 'positive' | 'negative' | '
   return decimal.isZero() ? 'neutral' : decimal.isNegative() ? 'negative' : 'positive';
 }
 // Decimal-only visual coordinates. Never used for valuation or historical portfolio metrics.
+export function valueAxis(low: string, high: string) {
+  const bottom = value(low),
+    top = value(high);
+  if (top.eq(bottom)) return [{ y: 90, label: bottom.toFixed() }];
+  return [0, 1, 2, 3, 4].map((n) => ({
+    y: n * 45,
+    label: top.minus(top.minus(bottom).times(n).div(4)).toFixed(),
+  }));
+}
 export function pricePlot(prices: readonly string[]) {
   if (!prices.length || prices.length > 400) throw new Error('Unsupported price-series size.');
   const values = prices.map(value),
@@ -78,4 +100,17 @@ export function pricePlot(prices: readonly string[]) {
       )
       .join(' '),
   };
+}
+// SVG geometry only, never a new allocation/valuation authority. No renormalization.
+export function allocationPlot(weights: readonly string[]) {
+  let offset = new D(0);
+  return weights.map((weight) => {
+    const ratio = value(weight);
+    if (ratio.isNegative() || ratio.greaterThan(1)) throw new Error('Invalid allocation weight.');
+    const length = ratio.times(100);
+    const segment = { length: length.toFixed(8), offset: offset.negated().toFixed(8) };
+    offset = offset.plus(length);
+    if (offset.greaterThan('100.000001')) throw new Error('Invalid allocation total.');
+    return segment;
+  });
 }

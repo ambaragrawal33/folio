@@ -23,6 +23,7 @@ const common = {
   instrumentId: z.string().min(1).max(100),
   effectiveAt: z.iso.datetime({ precision: 3 }),
   tradingDate: TradingDate,
+  indiaDate: TradingDate.optional(),
   historicalFxOverride: FxProvenance.extend({ source: z.literal('manual') }).optional(),
 };
 export const TransactionInput = z.discriminatedUnion('type', [
@@ -63,7 +64,7 @@ export const Instrument = z.strictObject({
   currency: Currency,
   assetClass: z.enum(['equity', 'etf', 'crypto']),
   sector: z.string().min(1).max(100),
-  provider: z.enum(['yahoo', 'coingecko']),
+  provider: z.enum(['yahoo', 'coingecko', 'upstox', 'coinbase', 'nasdaq']),
   providerId: z.string().min(1).max(100),
   metadataSource: z.string().min(1).max(240),
   aliases: z.array(z.string().trim().min(1).max(100)).max(12).optional(),
@@ -96,6 +97,7 @@ export const RenamePortfolioInput = z.strictObject({
   name: PortfolioName,
   expectedVersion: z.number().int().nonnegative(),
 });
+export const CreatePortfolioInput = z.strictObject({ name: PortfolioName });
 export const DeletePortfolioInput = z.strictObject({
   confirmation: z.literal('DELETE'),
   expectedVersion: z.number().int().nonnegative(),
@@ -233,6 +235,19 @@ export const LedgerPage = z.strictObject({
   total: z.number().int(),
 });
 export const DomainExport = z.strictObject({
+  planning: z.json().optional(),
+  portfolioValueHistory: z
+    .array(z.strictObject({ portfolioId: z.string(), points: z.array(z.json()) }))
+    .optional(),
+  recordPortfolios: z
+    .array(z.strictObject({ transactionId: z.string(), portfolioId: z.string() }))
+    .optional(),
+  taxSettings: z
+    .array(z.strictObject({ year: z.number().int(), version: z.number().int(), data: z.json() }))
+    .optional(),
+  portfolioCreations: z
+    .array(z.strictObject({ portfolioId: z.string(), createdAt: z.iso.datetime() }))
+    .optional(),
   portfolioDeletions: z.array(PortfolioDeletion).optional(),
   jobs: z.array(JobRun).optional(),
   portfolios: z.array(Portfolio),
@@ -289,6 +304,38 @@ export const PriceHistory = z.strictObject({
   points: z.array(z.strictObject({ date: TradingDate, price: FinancialString })),
   source: z.string().nullable(),
   fixture: z.boolean(),
+});
+// Shared canonical market information; no account or economic data is returned.
+export const MarketMetrics = z.strictObject({
+  period: z.enum(['session', 'rolling-24h']).default('session'),
+  asOf: z.iso.datetime(),
+  source: z.string().max(240),
+  open: FinancialString.nullable(),
+  high: FinancialString.nullable(),
+  low: FinancialString.nullable(),
+  previousClose: FinancialString.nullable(),
+  volume: FinancialString.nullable(),
+  averagePrice: FinancialString.nullable(),
+  yearHigh: FinancialString.nullable(),
+  yearLow: FinancialString.nullable(),
+  bid: FinancialString.nullable(),
+  ask: FinancialString.nullable(),
+  buyQuantity: FinancialString.nullable(),
+  sellQuantity: FinancialString.nullable(),
+  lowerCircuit: FinancialString.nullable(),
+  upperCircuit: FinancialString.nullable(),
+  pe: OutputDecimal.nullable(),
+  pb: OutputDecimal.nullable(),
+  ratiosCheckedAt: z.iso.datetime().nullable(),
+});
+export type MarketMetrics = z.infer<typeof MarketMetrics>;
+export const InstrumentMarket = z.strictObject({
+  instrument: Instrument,
+  quote: Quote.nullable(),
+  history: PriceHistory,
+  checkedAt: z.iso.datetime(),
+  unavailableReason: z.string().nullable(),
+  metrics: MarketMetrics.nullable().default(null),
 });
 export const AppendResponse = z.strictObject({ record: EconomicRecord, duplicate: z.boolean() });
 export const PreviewPosition = Position.omit({ lots: true });
@@ -404,6 +451,12 @@ export const domainContracts = [
   },
   { method: 'post', path: '/api/v1/portfolios/default', request: empty, response: Portfolio },
   {
+    method: 'post',
+    path: '/api/v1/portfolios',
+    request: CreatePortfolioInput,
+    response: Portfolio,
+  },
+  {
     method: 'get',
     path: '/api/v1/instruments',
     request: InstrumentQuery,
@@ -415,6 +468,12 @@ export const domainContracts = [
     path: '/api/v1/instruments/search',
     request: InstrumentSearchQuery,
     response: InstrumentSearchResponse,
+  },
+  {
+    method: 'get',
+    path: '/api/v1/instruments/{instrumentId}/market',
+    request: empty,
+    response: InstrumentMarket,
   },
   {
     method: 'get',

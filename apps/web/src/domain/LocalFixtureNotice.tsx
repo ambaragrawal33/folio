@@ -17,17 +17,22 @@ export function LocalFixtureNotice() {
       className="demo-banner local-fixture-notice type-compact"
       aria-label="Local writable fixture mode"
     >
-      <strong>Local writable test mode · synthetic fixtures, not live market data</strong>
-      <p>
-        Accounts and transactions are real and isolated from normal accounts and the read-only demo.
-        Prices, history and FX are test inputs with source/date labels. Fresh means generated
-        fixture data, never a live provider observation.
-      </p>
-      <p>
-        Historical USD/INR: 83 on 5 Jan 2026 only; current fixture FX: 88. TCS/AAPL/VTI/BTC have
-        generated price fixtures; ETH is deliberately stale (6 Jan 2026); RELIANCE has no price
-        fixture. No automatic live fallback.
-      </p>
+      <strong>Local test mode · synthetic prices &amp; FX</strong>
+      <p>Writable test account. Not live market data.</p>
+      <details className="ui-details">
+        <summary>Fixture details</summary>
+        <div className="ui-details-content">
+          <p>
+            Isolated from normal accounts and the read-only demo. Fresh means generated fixture
+            data, not a live observation.
+          </p>
+          <p>
+            Historical USD/INR: 83 on 5 Jan 2026 only; current fixture FX: 88. TCS/AAPL/VTI/BTC have
+            generated price fixtures; ETH is deliberately stale (6 Jan 2026); RELIANCE has no price
+            fixture. No automatic live fallback.
+          </p>
+        </div>
+      </details>
     </aside>
   );
 }

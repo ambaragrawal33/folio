@@ -496,7 +496,38 @@
   background: var(--surface-base);
   border: var(--control-border) solid var(--border-default);
   border-radius: var(--radius-control);
+  color: var(--text-primary);
+}
+.context-selector:disabled {
   color: var(--text-disabled);
+}
+.context-selector:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.context-selector option {
+  background: var(--surface-base);
+  color: var(--text-primary);
+}
+.settings-fields .portfolio-selector {
+  width: 100%;
+}
+.live-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-12) 0;
+  color: var(--text-secondary);
+}
+.live-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+.live-indicator[data-connected='true'] {
+  background: var(--status-positive);
 }
 .portfolio-selector {
   width: var(--shell-portfolio-width);

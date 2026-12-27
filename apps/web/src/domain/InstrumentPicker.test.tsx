@@ -58,17 +58,13 @@ it('searches only on submission, preserves canonical selection and gives keyboar
     );
   vi.stubGlobal('fetch', fetcher);
   mount();
-  await waitFor(() =>
-    expect(screen.getByRole('status').textContent).toContain('1 verified results'),
-  );
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('1 result'));
   expect((screen.getByLabelText('Canonical instrument') as HTMLSelectElement).value).toBe('');
   fireEvent.change(screen.getByLabelText('Search instruments'), { target: { value: 'infy' } });
   expect(fetcher).toHaveBeenCalledTimes(1);
   fireEvent.keyDown(screen.getByLabelText('Search instruments'), { key: 'Enter' });
   await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-  await waitFor(() =>
-    expect(screen.getByRole('status').textContent).toContain('1 verified results'),
-  );
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('1 result'));
   fireEvent.keyDown(screen.getByLabelText('Search instruments'), { key: 'ArrowDown' });
   expect(document.activeElement).toBe(screen.getByLabelText('Canonical instrument'));
   fireEvent.change(screen.getByLabelText('Canonical instrument'), {
@@ -76,14 +72,15 @@ it('searches only on submission, preserves canonical selection and gives keyboar
   });
   expect(screen.getByLabelText('Selected instrument').textContent).toContain('INR');
   fireEvent.change(screen.getByLabelText('Search instruments'), { target: { value: 'unknown' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Search catalogue' }));
-  await waitFor(() =>
-    expect(screen.getByRole('status').textContent).toContain('No verified instruments'),
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('No matches'));
   expect((screen.getByLabelText('Canonical instrument') as HTMLSelectElement).value).toBe(
     'INFY:NSE',
   );
   expect(screen.getByLabelText('Discovery provider status').textContent).toContain('unavailable');
+  const coverage = screen.getByLabelText('Discovery provider status') as HTMLDetailsElement;
+  expect(coverage.open).toBe(false);
+  expect(coverage.querySelector('summary')?.textContent).toBe('Coverage & sources');
 });
 it('shows actual failure and explicit retry without inventing results or changing selection', async () => {
   const fetcher = vi
@@ -97,9 +94,7 @@ it('shows actual failure and explicit retry without inventing results or changin
   );
   expect(screen.queryByLabelText('Selected instrument')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Retry instrument search' }));
-  await waitFor(() =>
-    expect(screen.getByRole('status').textContent).toContain('1 verified results'),
-  );
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('1 result'));
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
 it('rejects malformed API data with the same honest recovery state', async () => {

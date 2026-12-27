@@ -10,6 +10,9 @@ import { decimal, serialize } from '../services/financial/decimal.ts';
 import { CachedProvider } from '../services/market-cache.ts';
 import type { MarketCache } from '../services/market-cache.ts';
 import { exchangeDate, quoteFreshness } from './calendars.ts';
+import { UpstoxProvider } from './upstox.ts';
+import { CoinbaseProvider } from './coinbase.ts';
+import type { DiscoveryCapability } from '@folio/shared';
 
 const fxRows = z.array(
   z.object({ date: z.iso.date(), base: z.string(), quote: z.string(), rate: z.string() }),
@@ -52,8 +55,80 @@ const unavailableHistory = (reason: string): z.infer<typeof PriceHistory> => ({
   source: null,
   fixture: false,
 });
+import { searchUS } from './us-directory.ts';
 export class LiveMarketGateway implements MarketGateway {
+  async discover(query: string, directoryOnly = false) {
+    const instruments: Instrument[] = [],
+      providers: z.infer<typeof DiscoveryCapability>[] = [];
+    const us =
+      this.env.NODE_ENV === 'development' && !this.env.DEMO_MODE && !this.env.LOCAL_FIXTURE_MODE
+        ? searchUS(query).catch(() => null)
+        : undefined;
+    for (const [provider, enabled, search] of [
+      ['upstox', Boolean(this.env.UPSTOX_ANALYTICS_TOKEN), () => this.upstox.discover(query)],
+      ['coinbase', this.env.COINBASE_LOCAL_MARKET_DATA, () => this.coinbase.discover(query)],
+    ] as const) {
+      if (directoryOnly || !enabled) continue;
+      try {
+        instruments.push(...(await search()));
+        providers.push({
+          provider,
+          status: 'available',
+          reason: 'Verified local personal market-data search.',
+        });
+      } catch {
+        providers.push({
+          provider,
+          status: 'unavailable',
+          reason: provider + ' search is temporarily unavailable.',
+        });
+      }
+    }
+    if (us) {
+      const rows = await us;
+      if (rows) instruments.push(...rows);
+      providers.push({
+        provider: 'nasdaq',
+        status: rows ? 'available' : 'unavailable',
+        reason: rows ? 'US listings only · Nasdaq Trader' : 'US listing search unavailable.',
+      });
+    }
+    return { instruments, providers };
+  }
+  metrics(instrument: Instrument) {
+    if (this.coinbase.supports(instrument)) return this.coinbase.metrics(instrument);
+    return this.upstox.metrics(instrument);
+  }
+  canDisplayObservation(instrument: Instrument, source: string) {
+    if (source.startsWith('Coinbase Exchange')) return this.coinbase.supports(instrument);
+    if (source.startsWith('Upstox ·')) return this.upstox.supports(instrument);
+    const known = this.master.some(
+      (i) =>
+        i.id === instrument.id &&
+        i.provider === instrument.provider &&
+        i.providerId === instrument.providerId &&
+        i.currency === instrument.currency,
+    );
+    if (source.startsWith('Yahoo')) return known && this.env.YAHOO_DISPLAY_ENTITLED;
+    if (source.startsWith('CoinGecko')) return known && Boolean(this.env.COINGECKO_DEMO_KEY);
+    return false;
+  }
   capability(instrument: Instrument) {
+    if (this.coinbase.supports(instrument))
+      return {
+        display: true,
+        quotes: false,
+        closes: false,
+        reason:
+          'Local personal display only; public redistribution and durable observations are not authorized.',
+      };
+    if (this.upstox.supports(instrument))
+      return {
+        display: true,
+        quotes: false,
+        closes: false,
+        reason: 'Local read-only display; durable retention is not authorized.',
+      };
     const known = this.master.some(
       (i) =>
         i.id === instrument.id &&
@@ -88,6 +163,8 @@ export class LiveMarketGateway implements MarketGateway {
   }
   async drain() {
     await this.cached.drain();
+    await this.upstox.drain();
+    await this.coinbase.drain();
   }
   private readonly env: Env;
   private readonly transport: ProviderTransport;
@@ -95,6 +172,8 @@ export class LiveMarketGateway implements MarketGateway {
   private readonly cache: MarketCache;
   private readonly master: readonly Instrument[];
   private readonly now: () => Date;
+  private readonly upstox: UpstoxProvider;
+  private readonly coinbase: CoinbaseProvider;
   private readonly yahoo = new YahooFinance({
     versionCheck: false,
     suppressNotices: ['yahooSurvey'],
@@ -116,6 +195,8 @@ export class LiveMarketGateway implements MarketGateway {
     this.transport = transport;
     this.now = now;
     this.cached = new CachedProvider(cache, env.CACHE_NAMESPACE, () => this.now().getTime());
+    this.upstox = new UpstoxProvider(env, cache, transport, now);
+    this.coinbase = new CoinbaseProvider(env, cache, transport, now);
   }
   private async historicalFxResult(currency: string, baseCurrency: string, date: string) {
     if (
@@ -358,7 +439,10 @@ export class LiveMarketGateway implements MarketGateway {
     force: boolean,
     signal?: AbortSignal,
   ) {
-    const result: z.infer<typeof Quote>[] = [];
+    const result: z.infer<typeof Quote>[] = [
+      ...(await this.upstox.quotes(instruments, signal)),
+      ...(await this.coinbase.quotes(instruments)),
+    ];
     const eligible = instruments.filter((instrument) =>
       this.master.some(
         (i) =>
@@ -368,10 +452,12 @@ export class LiveMarketGateway implements MarketGateway {
           i.currency === instrument.currency,
       ),
     );
-    const crypto = eligible.some((i) => i.provider === 'coingecko')
+    const crypto = eligible.some((i) => i.provider === 'coingecko' && !this.coinbase.supports(i))
       ? await this.cryptoQuotes(force, signal)
       : [];
-    for (const instrument of eligible) {
+    for (const instrument of eligible.filter(
+      (i) => !this.upstox.supports(i) && !this.coinbase.supports(i),
+    )) {
       if (signal?.aborted) throw new ProviderUnavailable('CANCELLED');
       const quote =
         instrument.provider === 'coingecko'
@@ -382,6 +468,10 @@ export class LiveMarketGateway implements MarketGateway {
     return result;
   }
   async history(instrument: Instrument): Promise<z.infer<typeof PriceHistory>> {
+    if (instrument.provider === 'nasdaq')
+      return unavailableHistory('US listing only. No price provider connected.');
+    if (this.coinbase.supports(instrument)) return this.coinbase.history(instrument);
+    if (this.upstox.supports(instrument)) return this.upstox.history(instrument);
     if (!this.master.some((i) => i.id === instrument.id && i.providerId === instrument.providerId))
       return unavailableHistory('Canonical provider identity is unavailable.');
     if (instrument.provider === 'yahoo' && !this.env.YAHOO_DISPLAY_ENTITLED)

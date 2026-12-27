@@ -1,3 +1,4 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -78,13 +79,11 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: evidence + '/' + name + '-viewport.png' });
 }
 async function enter(page: Page, instrument = 'AAPL:US', fees = '0') {
-  await expect(page.getByLabel('Canonical instrument')).toBeEnabled();
-  await page.getByLabel('Canonical instrument').selectOption(instrument);
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
-  await page.getByLabel('Quantity', { exact: true }).fill('10');
-  await page.getByLabel(/^Native price ·/).fill('100');
-  await page.getByLabel('Native fees / withholding', { exact: true }).fill(fees);
+  await selectAsset(page, instrument);
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+  await page.getByLabel('Units', { exact: true }).fill('10');
+  await page.getByLabel(/^Price per unit ·/).fill('100');
+  await page.getByLabel('Fees / withholding', { exact: true }).fill(fees);
 }
 async function review(page: Page) {
   const result = page.waitForResponse(
@@ -208,13 +207,12 @@ test('real server preview: exact FX/effects, no booking, override, missing/error
   await capture(page, 'revalidated-review-light-390');
   await page.getByRole('button', { name: 'Back to entry' }).click();
   await page.getByLabel('Explicit historical FX override').uncheck();
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-06T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-06');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-06');
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Historical reference FX is unavailable');
   await expect(page.getByRole('button', { name: 'Confirm record', exact: true })).toHaveCount(0);
   await capture(page, 'missing-fx-light-390');
-  await page.getByLabel('Quantity', { exact: true }).fill('0');
+  await page.getByLabel('Units', { exact: true }).fill('0');
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'plain decimal' })).toBeVisible();
   await capture(page, 'entry-validation-light-390');
@@ -223,8 +221,8 @@ test('real server preview: exact FX/effects, no booking, override, missing/error
   await formTheme(page, 'dark');
   await enter(page);
   await page.getByLabel('Transaction type').selectOption('DIVIDEND');
-  await page.getByLabel('Gross native dividend').fill('1');
-  await page.getByLabel('Native fees / withholding').fill('2');
+  await page.getByLabel('Gross dividend').fill('1');
+  await page.getByLabel('Fees / withholding').fill('2');
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('cannot exceed gross dividend');
   await capture(page, 'financial-validation-dark-1440');

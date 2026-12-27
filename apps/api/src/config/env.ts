@@ -40,6 +40,16 @@ export const EnvSchema = z.strictObject({
     .enum(['folio:normal', 'folio:demo', 'folio:local-fixture'])
     .default('folio:normal'),
   COINGECKO_DEMO_KEY: z.string().min(1).max(200).optional(),
+  COINBASE_LOCAL_MARKET_DATA: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  UPSTOX_ANALYTICS_TOKEN: z
+    .string()
+    .min(50)
+    .max(4096)
+    .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/)
+    .optional(),
   YAHOO_DISPLAY_ENTITLED: z
     .enum(['true', 'false'])
     .default('false')
@@ -93,6 +103,8 @@ export function assertLocalFixtureEnv(env: Env) {
     !['localhost', '127.0.0.1'].includes(web.hostname) ||
     !['http:', 'https:'].includes(web.protocol) ||
     env.COINGECKO_DEMO_KEY ||
+    env.COINBASE_LOCAL_MARKET_DATA ||
+    env.UPSTOX_ANALYTICS_TOKEN ||
     env.YAHOO_DISPLAY_ENTITLED ||
     env.YAHOO_OBSERVATION_ENTITLED ||
     env.YAHOO_CLOSE_CAPTURE_ENTITLED ||
@@ -114,6 +126,15 @@ export function parseEnv(input: Record<string, string | undefined>): Env {
   }
   if (result.data.NODE_ENV === 'production')
     throw new Error('Production startup remains gated by O02/O04/O06 operational decisions');
+  if (
+    (result.data.UPSTOX_ANALYTICS_TOKEN || result.data.COINBASE_LOCAL_MARKET_DATA) &&
+    (result.data.DEMO_MODE ||
+      result.data.LOCAL_FIXTURE_MODE ||
+      !['localhost', '127.0.0.1'].includes(new URL(result.data.WEB_ORIGIN).hostname) ||
+      !['localhost', '127.0.0.1', 'mongo'].includes(new URL(result.data.MONGODB_URI).hostname) ||
+      !['localhost', '127.0.0.1', 'redis'].includes(new URL(result.data.REDIS_URL).hostname))
+  )
+    throw new Error('Upstox access is restricted to normal local/test configuration');
   const database = new URL(result.data.MONGODB_URI).pathname.slice(1);
   if (result.data.LOCAL_FIXTURE_MODE) {
     assertLocalFixtureEnv(result.data);

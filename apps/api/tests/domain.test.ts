@@ -196,6 +196,50 @@ async function recorded(
   return domain.append(identity, portfolioId, input, requestKey);
 }
 describe('owned atomic append-only portfolio domain', () => {
+  it('admits verified provider identities without changing existing identities or any economic state', async () => {
+    const candidate: Instrument = {
+      id: 'HDFCBANK:NSE',
+      symbol: 'HDFCBANK',
+      name: 'HDFC BANK LTD',
+      currency: 'INR',
+      exchange: 'NSE',
+      assetClass: 'equity',
+      sector: 'Unknown',
+      provider: 'upstox',
+      providerId: 'NSE_EQ|INE040A01034',
+      metadataSource: 'Upstox instrument search · verified integration fixture',
+    };
+    const discovery = new DomainService(auth, {
+      ...market,
+      discover: async () => ({
+        instruments: [candidate],
+        providers: [{ provider: 'upstox', status: 'available', reason: 'verified test identity' }],
+      }),
+    });
+    const first = await discovery.discover({ q: 'HDFC', limit: 20 });
+    expect(first.instruments).toContainEqual(candidate);
+    const second = await discovery.discover({ q: 'HDFC', limit: 20 });
+    expect(second.instruments).toContainEqual(candidate);
+    expect(await domain.models.Instrument.countDocuments({ _id: candidate.id })).toBe(1);
+    expect((await discovery.instruments('upstox:' + candidate.providerId))[0]?.id).toBe(
+      candidate.id,
+    );
+    expect((await domain.models.Instrument.findById('TEST:NSE'))?.provider).toBe('yahoo');
+    expect(await domain.models.Portfolio.countDocuments()).toBe(0);
+    expect(await domain.models.Economic.countDocuments()).toBe(0);
+    expect(await domain.models.Projection.countDocuments()).toBe(0);
+    const conflict = new DomainService(auth, {
+      ...market,
+      discover: async () => ({
+        instruments: [{ ...candidate, providerId: 'NSE_EQ|INE040A01035' }],
+        providers: [],
+      }),
+    });
+    await conflict.discover({ q: 'HDFCBANK', limit: 20 });
+    expect((await domain.models.Instrument.findById(candidate.id))?.providerId).toBe(
+      candidate.providerId,
+    );
+  });
   it('creates only the default portfolio idempotently and locks currency on the first economic record', async () => {
     const a = await user();
     expect((await domain.createDefault(a.identity)).id).toBe(a.portfolio.id);
@@ -511,6 +555,32 @@ describe('owned atomic append-only portfolio domain', () => {
       code: 'VALIDATION_ERROR',
     });
     expect(TransactionInput.safeParse({ ...buy(), fees: '-1' }).success).toBe(false);
+  });
+  it('serves authenticated shared market information without exposing or mutating owned economics', async () => {
+    const a = await user(),
+      b = await user('Other');
+    const path = '/instruments/TEST%3ANSE/market';
+    expect((await api('get', path, '')).status).toBe(401);
+    const before = await domain.models.Economic.countDocuments();
+    const response = await api('get', path, a.token);
+    expect(response.status).toBe(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.body.instrument.id).toBe('TEST:NSE');
+    expect(response.body.quote.price).toBe('70');
+    expect(response.body.history.status).toBe('unavailable');
+    expect(Object.keys(response.body).sort()).toEqual([
+      'checkedAt',
+      'history',
+      'instrument',
+      'metrics',
+      'quote',
+      'unavailableReason',
+    ]);
+    expect(JSON.stringify(response.body)).not.toContain(b.portfolio.id);
+    expect((await api('get', path + '?portfolioId=' + b.portfolio.id, a.token)).status).toBe(400);
+    for (const id of ['UNKNOWN', 'TCS.NS', b.portfolio.id, '%00'])
+      expect((await api('get', '/instruments/' + id + '/market', a.token)).status).toBe(404);
+    expect(await domain.models.Economic.countDocuments()).toBe(before);
   });
   it('keeps server-side search limits fail-closed and verifies OpenAPI ownership/security contracts', async () => {
     const a = await user();

@@ -260,6 +260,7 @@ export async function seedDemo(env: Env, auth: AuthService, domain: DomainServic
             requestHash: 'demo-hand-fixture-v1-' + record.sequence,
             fx: { ...record.fx, rate: storedDecimal(record.fx.rate) },
             effectiveAt: new Date(effectiveAt),
+            indiaDate: record.indiaDate ?? null,
             recordedAt: new Date(effectiveAt),
           },
         ],

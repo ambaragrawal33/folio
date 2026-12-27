@@ -45,7 +45,10 @@ it('shows explicit fixture provenance before signup, with no fake financial succ
     </QueryClientProvider>,
   );
   expect(await screen.findByLabelText('Local writable fixture mode')).toBeTruthy();
-  expect(screen.getByText(/never a live provider observation/)).toBeTruthy();
+  expect(screen.getByText(/Not live market data/)).toBeTruthy();
+  const details = screen.getByText('Fixture details').closest('details')!;
+  expect(details.open).toBe(false);
+  expect(details.textContent).toContain('not a live observation');
   expect(screen.getByText(/ETH is deliberately stale/)).toBeTruthy();
 });
 it('keeps the fixture warning visible from verified session metadata if status is unavailable', async () => {

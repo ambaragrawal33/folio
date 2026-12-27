@@ -1,10 +1,12 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 test.use({ baseURL: 'http://127.0.0.1:5190' });
 test.skip(process.env['FOLIO_E2E_FIXTURE'] !== '1', 'Explicit local fixture stack required');
-const evidence = process.env['FOLIO_DISCOVERY_EVIDENCE_DIR'] ?? '.local/priority-2/visual';
+const evidence =
+  process.env['FOLIO_DISCOVERY_EVIDENCE_DIR'] ?? '.local/entry-layout/discovery-regression';
 const audits: unknown[] = [];
 async function register(page: Page, request: APIRequestContext) {
   const email = 'discovery-' + Date.now() + '@example.test',
@@ -78,114 +80,55 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: evidence + '/' + name + '-viewport.png' });
 }
 async function search(page: Page, q: string) {
-  await page.getByLabel('Search instruments').fill(q);
-  await page.getByLabel('Search instruments').press('Enter');
-  await expect(page.locator('.instrument-picker [role=status]')).not.toContainText('Searching');
+  await page.getByRole('combobox', { name: 'Search assets' }).fill(q);
 }
-test('fresh account discovers verified collisions/aliases, records canonical identity, preserves missing data and keyboard/mobile recovery', async ({
+test('fresh account selects canonical collisions with autocomplete and retains safe financial boundaries', async ({
   page,
   request,
 }) => {
   test.setTimeout(180000);
   const session = await register(page, request);
   await page.getByRole('button', { name: 'Record transaction', exact: true }).click();
-  const select = page.getByLabel('Canonical instrument'),
-    status = page.locator('.instrument-picker [role=status]');
-  await expect(status).toContainText('13 verified results');
-  await expect(select).toHaveValue('');
+  await expect(page.getByRole('combobox', { name: 'Search assets' })).toBeVisible();
+  await expect(page.getByText('Choose instrument', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('option')).toHaveCount(0);
   await capture(page, 'empty-search-dark-1440');
-  await page.getByLabel('Search instruments').fill('infy');
-  await expect(status).toContainText('13 verified results');
-  await capture(page, 'active-search-dark-1440');
-  let releaseSearch: () => void = () => {};
-  const pending = new Promise<void>((resolve) => {
-    releaseSearch = resolve;
-  });
-  await page.route('**/api/v1/instruments/search?*', async (route) => {
-    await pending;
-    await route.continue();
-  });
-  await page.getByLabel('Search instruments').press('Enter');
-  await expect(status).toContainText('Searching verified catalogue');
-  await expect(page.getByRole('button', { name: 'Search catalogue' })).toHaveAttribute(
-    'data-state',
-    'Disabled',
-  );
-  await capture(page, 'search-pending-dark-1440');
-  releaseSearch();
-  await expect(status).toContainText('2 verified results');
-  await page.unroute('**/api/v1/instruments/search?*');
-  await expect(select.locator('option')).toHaveText([
-    'Choose instrument',
-    'INFY · BSE · INR · Infosys Limited',
-    'INFY · NSE · INR · Infosys Limited',
-  ]);
-  await capture(page, 'results-collision-dark-1440');
-  await page.getByLabel('Search instruments').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(select).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  await expect(select).toHaveValue('INFY:NSE');
-  await expect(page.getByLabel('Selected instrument')).toContainText('INFY:NSE · NSE · INR');
-  await capture(page, 'selected-dark-1440');
-  await page.keyboard.press('Tab');
-  expect(await page.locator(':focus').getAttribute('aria-label')).not.toBe('Canonical instrument');
-  await search(page, 'infy.ns');
-  await expect(status).toContainText('1 verified results');
-  await expect(select).toHaveValue('INFY:NSE');
-  await search(page, 'not-a-verified-security');
-  await expect(status).toContainText('No verified instruments');
-  await expect(select).toHaveValue('INFY:NSE');
-  await capture(page, 'no-results-dark-1440');
-  await page.route('**/api/v1/instruments/search?*', (route) =>
-    route.fulfill({
-      status: 503,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        error: { code: 'TEST_OUTAGE', message: 'Explicit browser-only outage simulation' },
-      }),
-    }),
-  );
-  await search(page, 'INFY');
-  await expect(status).toContainText('Instrument search unavailable');
-  await expect(select).toHaveValue('INFY:NSE');
-  await capture(page, 'search-unavailable-dark-1440');
-  await page.unroute('**/api/v1/instruments/search?*');
-  await page.getByRole('button', { name: 'Retry instrument search' }).click();
-  await expect(status).toContainText('2 verified results');
-  await expect(page.getByLabel('Discovery provider status')).toContainText(
-    'Live Yahoo discovery is unavailable',
-  );
-  await page.goto(page.url() + '?theme=light');
-  await expect(status).toContainText('13 verified results');
-  await search(page, 'INFY');
-  await select.selectOption('INFY:NSE');
-  await capture(page, 'selected-light-1440');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await capture(page, 'selected-light-390');
-  await search(page, 'unknown');
-  await expect(status).toContainText('No verified instruments');
-  await capture(page, 'no-results-light-390');
-  await search(page, 'INFY');
-  await capture(page, 'results-light-390');
-  const nav = page.getByRole('button', { name: 'Navigation' });
-  await nav.focus();
+  await search(page, 'infy');
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await capture(page, 'collision-results-dark-1440');
+  await page.getByRole('combobox', { name: 'Search assets' }).press('ArrowUp');
   await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Selected asset')).toContainText('INFY');
+  await selectAsset(page, 'INFY:NSE');
+  await capture(page, 'selected-dark-1440');
+  await search(page, 'infy.ns');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await search(page, 'not-a-verified-security');
+  await expect(page.getByText('No matching assets.')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Review transaction', exact: true }),
+  ).toBeDisabled();
+  await page.getByRole('combobox', { name: 'Search assets' }).press('Escape');
+  await expect(page.getByLabel('Selected asset')).toContainText('INFY');
+  await page.route('**/api/v1/instruments/search?*', (r) => r.abort('connectionrefused'));
+  await search(page, 'unknown-offline');
+  await expect(page.getByText('Search unavailable. Try again.')).toBeVisible();
+  await capture(page, 'search-unavailable-dark-1440');
+  await page.unrouteAll({ behavior: 'wait' });
+  await selectAsset(page, 'INFY:NSE');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await capture(page, 'selected-dark-mobile');
+  const nav = page.getByRole('button', { name: 'Navigation' });
+  await nav.click();
   await expect(nav).toHaveAttribute('aria-expanded', 'true');
   expect((await page.locator('.topbar').boundingBox())!.height).toBe(56);
-  await expect(page.locator('.portfolio-context')).toBeHidden();
-  await capture(page, 'navigation-open-light-390');
   await page.keyboard.press('Escape');
   await expect(nav).toHaveAttribute('aria-expanded', 'false');
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await capture(page, 'selected-light-768');
   await page.setViewportSize({ width: 1440, height: 1024 });
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
-  await page.getByLabel('Quantity', { exact: true }).fill('2');
-  await page.getByLabel(/^Native price ·/).fill('100');
-  await page.getByLabel('Native fees / withholding', { exact: true }).fill('1');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+  await page.getByLabel('Units', { exact: true }).fill('2');
+  await page.getByLabel('Price per unit · INR', { exact: true }).fill('100');
+  await page.getByLabel('Fees / withholding', { exact: true }).fill('1');
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Review transaction', exact: true }),

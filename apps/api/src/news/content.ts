@@ -152,6 +152,7 @@ export async function parseFeed(
   now: Date,
   boardOwnedOnly = false,
   nationalTopic?: 'inflation' | 'employment',
+  source?: string,
 ): Promise<{ articles: ParsedArticle[]; rejected: number }> {
   if (Buffer.byteLength(xml) > 256 * 1024 || /<!\s*(DOCTYPE|ENTITY)/i.test(xml))
     throw new Error('Unsafe feed');
@@ -171,6 +172,14 @@ export async function parseFeed(
       const headline = plain(item.title),
         url = safeArticleUrl(item.link),
         publishedAt = new Date(item.isoDate);
+      const prefix: Record<string, string> = {
+        sec: 'https://www.sec.gov/newsroom/press-releases/',
+        nist: 'https://www.nist.gov/news-events/news/',
+        ftc: 'https://www.ftc.gov/news-events/news/press-releases/',
+        'bitcoin-core': 'https://github.com/bitcoin/bitcoin/releases/tag/',
+      };
+      const limited = source ? prefix[source] : undefined;
+      if (limited && !url.startsWith(limited)) throw Error('Unverified release URL');
       if (
         boardOwnedOnly &&
         (new URL(url).hostname !== 'www.federalreserve.gov' ||
@@ -197,7 +206,7 @@ export async function parseFeed(
       if (publishedAt.getTime() < now.getTime() - 30 * 86400000) continue;
       // A long excerpt is omitted, never rewritten/truncated into publisher-approved content.
       const candidate = typeof item.contentSnippet === 'string' ? plain(item.contentSnippet) : '';
-      const snippet = candidate && candidate.length <= 300 ? candidate : null;
+      const snippet = !limited && candidate && candidate.length <= 300 ? candidate : null;
       const canonicalUrl = canonicalArticleUrl(url),
         titleHash = hash(normalize(headline));
       if (seen.has(canonicalUrl) || seen.has(titleHash)) continue;
@@ -218,6 +227,7 @@ export async function parseFeed(
           snippet,
           nationalTopic,
           master.filter((i) => instruments.includes(i.id)).map((i) => i.assetClass),
+          source,
         ),
       });
     } catch {

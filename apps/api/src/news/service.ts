@@ -26,7 +26,7 @@ import { parseEconomic } from './economic.ts';
 import { classify } from './classification.ts';
 const unavailable = () => new HttpError(404, 'RESOURCE_NOT_FOUND', 'This resource is unavailable.');
 // Bump when content/entitlement rules change: old validators cannot validate a new parser policy.
-const policyVersion = 2;
+const policyVersion = 4;
 const changed = () =>
   new HttpError(
     409,
@@ -60,8 +60,8 @@ export class NewsService {
     this.providers = providers ?? newsProviders(env);
     this.models = newsModels(domain.auth.connection);
     if (
-      this.providers.length > 11 ||
-      this.providers.filter((p) => p.enabled).length > 6 ||
+      this.providers.length > 15 ||
+      this.providers.filter((p) => p.enabled).length > 10 ||
       new Set(this.providers.map((p) => p.id)).size !== this.providers.length
     )
       throw new Error('Invalid source registry');
@@ -79,7 +79,7 @@ export class NewsService {
     if (!sources.length) stats.missing = 1;
     await guard();
     signal.throwIfAborted();
-    // Bounded parallel network reads, serial Mongo publication. Six fixed feeds at most;
+    // Bounded parallel network reads, serial Mongo publication. Ten fixed feeds at most;
     // each transport has a five-second deadline within the unchanged job deadline.
     const observations = await Promise.all(
       sources.map(async (provider) => {
@@ -133,6 +133,7 @@ export class NewsService {
                 this.now(),
                 provider.boardOwnedOnly,
                 provider.nationalTopic,
+                provider.id,
               )
             : null;
         if (parsed && parsed.rejected && !parsed.articles.length)
@@ -171,6 +172,7 @@ export class NewsService {
                         instrumentMaster
                           .filter((i) => prior.instruments.includes(i.id))
                           .map((i) => i.assetClass),
+                        provider.id,
                       ),
                     },
                   },

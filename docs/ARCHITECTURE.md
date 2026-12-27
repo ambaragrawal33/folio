@@ -1,5 +1,39 @@
 # Folio architecture and milestone plan
 
+## Local public landing route - 31 October 2026
+
+App routes `/` to a lazy-loaded standalone LandingPage before rendering the authenticated shell. Existing `/auth/*`, `/privacy`, protected `/dashboard` and other owned app routes retain their security boundaries. Existing session bootstrap is reused; marketing content does not fetch anonymous business data. Account actions target the actual registration/login forms, and login retains its existing owned-dashboard redirect. Authenticated landing visitors have an explicit dashboard action; app/auth logo links return home. The illustrative showcase contains no private data or invented price values. Landing CSS is scoped Dark and leaves saved app theme untouched. Native SVG/CSS plus cleaned-up IntersectionObserver/passive requestAnimationFrame effects provide motion without new dependencies or financial/backend changes. [Behavior and verification](LANDING_PAGE.md).
+
+## Observed portfolio-value chart - 30 October 2026
+
+The Dashboard now selects Total portfolio or an individual owned asset. Authenticated owned GET/strict empty POST `/portfolios/:portfolioId/value-history` provide/capture only existing server-computed valuation strings. POST uses Origin/CSRF, existing throttling, user write serialization and financial-revision revalidation; it changes no economic record, projection or financial revision. Bounded Mongo `portfolio_value_history` stores actual observations (including null gaps, source/as-of/status/fixture metadata), at most once per minute plus revision changes. Retention: 90 days, 4,000 readings and 8 MiB serialized budget; dormant documents use TTL. Responses sample <=400 observations without hiding missing intervals. Privacy erasure/export and empty-only deletion include the new metadata. GET remains read-only. Visible-page minute capture is separate from existing live valuation delivery; transient live points are already-valued server readings, never client arithmetic. Currency is historical accounting currency; no present-day FX restatement. No historical backfill, performance return engine or production scheduler was introduced. See [details](DASHBOARD_VALUE_CHART.md).
+
+## India date and owned Tax workspace — 27 October 2026
+
+`indiaDate` is optional immutable metadata on new economic records, with a validated India-midnight ordering anchor and corresponding exchange-date FX cutoff. Existing exact-time requests/records remain compatible. The user-facing entry has one Date. Preview/receipt/append revalidate the same fields.
+
+Authenticated no-store `GET /api/v1/tax?year=2026` reads a snapshot of all owned portfolios/economics/voids/tax settings, bounded to5,000 records/100 assets, then scoped canonical metadata/current quotes. Existing replay emits a read-only FIFO consumption trace; tax costs follow the same consumed units and residuals. Frontend formats Decimal strings. No second FIFO, tax job or financial mutation.
+
+Strict `PUT /api/v1/tax/profile` uses CSRF/Origin/JSON/throttling, owned annotation checks, canonical category validation, optimistic version, user write guard and Mongo transaction. `tax_profiles` is unique by user/year; JSON account export and transactional account erasure include it. Tax settings do not affect immutable records, portfolio financial revision, accounting FX or deletion eligibility. Live frames invalidate active Tax queries at most once per5 seconds; no new polling engine. [Rules, boundaries and measured evidence](INDIA_TAX.md).
+
+## Active portfolios and live display — 27 October 2026
+
+Explicit user authorization adds separate named portfolios and active selection, superseding the old single-only product boundary. Existing `{userId,key}` uniqueness and user-write transaction guard support immutable UUID creation receipts and a10-portfolio cap without rewriting existing records. Every financial operation still receives an owned portfolio ID; first-portfolio, rename, empty-only deletion, preview, idempotency and privacy erasure retain their safety boundaries.
+
+Local provider WebSockets feed an ephemeral, capability-gated shared quote pool. An authenticated owned SSE snapshot captures accepted quotes once, invokes the existing Decimal valuation engine with those same observations and attaches server-calculated display currency amounts. Current reference FX is distinct from historical ledger FX. No stream writes economics, projections or provider observations. Browser caches update together, with cancellation, bounded reconnect, stale states and reduced-motion rolling digits. [Exact flow, security/lifecycle limits and evidence](LIVE_PORTFOLIO.md). No new dependency, production topology, public redistribution or US-provider authorization.
+
+## Local market discovery extension — 26 October 2026
+
+Authenticated discovery obtains metadata from enabled local Upstox/Coinbase adapters and insert-only admits verified identities without changing existing canonical records/economics. NSE ETF data supplies independent fund classification. Provider discriminators add `upstox`/`coinbase`; old aliases remain. Bounded escaped DB filtering replaces whole-catalogue dependency. Canonical read-only market GET adds optional strict Decimal-string metrics/provenance. Coinbase public market access is local opt-in; no private account/order API is used. No engine, account model, job retention entitlement, production topology or public redistribution change. [Details/evidence](ASSET_EXPLORER.md).
+
+## Local read-only Upstox and market exploration — 2026-10-23
+
+[LOCAL_UPSTOX.md](LOCAL_UPSTOX.md) defines the opt-in normal API credential overlay, five verified ISIN/venue mappings, request/cache bounds and unchanged provider/fixture/production gates. `LiveMarketGateway` delegates those identities to `UpstoxProvider`; other providers retain their own capabilities. Existing durable observations additionally check their source's display permission, so changing a selected adapter never unlocks observations from a different unentitled source. No Upstox Mongo observation or close retention is enabled.
+
+`GET /api/v1/instruments/:instrumentId/market` is an authenticated/shared-canonical read, not an owned financial read: it returns instrument/nullable quote/daily history/check time and no portfolio/account/economics. Authentication, no-store, strict empty query and existing Redis read limits apply. Unknown IDs are rejected before provider calls. Existing Asset Detail remains owned and retains its combined lots/activity contract. No financial calculations move to React.
+
+Frontend `/markets` discovery and `/markets/:instrumentId` detail reuse canonical selection and the existing DS. Global search opens market exploration, and transaction entry stays explicit. A reusable daily chart renders only returned points, using existing Decimal coordinate formatting plus native keyboard inspection. Dashboard allocation renders exact backend weights; partial allocation stays unavailable. All financial replay/append/preview/ownership logic remains authoritative and unchanged.
+
 ## Priority 6 single-default management — 2026-10-06
 
 [Exact contracts, concurrency and privacy boundary](PORTFOLIO_MANAGEMENT.md). Owned read-only management GET plus strict PATCH/DELETE; independent metadata managementVersion preserves financial revision/preview rules. The existing transactional user guard serializes management with append/void/default creation, refresh admission and privacy erasure. Any original economic/void/projection state or financial sequence/revision/lock/dirty timestamp blocks deletion, including sold/voided history. Ordinary removal deletes only the empty portfolio row and writes a durable owned deletion receipt/audit; no economic cascade or automatic replacement. Stable SHA256 payload comparison and UUID scope allow matching retries after restart or replacement, with changed payload409 and unknown/unowned404.

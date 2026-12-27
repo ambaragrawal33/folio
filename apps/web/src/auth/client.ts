@@ -4,6 +4,7 @@ import { ErrorEnvelope, SessionResponse } from '@folio/shared';
 import { useTheme } from '../state/theme';
 export const useAccess = create<{
   token: string | null;
+  userId?: string;
   status: 'loading' | 'anonymous' | 'authenticated' | 'expired';
 }>(() => ({ token: null, status: 'loading' }));
 export class ApiError extends Error {
@@ -47,6 +48,8 @@ export async function request(
   signal?: AbortSignal,
 ): Promise<Response> {
   let response: Response;
+  const initial = useAccess.getState();
+  const owner = initial.token ? initial.userId : undefined;
   try {
     const send = () => {
       const token = useAccess.getState().token;
@@ -67,6 +70,7 @@ export async function request(
       [
         '/auth/login',
         '/auth/logout',
+        '/me/sessions/revoke',
         '/auth/reset-password',
         '/auth/change-password',
         '/auth/demo',
@@ -82,7 +86,12 @@ export async function request(
     );
   }
   if (response.status === 401 && retry && !path.startsWith('/auth/')) {
-    if (await refreshSession()) return request(path, input, method, false, headers, signal);
+    const active = useAccess.getState();
+    if (owner && (!active.token || active.userId !== owner))
+      throw new ApiError(401, 'ACCOUNT_CHANGED', 'Account changed. Reopen the page.');
+    const refreshed = await refreshSession();
+    if (refreshed && (!owner || refreshed.user.id === owner))
+      return request(path, input, method, false, headers, signal);
     useAccess.setState({ token: null, status: 'expired' });
   }
   if (!response.ok) {
@@ -96,7 +105,11 @@ export async function request(
   return response;
 }
 export function acceptSession(session: z.infer<typeof SessionResponse>) {
-  useAccess.setState({ token: session.accessToken, status: 'authenticated' });
+  useAccess.setState({
+    token: session.accessToken,
+    userId: session.user.id,
+    status: 'authenticated',
+  });
   if (!new URLSearchParams(window.location.search).has('theme'))
     useTheme.getState().setTheme(session.user.preferences.theme);
 }
@@ -104,7 +117,13 @@ export async function refreshSession() {
   if (refreshing) return refreshing;
   const run = async () => {
     try {
+      const prior = useAccess.getState();
       const session = await api('/auth/refresh', SessionResponse, {}, 'POST', false);
+      // A different tab may have replaced the refresh cookie. Never replay an edit as that account.
+      if (prior.token && prior.userId && prior.userId !== session.user.id) {
+        useAccess.setState({ token: null, status: 'expired' });
+        return null;
+      }
       acceptSession(session);
       return session;
     } catch {

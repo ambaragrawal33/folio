@@ -13,10 +13,8 @@ export function TransactionReview({ preview }: { preview: TransactionPreview }) 
         <dd>
           {input.type} · {preview.instrument.id} · {currency}
         </dd>
-        <dt>Effective UTC instant</dt>
-        <dd>{input.effectiveAt}</dd>
-        <dt>Exchange trading date</dt>
-        <dd>{input.tradingDate}</dd>
+        <dt>{input.indiaDate ? 'Date · India' : 'Effective date'}</dt>
+        <dd>{input.indiaDate ?? f.date(input.effectiveAt)}</dd>
         {'quantity' in input && (
           <>
             <dt>Quantity</dt>

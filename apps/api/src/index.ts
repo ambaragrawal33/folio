@@ -16,6 +16,9 @@ import { ObservedMarketGateway } from './jobs/observations.ts';
 import { BullMQJobRunner, StatelessJobRunner, JobService } from './jobs/runner.ts';
 import { NewsService } from './news/service.ts';
 import { Lease } from './jobs/lease.ts';
+import { LiveFeed } from './providers/live-feed.ts';
+import { runDueAlerts } from './services/planning.ts';
+import { closeLiveConnections } from './routes/live.ts';
 let logger: ReturnType<typeof createLogger> | undefined;
 try {
   const env = parseEnv(process.env);
@@ -44,6 +47,11 @@ try {
       ? new ObservedMarketGateway(dependencies.mongo, upstream, env.LOCAL_FIXTURE_MODE)
       : upstream;
   const domain = new DomainService(service, market);
+  const liveFeed =
+    !env.DEMO_MODE && !env.LOCAL_FIXTURE_MODE && env.NODE_ENV !== 'production'
+      ? new LiveFeed(env)
+      : undefined;
+  domain.liveFeed = liveFeed;
   await domain.initialize(instrumentMaster);
   if (env.DEMO_MODE) await seedDemo(env, service, domain);
   const news = new NewsService(env, domain);
@@ -99,10 +107,27 @@ try {
       : '0.0.0.0',
     () => logger?.info({ port: env.PORT }, 'Folio foundation started'),
   );
+  let checking = false;
+  const alerts =
+    jobs && !env.DEMO_MODE
+      ? setInterval(() => {
+          if (checking) return;
+          checking = true;
+          void runDueAlerts(domain)
+            .catch(() => logger?.warn('Alert check deferred'))
+            .finally(() => {
+              checking = false;
+            });
+        }, 15000)
+      : undefined;
+  alerts?.unref();
   let stopping = false;
   const stop = () => {
     if (stopping) return;
     stopping = true;
+    clearInterval(alerts);
+    closeLiveConnections();
+    liveFeed?.close();
     server.close(() => {
       void (async () => {
         await runner?.close();

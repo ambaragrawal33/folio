@@ -1,5 +1,6 @@
 import { z } from 'zod';
 export * from './auth.ts';
+export * from './planning.ts';
 export * from './domain.ts';
 export * from './jobs.ts';
 export * from './pagination.ts';
@@ -45,16 +46,16 @@ export const capabilities = Object.freeze({
   valuation: true,
   news: true,
   assistant: false,
-  analytics: false,
-  watchlist: false,
-  notifications: false,
+  analytics: true,
+  watchlist: true,
+  notifications: true,
   dashboard: true,
   holdings: true,
   transactions: true,
-  performance: false,
-  tax: false,
-  goals: false,
-  alerts: false,
+  performance: true,
+  tax: true,
+  goals: true,
+  alerts: true,
   settings: true,
 });
 const routeCapabilities: Record<NavigationItem['path'], keyof typeof capabilities> = {
@@ -84,3 +85,7 @@ export const releaseMap = Object.freeze(
   ),
 );
 export * from './news.ts';
+export * from './portfolio-live.ts';
+export * from './transaction-date.ts';
+export * from './tax.ts';
+export * from './portfolio-history.ts';

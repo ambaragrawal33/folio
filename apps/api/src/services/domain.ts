@@ -4,6 +4,8 @@ import type { ClientSession, HydratedDocument } from 'mongoose';
 import { z } from 'zod';
 import {
   Instrument,
+  InstrumentMarket,
+  InstrumentSearchResponse,
   TransactionInput,
   Portfolio,
   DomainExport,
@@ -13,9 +15,14 @@ import {
   FxProvenance,
   AssetDetailResponse,
   RenamePortfolioInput,
+  CreatePortfolioInput,
   DeletePortfolioInput,
   PortfolioManagement,
   DeletePortfolioResponse,
+  indiaTransactionDate,
+  TaxProfile,
+  SaveTaxProfile,
+  PortfolioObservation,
 } from '@folio/shared';
 import type { HoldingsQuery } from '@folio/shared';
 import type { AssetDetailQuery } from '@folio/shared';
@@ -27,15 +34,30 @@ import { replayLedger, nativeCashFlow } from './financial/ledger.ts';
 import type { EconomicRecord, VoidEvent } from './financial/ledger.ts';
 import { FinancialError, decimal, readStoredDecimal, storedDecimal } from './financial/decimal.ts';
 import { valuePortfolio } from './financial/valuation.ts';
+import { displayValuation, inverseDisplayFx } from './financial/display.ts';
+import type { LiveFeed } from '../providers/live-feed.ts';
+import type { PortfolioDisplay } from '@folio/shared';
 import { HttpError } from '../utils/http-error.ts';
 import { catalogueSearch, gatedDiscovery, verifiedRegistry } from '../providers/discovery.ts';
 import type { InstrumentDiscovery } from '../providers/discovery.ts';
 import type { InstrumentSearchQuery } from '@folio/shared';
+import { upstoxIdentity } from '../providers/upstox.ts';
+import { coinbaseIdentity } from '../providers/coinbase.ts';
+const marketIdentity = (i: Instrument) =>
+  i.provider === 'nasdaq' &&
+  i.exchange === 'US' &&
+  i.id === i.symbol + ':US' &&
+  i.currency === 'USD' &&
+  i.providerId === i.symbol
+    ? i.symbol
+    : (upstoxIdentity(i) ?? coinbaseIdentity(i));
 
 import { transactionEffects } from './transaction-preview.ts';
 import { previewHash, signPreview, readPreview } from './preview-receipt.ts';
 import type { PreviewScope } from './preview-receipt.ts';
 import { jobModels, publicRun } from '../jobs/models.ts';
+import { taxWorkspace } from './tax-workspace.ts';
+import { historyView, retainedObservations } from './portfolio-history.ts';
 
 const notFound = () => new HttpError(404, 'RESOURCE_NOT_FOUND', 'This resource is unavailable.');
 const readonly = () => new HttpError(403, 'DEMO_READ_ONLY', 'This public demo is read-only.');
@@ -78,6 +100,7 @@ export function economicRecord(doc: EconomicDocument & { _id: Types.ObjectId }):
     baseCurrency: doc.baseCurrency,
     effectiveAt: doc.effectiveAt.toISOString(),
     tradingDate: doc.tradingDate,
+    ...(doc.indiaDate ? { indiaDate: doc.indiaDate } : {}),
     fx: {
       rate: readStoredDecimal(doc.fx.rate),
       rateDate: doc.fx.rateDate,
@@ -124,6 +147,7 @@ export const portfolioView = (doc: HydratedDocument<PortfolioDocument>) =>
     managementVersion: doc.managementVersion ?? 0,
   });
 export class DomainService {
+  liveFeed: LiveFeed | undefined;
   readonly models;
   readonly auth: AuthService;
   readonly market: MarketGateway;
@@ -164,7 +188,7 @@ export class DomainService {
       );
     }
   }
-  private async touchUser(identity: Identity, session: ClientSession) {
+  async touchUser(identity: Identity, session: ClientSession) {
     if (identity.user.demoReadonly) throw readonly();
     const changed = await this.auth.models.User.updateOne(
       { _id: identity.user._id, authVersion: identity.user.authVersion, demoReadonly: false },
@@ -179,6 +203,38 @@ export class DomainService {
       await this.models.Portfolio.find({ userId: identity.user._id }).sort({ key: 1, _id: 1 })
     ).map(portfolioView);
   }
+  async liveContext(identity: Identity, portfolioId: string, extra: readonly string[]) {
+    const { portfolio, data } = await this.state(identity, portfolioId);
+    const active = replayLedger(data.records, data.voids)
+      .positions.filter((p) => !decimal(p.quantity).isZero())
+      .map((p) => p.instrumentId);
+    if (
+      active.length > 25 ||
+      extra.length > 4 ||
+      extra.some((id) => !id || id.length > 100 || /[\u0000-\u001f\u007f]/.test(id))
+    )
+      throw new HttpError(
+        422,
+        'LIVE_LIMIT',
+        'Live view supports 25 held assets and 4 market references.',
+      );
+    const ids = [...new Set([...active, ...extra])];
+    const docs = await this.models.Instrument.find({ _id: { $in: ids } }).lean();
+    if (extra.some((id) => !docs.some((d) => d._id === id))) throw notFound();
+    return {
+      portfolio: portfolioView(portfolio),
+      instruments: docs.map(({ _id, ...fields }) => Instrument.parse({ id: _id, ...fields })),
+    };
+  }
+  async currentQuotes(instruments: readonly Instrument[]) {
+    const covered = new Set(
+      (this.liveFeed?.merge(instruments, []) ?? [])
+        .filter((q) => q.status === 'fresh')
+        .map((q) => q.instrumentId),
+    );
+    const original = await this.market.quotes(instruments.filter((i) => !covered.has(i.id)));
+    return this.liveFeed?.merge(instruments, original) ?? original;
+  }
   async createDefault(identity: Identity) {
     const found = await this.models.Portfolio.findOne({
       userId: identity.user._id,
@@ -192,9 +248,76 @@ export class DomainService {
         key: 'default',
       }).session(session);
       if (current) return portfolioView(current);
+      if (
+        (await this.models.Portfolio.countDocuments({ userId: identity.user._id }).session(
+          session,
+        )) >= 10
+      )
+        throw new HttpError(422, 'PORTFOLIO_LIMIT', 'You can have up to 10 portfolios.');
       const [created] = await this.models.Portfolio.create(
         [{ userId: identity.user._id, key: 'default', baseCurrency: identity.user.baseCurrency }],
         { session },
+      );
+      return portfolioView(created!);
+    });
+  }
+  async createPortfolio(identity: Identity, raw: unknown, key: string) {
+    if (identity.user.demoReadonly) throw readonly();
+    const input = CreatePortfolioInput.safeParse(raw);
+    if (!input.success || !z.uuid().safeParse(key).success)
+      throw new HttpError(
+        400,
+        'VALIDATION_ERROR',
+        'Enter a valid portfolio name and request identifier.',
+      );
+    return this.auth.connection.transaction(async (session) => {
+      await this.touchUser(identity, session);
+      const scope = { userId: identity.user._id, key: 'named:' + key };
+      const requestHash = createHash('sha256').update(canonical(input.data)).digest('hex');
+      const receipt = await this.models.Creation.findOne({
+        userId: identity.user._id,
+        idempotencyKey: key,
+      }).session(session);
+      if (receipt) {
+        if (receipt.requestHash !== requestHash)
+          throw new HttpError(
+            409,
+            'IDEMPOTENCY_CONFLICT',
+            'This request identifier was already used.',
+          );
+        return portfolioView(
+          await this.owned(identity, receipt.portfolioId.toHexString(), session),
+        );
+      }
+      if (
+        (await this.models.Portfolio.countDocuments({ userId: identity.user._id }).session(
+          session,
+        )) >= 10
+      )
+        throw new HttpError(422, 'PORTFOLIO_LIMIT', 'You can have up to 10 portfolios.');
+      const [created] = await this.models.Portfolio.create(
+        [{ ...scope, name: input.data.name, baseCurrency: identity.user.baseCurrency }],
+        { session },
+      );
+      await this.models.Creation.create(
+        [
+          {
+            userId: identity.user._id,
+            portfolioId: created!._id,
+            idempotencyKey: key,
+            requestHash,
+            createdAt: this.clock(),
+          },
+        ],
+        { session },
+      );
+      await this.auth.audit(
+        'portfolio.created',
+        identity.user._id,
+        { ip: 'domain', userAgent: 'domain' },
+        undefined,
+        this.auth.digest(created!._id.toHexString(), 'portfolio-audit'),
+        session,
       );
       return portfolioView(created!);
     });
@@ -209,6 +332,10 @@ export class DomainService {
     portfolio: HydratedDocument<PortfolioDocument>,
     session?: ClientSession,
   ) {
+    const goals = this.models.Planning.exists({
+      userId: portfolio.userId,
+      'data.goals.portfolioId': portfolio._id.toHexString(),
+    });
     const query = { portfolioId: portfolio._id };
     const economic = this.models.Economic.exists(query);
     const voids = this.models.Void.exists(query);
@@ -223,6 +350,8 @@ export class DomainService {
       (await (session ? projection.session(session) : projection))
     )
       return 'This portfolio has transaction history or economic state and cannot be deleted. Voiding or selling does not erase that history. Keep it and rename it instead; account privacy erasure is separate in Data & Export.';
+    if (await (session ? goals.session(session) : goals))
+      return 'Remove linked goals before deleting this portfolio.';
     return null;
   }
   async management(identity: Identity, id: string) {
@@ -318,6 +447,7 @@ export class DomainService {
         session,
       );
       if (result.deletedCount !== 1) throw notFound();
+      await this.models.ValueHistory.deleteMany({ userId, portfolioId }).session(session);
       await this.models.Deletion.create(
         [{ userId, portfolioId, idempotencyKey: key, requestHash, deletedAt }],
         { session },
@@ -382,20 +512,133 @@ export class DomainService {
     );
   }
   async instruments(query: string) {
-    return catalogueSearch(await this.catalogue(), query, 30).instruments;
+    return catalogueSearch(await this.catalogue(query), query, 30).instruments;
   }
-  private async catalogue() {
-    const found = await this.models.Instrument.find().sort({ _id: 1 }).limit(1001).lean();
-    if (found.length > 1000)
-      throw new HttpError(
-        503,
-        'CATALOGUE_CAPACITY',
-        'The verified instrument catalogue is unavailable.',
-      );
+  private async catalogue(query = '') {
+    const terms = query
+      .normalize('NFKC')
+      .trim()
+      .replace(/^(?:yahoo|coingecko|upstox):/i, '')
+      .split(/\s+/)
+      .filter(Boolean);
+    const filter = terms.length
+      ? {
+          $and: terms.map((term) => {
+            const regex = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            return {
+              $or: ['_id', 'symbol', 'name', 'exchange', 'currency', 'providerId', 'aliases'].map(
+                (field) => ({ [field]: regex }),
+              ),
+            };
+          }),
+        }
+      : {};
+    const found = await this.models.Instrument.find(filter)
+      .sort({ symbol: 1, _id: 1 })
+      .limit(1000)
+      .lean();
     return found.map(({ _id, ...data }) => Instrument.parse({ id: _id, ...data }));
   }
-  async discover(query: z.infer<typeof InstrumentSearchQuery>) {
-    return this.discovery.search(await this.catalogue(), query);
+  async discover(query: z.infer<typeof InstrumentSearchQuery>, directoryOnly = false) {
+    const master = await this.catalogue(query.q);
+    const providers: z.infer<typeof InstrumentSearchResponse>['providers'] = [];
+    // An exact registered ID is already unambiguous. Do not make selection depend on a remote catalogue.
+    const knownId = master.some((i) => i.id.toLowerCase() === query.q.toLowerCase());
+    if (query.q && !knownId && this.market.discover) {
+      try {
+        const discovered = await this.market.discover(query.q, directoryOnly);
+        providers.push(...discovered.providers);
+        const candidates = verifiedRegistry(
+          Instrument.array().max(80).parse(discovered.instruments),
+        );
+        if (
+          candidates.some(
+            (i) => !['upstox', 'coinbase', 'nasdaq'].includes(i.provider) || !marketIdentity(i),
+          )
+        )
+          throw new Error('Invalid provider identity');
+        const stored = await this.models.Instrument.find({
+          _id: { $in: candidates.map((i) => i.id) },
+        }).lean();
+        const existing = new Map(
+          stored.map(({ _id, ...data }) => [_id, Instrument.parse({ id: _id, ...data })]),
+        );
+        const accepted = candidates.filter((i) => {
+          const prior = existing.get(i.id);
+          return (
+            !prior ||
+            (marketIdentity(prior) === i.providerId &&
+              prior.assetClass === i.assetClass &&
+              prior.currency === i.currency)
+          );
+        });
+        const additions = accepted.filter((i) => !existing.has(i.id));
+        if (additions.length) {
+          try {
+            await this.models.Instrument.bulkWrite(
+              additions.map(({ id, aliases, ...data }) => ({
+                updateOne: {
+                  filter: { _id: id },
+                  update: { $setOnInsert: { ...data, ...(aliases ? { aliases } : {}) } },
+                  upsert: true,
+                },
+              })),
+              { ordered: false },
+            );
+          } catch (error) {
+            if (!(typeof error === 'object' && error && 'code' in error && error.code === 11000))
+              throw error;
+          }
+        }
+        const persisted = await this.models.Instrument.find({
+          _id: { $in: accepted.map((i) => i.id) },
+        }).lean();
+        for (const { _id, ...data } of persisted) {
+          const i = Instrument.parse({ id: _id, ...data }),
+            candidate = accepted.find((c) => c.id === i.id)!;
+          if (marketIdentity(i) !== candidate.providerId || i.assetClass !== candidate.assetClass)
+            continue;
+          if (!master.some((m) => m.id === i.id)) master.push(i);
+        }
+      } catch {
+        providers.push({
+          provider: 'market-data',
+          status: 'unavailable',
+          reason: 'Market search is temporarily unavailable.',
+        });
+      }
+    }
+    const result = await this.discovery.search(master, query);
+    return InstrumentSearchResponse.parse({
+      ...result,
+      providers: [...providers, ...result.providers].slice(0, 5),
+    });
+  }
+  async instrumentMarket(instrumentId: string) {
+    // Reject unknown/control IDs before any provider request. No portfolio reads.
+    if (instrumentId.length > 100 || /[\x00-\x1f\x7f]/.test(instrumentId)) throw notFound();
+    const doc = await this.models.Instrument.findById(instrumentId).lean();
+    if (!doc) throw notFound();
+    const { _id, ...fields } = doc;
+    const instrument = Instrument.parse({ id: _id, ...fields });
+    const [quotes, history] = await Promise.all([
+      this.currentQuotes([instrument]),
+      this.market.history(instrument),
+    ]);
+    const quote =
+      quotes.find((q) => q.instrumentId === instrument.id && q.currency === instrument.currency) ??
+      null;
+    const metrics = quote ? ((await this.market.metrics?.(instrument)) ?? null) : null;
+    return InstrumentMarket.parse({
+      instrument,
+      quote,
+      history,
+      metrics,
+      checkedAt: this.clock().toISOString(),
+      unavailableReason: quote
+        ? null
+        : 'No permitted market quote is available. Provider access or coverage may be unavailable.',
+    });
   }
   private async entries(identity: Identity, portfolioId: Types.ObjectId, session?: ClientSession) {
     const economicQuery = this.models.Economic.find({ userId: identity.user._id, portfolioId })
@@ -458,6 +701,19 @@ export class DomainService {
     const { _id, ...instrumentData } = rawInstrument;
     const instrument = Instrument.parse({ id: _id, ...instrumentData });
     const effective = new Date(input.effectiveAt);
+    if (input.indiaDate) {
+      const anchor = indiaTransactionDate(input.indiaDate, instrument.exchange);
+      if (
+        !anchor ||
+        anchor.effectiveAt !== input.effectiveAt ||
+        anchor.tradingDate !== input.tradingDate
+      )
+        throw new HttpError(
+          400,
+          'INDIA_DATE_MISMATCH',
+          'The selected India date could not be validated. Review the transaction again.',
+        );
+    }
     if (effective > this.clock())
       throw new HttpError(
         400,
@@ -761,6 +1017,7 @@ export class DomainService {
               baseCurrency: record.baseCurrency,
               fx: { ...fx, rate: storedDecimal(fx.rate) },
               effectiveAt: effective,
+              indiaDate: input.indiaDate ?? null,
               recordedAt: this.clock(),
             },
           ],
@@ -894,18 +1151,110 @@ export class DomainService {
     };
   }
   async valuation(identity: Identity, portfolioId: string) {
+    return (await this.valuationState(identity, portfolioId)).valuation;
+  }
+  async valueHistory(identity: Identity, portfolioId: string, capture = false) {
+    const portfolio = await this.owned(identity, portfolioId);
+    if (capture) {
+      if (identity.user.demoReadonly) throw readonly();
+      const state = await this.valuationState(identity, portfolioId);
+      const v = state.valuation;
+      const now = this.clock();
+      const point = PortfolioObservation.parse({
+        observedAt: now.toISOString(),
+        marketAsOf: v.asOf,
+        revision: state.revision,
+        value: v.complete ? v.totalValue : null,
+        knownValue: v.knownValuedSubtotal,
+        status: v.status,
+        valued: v.coverage.valued,
+        total: v.coverage.total,
+        fixture: v.holdings.some((h) => h.quote?.fixture || h.fx?.source.includes('fixture')),
+        sources: [
+          ...new Set(
+            v.holdings.flatMap((h) =>
+              [h.quote?.source, h.fx?.source].filter((s): s is string => Boolean(s)),
+            ),
+          ),
+        ]
+          .slice(0, 16)
+          .map((source) => source.slice(0, 160)),
+      });
+      await this.auth.connection.transaction(async (session) => {
+        await this.touchUser(identity, session);
+        const current = await this.owned(identity, portfolioId, session);
+        if (current.revision !== state.revision)
+          throw new HttpError(
+            409,
+            'PORTFOLIO_CHANGED',
+            'Your portfolio changed. Refresh the chart.',
+          );
+        const scope = { userId: identity.user._id, portfolioId: current._id };
+        const row = await this.models.ValueHistory.findOne(scope).session(session);
+        const points = retainedObservations(row?.points ?? [], now);
+        const last = points.at(-1);
+        if (
+          last &&
+          last.revision === point.revision &&
+          now.getTime() - Date.parse(last.observedAt) < 60000
+        )
+          return;
+        const next = retainedObservations([...points, point], now);
+        await this.models.ValueHistory.updateOne(
+          scope,
+          { $set: { points: next, expiresAt: new Date(now.getTime() + 90 * 86400000) } },
+          { upsert: true, session },
+        );
+      });
+    }
+    const row = await this.models.ValueHistory.findOne({
+      userId: identity.user._id,
+      portfolioId: portfolio._id,
+    }).lean();
+    // Recheck ownership after the potentially slow provider observation/deletion race.
+    await this.owned(identity, portfolioId);
+    return historyView(portfolioId, portfolio.baseCurrency, row?.points ?? [], this.clock());
+  }
+  async valuationState(
+    identity: Identity,
+    portfolioId: string,
+    observed?: Awaited<ReturnType<DomainService['currentQuotes']>>,
+  ) {
     const { portfolio, data } = await this.state(identity, portfolioId);
     const projection = replayLedger(data.records, data.voids);
     const ids = projection.positions.map((p) => p.instrumentId);
     const docs = await this.models.Instrument.find({ _id: { $in: ids } }).lean();
     const instruments = docs.map(({ _id, ...fields }) => Instrument.parse({ id: _id, ...fields }));
-    const quotes = await this.market.quotes(instruments);
+    const quotes = observed ?? (await this.currentQuotes(instruments));
     const rates = await this.market.rates(
       [...new Set(instruments.map((i) => i.currency))],
       portfolio.baseCurrency,
     );
-    return Valuation.parse(
-      valuePortfolio(projection.positions, instruments, quotes, rates, portfolio.baseCurrency),
+    return {
+      revision: portfolio.revision,
+      valuation: Valuation.parse(
+        valuePortfolio(projection.positions, instruments, quotes, rates, portfolio.baseCurrency),
+      ),
+    };
+  }
+  async display(
+    identity: Identity,
+    portfolioId: string,
+    currency: PortfolioDisplay['currency'],
+    v?: Valuation,
+  ) {
+    const valuation = v ?? (await this.valuation(identity, portfolioId));
+    if (valuation.baseCurrency === currency)
+      return displayValuation(valuation, currency, {
+        ...sameCurrency(currency, this.clock().toISOString().slice(0, 10)),
+        asOf: this.clock().toISOString(),
+        status: 'fresh',
+      });
+    const rates = await this.market.rates([currency], valuation.baseCurrency);
+    return displayValuation(
+      valuation,
+      currency,
+      inverseDisplayFx(rates[currency], valuation.baseCurrency, currency),
     );
   }
   private async state(identity: Identity, portfolioId: string) {
@@ -980,7 +1329,7 @@ export class DomainService {
       projection.positions.filter((p) => !decimal(p.quantity).isZero()).map((p) => p.instrumentId),
     );
     const ownedInstruments = instruments.filter((i) => activeIds.has(i.id));
-    const quotes = ownedInstruments.length ? await this.market.quotes(ownedInstruments) : [];
+    const quotes = ownedInstruments.length ? await this.currentQuotes(ownedInstruments) : [];
     const rates = ownedInstruments.length
       ? await this.market.rates(
           [...new Set(ownedInstruments.map((i) => i.currency))],
@@ -1058,7 +1407,7 @@ export class DomainService {
     return this.market.history(Instrument.parse({ id: _id, ...fields }));
   }
   async search(identity: Identity, query: string) {
-    const instruments = await this.instruments(query);
+    const instruments = (await this.discover({ q: query, limit: 30 }, true)).instruments;
     const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const rows = await this.models.Economic.find({
       userId: identity.user._id,
@@ -1080,25 +1429,149 @@ export class DomainService {
       })),
     };
   }
+  async tax(identity: Identity) {
+    if ((await this.models.Economic.countDocuments({ userId: identity.user._id })) > 5000)
+      throw new HttpError(
+        422,
+        'TAX_CAPACITY',
+        'Tax estimates support up to 5,000 owned economic records. Export your records for a larger tax review.',
+      );
+    const data = await this.exportOwned(identity.user._id);
+    const ids = [...new Set(data.ledger.map((r) => r.record.instrumentId))];
+    if (ids.length > 100)
+      throw new HttpError(
+        422,
+        'TAX_CAPACITY',
+        'Tax estimates support up to 100 distinct owned assets.',
+      );
+    const instruments = (await this.models.Instrument.find({ _id: { $in: ids } }).lean()).map(
+      ({ _id, ...fields }) => Instrument.parse({ id: _id, ...fields }),
+    );
+    const row = data.taxSettings?.find((t) => t.year === 2026);
+    const profile = {
+      version: row?.version ?? 0,
+      profile: row ? TaxProfile.parse(row.data) : null,
+    };
+    const quotes = await this.currentQuotes(instruments);
+    return taxWorkspace(
+      data,
+      instruments,
+      quotes,
+      profile,
+      this.clock(),
+      new Map(data.recordPortfolios?.map((r) => [r.transactionId, r.portfolioId])),
+    );
+  }
+  async saveTax(identity: Identity, raw: unknown) {
+    const parsed = SaveTaxProfile.safeParse(raw);
+    if (!parsed.success)
+      throw new HttpError(400, 'VALIDATION_ERROR', 'Check your tax profile and source references.');
+    const { profile, expectedVersion } = parsed.data;
+    if (decimal(profile.eligibleDeductions).greaterThan(profile.otherIncome))
+      throw new HttpError(
+        400,
+        'TAX_DEDUCTIONS',
+        'Eligible deductions cannot exceed your other income.',
+      );
+    return this.auth.connection.transaction(async (session) => {
+      await this.touchUser(identity, session);
+      const rows = await this.models.Economic.find({ userId: identity.user._id })
+        .select('_id instrumentId type')
+        .session(session)
+        .lean();
+      const owned = new Set(rows.map((r) => r.instrumentId));
+      if (
+        profile.classifications.some((c) => !owned.has(c.instrumentId)) ||
+        profile.annotations.some((a) => !rows.some((r) => r._id.toHexString() === a.transactionId))
+      )
+        throw notFound();
+      const instruments = await this.models.Instrument.find({
+        _id: { $in: profile.classifications.map((c) => c.instrumentId) },
+      })
+        .session(session)
+        .lean();
+      for (const c of profile.classifications) {
+        const i = instruments.find((i) => i._id === c.instrumentId)!;
+        const valid =
+          c.category === 'unsupported' ||
+          (c.category === 'vda' && i.assetClass === 'crypto') ||
+          (c.category === 'foreign' && i.exchange === 'US') ||
+          (['equity-stt', 'listed-other', 'debt-fund'].includes(c.category) &&
+            ['NSE', 'BSE'].includes(i.exchange) &&
+            i.currency === 'INR' &&
+            (c.category === 'equity-stt' || i.assetClass === 'etf'));
+        if (!valid)
+          throw new HttpError(
+            400,
+            'TAX_CLASSIFICATION',
+            'This tax classification does not match the canonical asset.',
+          );
+        if (c.saleFx && c.saleFx.date > this.clock().toISOString().slice(0, 10))
+          throw new HttpError(400, 'TAX_FX_DATE', 'A tax FX source date cannot be in the future.');
+      }
+      const current = await this.models.TaxProfile.findOne({
+        userId: identity.user._id,
+        year: 2026,
+      }).session(session);
+      if ((current?.version ?? 0) !== expectedVersion)
+        throw new HttpError(
+          409,
+          'TAX_PROFILE_CHANGED',
+          'Your tax settings changed. Reload before saving.',
+        );
+      if (current) {
+        current.data = profile;
+        current.version++;
+        await current.save({ session });
+      } else
+        await this.models.TaxProfile.create(
+          [{ userId: identity.user._id, year: 2026, version: 1, data: profile }],
+          { session },
+        );
+      return { version: expectedVersion + 1, profile };
+    });
+  }
   async exportOwned(userId: Types.ObjectId) {
     return this.auth.connection.transaction(
       async (session) => {
         const portfolios = await this.models.Portfolio.find({ userId })
           .sort({ key: 1, _id: 1 })
           .session(session);
-        const records = (
-          await this.models.Economic.find({ userId })
-            .sort({ portfolioId: 1, effectiveAt: 1, sequence: 1 })
-            .session(session)
-            .lean()
-        ).map(economicRecord);
+        const economic = await this.models.Economic.find({ userId })
+          .sort({ portfolioId: 1, effectiveAt: 1, sequence: 1 })
+          .session(session)
+          .lean();
+        const records = economic.map(economicRecord);
         const voids = (
           await this.models.Void.find({ userId })
             .sort({ recordedAt: 1, _id: 1 })
             .session(session)
             .lean()
         ).map(voidEvent);
+        const plan = await this.models.Planning.findOne({ userId }).session(session).lean();
         return DomainExport.parse({
+          ...(plan ? { planning: plan.data } : {}),
+          portfolioValueHistory: (
+            await this.models.ValueHistory.find({ userId }).session(session).lean()
+          ).map((row) => ({
+            portfolioId: row.portfolioId.toHexString(),
+            points: row.points.map((p) => PortfolioObservation.parse(p)),
+          })),
+          recordPortfolios: economic.map((row) => ({
+            transactionId: row._id.toHexString(),
+            portfolioId: row.portfolioId.toHexString(),
+          })),
+          taxSettings: (await this.models.TaxProfile.find({ userId }).session(session).lean()).map(
+            (row) => ({ year: row.year, version: row.version, data: TaxProfile.parse(row.data) }),
+          ),
+          portfolioCreations: (
+            await this.models.Creation.find({ userId })
+              .sort({ createdAt: 1, _id: 1 })
+              .session(session)
+          ).map((row) => ({
+            portfolioId: row.portfolioId.toHexString(),
+            createdAt: row.createdAt.toISOString(),
+          })),
           portfolioDeletions: (
             await this.models.Deletion.find({ userId })
               .sort({ deletedAt: 1, _id: 1 })
@@ -1127,6 +1600,10 @@ export class DomainService {
     );
   }
   private async deleteOwned(userId: Types.ObjectId, session: ClientSession) {
+    await this.models.ValueHistory.deleteMany({ userId }).session(session);
+    await this.models.Planning.deleteMany({ userId }).session(session);
+    await this.models.TaxProfile.deleteMany({ userId }).session(session);
+    await this.models.Creation.collection.deleteMany({ userId }, { session });
     await this.models.Deletion.collection.deleteMany({ userId }, { session });
     await jobModels(this.auth.connection).Run.deleteMany({ userId }).session(session);
     // Privacy erasure is the sole append-only deletion exception, inside the account transaction.

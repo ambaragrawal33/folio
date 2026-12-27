@@ -1,3 +1,4 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -91,11 +92,9 @@ async function book(
   values: Record<string, string>,
 ) {
   await route(page, '/transactions/new?instrument=' + encodeURIComponent(id));
-  await expect(page.getByLabel('Canonical instrument')).toBeEnabled();
-  await page.getByLabel('Canonical instrument').selectOption(id);
+  await selectAsset(page, id);
   await page.getByLabel('Transaction type').selectOption(type);
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
   for (const [label, value] of Object.entries(values))
     await page.getByLabel(label, { exact: true }).fill(value);
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
@@ -159,8 +158,8 @@ test('fresh real owned asset: FIFO acquisitions/consumption/splits/dividend/void
   });
   const quantities = (quantity: string, price: string, fees = '0', currency = 'INR') => ({
     Quantity: quantity,
-    ['Native price · ' + currency]: price,
-    'Native fees / withholding': fees,
+    ['Price per unit · ' + currency]: price,
+    'Fees / withholding': fees,
   });
   const first = await book(page, 'TCS:NSE', 'BUY', quantities('10', '100', '10'));
   await refreshFixtureData(page);
@@ -211,8 +210,8 @@ test('fresh real owned asset: FIFO acquisitions/consumption/splits/dividend/void
   });
   await capture(page, 'split-adjusted-dark-1440');
   await book(page, 'TCS:NSE', 'DIVIDEND', {
-    'Gross native dividend': '30',
-    'Native fees / withholding': '2',
+    'Gross dividend': '30',
+    'Fees / withholding': '2',
   });
   value = await asset(page, 'TCS:NSE');
   observations.push(value);

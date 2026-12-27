@@ -1,0 +1,474 @@
+/* User-selected landing concept dashboard, 31 October 2026.
+   Shared product navigation. The development shell/gallery remains independent. */
+.dashboard-shell .sidebar {
+  width: 184px;
+  background: var(--surface-base);
+}
+.dashboard-shell .brand {
+  gap: var(--space-12);
+  font-size: 21px;
+  font-weight: 600;
+}
+.folio-mark {
+  width: 23px;
+  height: 23px;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+.overview-nav-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.dashboard-shell .shell-nav {
+  border-radius: var(--radius-control);
+  height: 34px;
+  gap: var(--space-12);
+}
+.dashboard-shell .shell-nav.selected {
+  background: var(--status-warning-bg);
+  border-left: 2px solid var(--accent-primary);
+}
+.dashboard-shell main {
+  padding: var(--space-24);
+  max-width: 1540px;
+  margin: 0 auto;
+}
+.dashboard-shell .topbar {
+  background: var(--surface-canvas);
+}
+.dashboard-shell .notification-control > span {
+  display: none;
+}
+.dashboard-shell .user-menu {
+  width: auto;
+  max-width: 180px;
+}
+.dashboard-shell .global-search {
+  width: 240px;
+}
+.dashboard {
+  gap: var(--space-16);
+}
+.dashboard > .portfolio-heading {
+  margin-bottom: var(--space-4);
+}
+.dashboard > .portfolio-heading h1 {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.dashboard .portfolio-actions .ds-button {
+  width: auto;
+  min-width: 0;
+}
+.overview-feed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.overview-feed .live-status {
+  margin: 0;
+}
+.overview-feed .refresh-control {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.overview-feed .refresh-control-main {
+  gap: var(--space-8);
+}
+.overview-feed .ds-button {
+  height: 28px;
+  border-color: transparent;
+  padding: 0 var(--space-8);
+  font-size: 11px;
+}
+.overview-feed .ui-details > summary {
+  min-height: 28px;
+}
+.dashboard .overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: var(--space-12);
+}
+.overview-metrics .portfolio-metric {
+  min-width: 0;
+  padding: var(--space-16);
+  min-height: 92px;
+  gap: var(--space-12);
+  background: linear-gradient(135deg, var(--surface-raised), var(--surface-base));
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+}
+.overview-metrics .type-metric,
+.overview-metrics .type-numeric {
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+.dashboard .portfolio-status {
+  gap: var(--space-8);
+  margin-top: calc(-1 * var(--space-4));
+}
+.dashboard .valuation-details {
+  margin-left: auto;
+}
+.dashboard .portfolio-two-columns {
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  align-items: stretch;
+  gap: var(--space-12);
+}
+.dashboard .portfolio-panel {
+  padding: var(--space-16);
+  gap: var(--space-12);
+}
+.dashboard .portfolio-panel h2 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.dashboard .dashboard-price-section {
+  height: 100%;
+}
+.dashboard .market-price-panel {
+  height: 100%;
+}
+.dashboard .market-price-panel > .price-chart-toolbar {
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.dashboard .market-price-panel > .price-chart-toolbar h2 {
+  flex: 1;
+  min-width: 100px;
+}
+.overview-chart-select {
+  display: flex;
+  min-width: 0;
+  max-width: 180px;
+}
+.overview-chart-select select {
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  padding: 0 var(--space-8);
+  background: var(--surface-base);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  font-size: 11px;
+}
+.dashboard .market-price-panel > .price-chart-toolbar > .ds-button {
+  height: 30px;
+  min-width: 0;
+  font-size: 11px;
+  padding: 0 var(--space-8);
+}
+.dashboard .market-quote-heading {
+  gap: var(--space-8);
+}
+.dashboard .market-quote-heading > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.dashboard .market-quote-heading .type-metric {
+  font-size: 16px;
+  line-height: 22px;
+}
+.dashboard .market-price-panel .price-chart-toolbar .portfolio-filters {
+  gap: var(--space-4);
+}
+.dashboard .market-price-panel .portfolio-filters .ds-button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  min-width: 30px;
+  height: 28px;
+  padding: 0 var(--space-8);
+  font-size: 11px;
+}
+.dashboard .market-price-panel .portfolio-filters .ds-button[aria-pressed='true'] {
+  border-bottom-color: var(--accent-primary);
+  color: var(--accessible-accent);
+}
+.dashboard .price-chart {
+  gap: var(--space-8);
+}
+.dashboard .price-chart-plot {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.dashboard .price-chart-plot svg {
+  height: 170px;
+  min-height: 160px;
+  max-height: 240px;
+}
+.dashboard .price-chart-plot > p {
+  display: none;
+}
+.dashboard .market-price-panel > .ui-details > summary {
+  min-height: 26px;
+}
+.dashboard .price-chart-scrubber {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-12);
+}
+.dashboard .price-chart-scrubber input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 24px;
+}
+.dashboard .market-price-panel > .ui-details {
+  margin-top: auto;
+}
+.dashboard .allocation-visual {
+  grid-template-columns: minmax(130px, 160px) minmax(0, 1fr);
+  gap: var(--space-16);
+  flex: 1;
+  align-content: center;
+}
+.dashboard .allocation-donut {
+  max-width: 160px;
+}
+.dashboard .allocation-donut circle {
+  stroke-width: 23;
+}
+.dashboard .allocation-donut text {
+  font-size: 18px;
+}
+.dashboard .allocation-donut text:last-child {
+  font-size: 10px;
+}
+.dashboard .allocation-list {
+  gap: var(--space-12);
+  min-width: 0;
+}
+.dashboard .allocation-list li {
+  min-width: 0;
+}
+.dashboard .allocation-list li > div:first-child {
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.dashboard .allocation-key {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.dashboard .allocation-list .type-numeric {
+  font-size: 11px;
+}
+.dashboard .allocation-track {
+  display: none;
+}
+.dashboard .allocation-list .type-caption {
+  font-size: 11px;
+}
+.dashboard .portfolio-panel[data-figma='17:352'] > .portfolio-filters .ds-button {
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: 11px;
+  height: 28px;
+  padding: 0 var(--space-8);
+}
+.dashboard
+  .portfolio-panel[data-figma='17:352']
+  > .portfolio-filters
+  .ds-button[aria-pressed='true'] {
+  border-color: var(--border-default);
+  background: var(--surface-selected);
+}
+.dashboard .portfolio-table {
+  table-layout: fixed;
+}
+.dashboard .portfolio-table th {
+  background: transparent;
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  font-weight: 400;
+}
+.dashboard .portfolio-table th:first-child {
+  width: 25%;
+}
+.dashboard .portfolio-table th:not(:first-child),
+.dashboard .portfolio-table td:not(:first-child) {
+  text-align: right;
+}
+.dashboard .portfolio-table td {
+  font-size: 12px;
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+}
+.dashboard .portfolio-table td .overview-security {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  text-decoration: none;
+}
+.dashboard .portfolio-table .holding-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-selected);
+  border: 1px solid var(--border-strong);
+  font: 600 10px/1 var(--type-body-family);
+  color: var(--text-primary);
+}
+.dashboard .portfolio-table .holding-avatar[data-asset='crypto'] {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+.dashboard .overview-security-name {
+  min-width: 0;
+}
+.dashboard .overview-security-name strong {
+  font-size: 12px;
+}
+.dashboard .overview-security-name > .type-caption {
+  font-size: 11px;
+  margin-top: var(--space-2);
+}
+.dashboard .portfolio-panel > .auth-link {
+  align-self: flex-start;
+  font-size: 11px;
+}
+.overview-insights {
+  border-top: 1px solid var(--border-default);
+  padding-top: var(--space-4);
+}
+.overview-insights > summary {
+  min-height: 28px;
+}
+.overview-insights .portfolio-panel {
+  margin-top: var(--space-8);
+}
+@media (min-width: 1101px) and (max-width: 1320px) {
+  .dashboard .allocation-visual {
+    grid-template-columns: 1fr;
+  }
+  .dashboard .allocation-donut {
+    max-width: 140px;
+  }
+}
+@media (max-width: 1100px) {
+  .dashboard .overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard .portfolio-two-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard .allocation-visual {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+  .dashboard .portfolio-table,
+  .dashboard .portfolio-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .dashboard .portfolio-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .dashboard .portfolio-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: var(--space-12);
+    padding: var(--space-12) 0;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .dashboard .portfolio-table td {
+    display: block;
+    min-width: 0;
+    width: auto;
+    border: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .dashboard .portfolio-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .dashboard .portfolio-table td::before {
+    content: attr(data-label);
+    display: block;
+    font: var(--type-caption-weight) var(--type-caption-size)/var(--type-caption-line)
+      var(--type-caption-family);
+    color: var(--text-secondary);
+    margin-bottom: var(--space-4);
+  }
+}
+@media (max-width: 760px) {
+  .dashboard-shell .sidebar {
+    width: var(--shell-sidebar);
+  }
+  .dashboard-shell main {
+    padding: var(--space-16);
+  }
+  .dashboard .overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+  .overview-metrics .portfolio-metric {
+    padding: var(--space-12);
+    min-height: 88px;
+  }
+  .overview-metrics .type-metric,
+  .overview-metrics .type-numeric {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .dashboard .portfolio-status .valuation-details {
+    margin-left: 0;
+  }
+  .overview-feed .refresh-control {
+    margin-left: 0;
+  }
+  .dashboard .portfolio-panel {
+    padding: var(--space-12);
+  }
+  .dashboard .allocation-visual {
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+  .dashboard .portfolio-table th:first-child {
+    width: auto;
+  }
+  .dashboard .portfolio-table td:not(:first-child) {
+    text-align: left;
+  }
+  .dashboard .price-chart-scrubber {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .dashboard .price-chart-scrubber input {
+    width: 100%;
+    flex: auto;
+  }
+  .dashboard .price-chart-plot svg {
+    height: auto;
+  }
+}

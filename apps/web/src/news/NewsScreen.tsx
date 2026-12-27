@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   NewsPage,
@@ -10,7 +10,7 @@ import {
 import type { NewsQuery, NewsSourceId } from '@folio/shared';
 import { api, ApiError } from '../auth/client';
 import { useSession } from '../auth/session';
-import { usePortfolios, useFinancialDisplay } from '../domain/client';
+import { usePortfolios, useActivePortfolio, useFinancialDisplay } from '../domain/client';
 import { Button, FormField, ContentState } from '../design-system/primitives';
 import './news.css';
 import { NewsFilters } from './NewsFilters';
@@ -20,13 +20,17 @@ export function NewsScreen() {
   const portfolios = usePortfolios(),
     session = useSession(),
     display = useFinancialDisplay();
-  const portfolio = portfolios.data?.portfolios[0];
-  const [view, setView] = useState<NewsQuery['view']>('for-you'),
+  const portfolio = useActivePortfolio();
+  const [view, setView] = useState<NewsQuery['view']>('market'),
     [search, setSearch] = useState(''),
     [query, setQuery] = useState(''),
     [source, setSource] = useState(''),
     [cursors, setCursors] = useState<string[]>([]),
     [selected, setSelected] = useState<string | null>(null);
+  useEffect(() => {
+    setCursors([]);
+    setSelected(null);
+  }, [portfolio?.id]);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const [filters, setFilters] = useState(Filters.parse({}));
   const [showReleases, setShowReleases] = useState(false);
@@ -53,6 +57,7 @@ export function NewsScreen() {
     retry: false,
     staleTime: 60000,
     refetchOnWindowFocus: false,
+    refetchInterval: cursors.length ? false : 120000,
   });
   const detailParams = new URLSearchParams({ ...(portfolio ? { portfolioId: portfolio.id } : {}) });
   const detail = useQuery({
@@ -98,12 +103,9 @@ export function NewsScreen() {
           <h1 id="news-title" className="type-title">
             Market News
           </h1>
-          <p className="type-compact text-secondary">
-            Source-attributed headlines with canonical links and portfolio relevance.
-          </p>
         </div>
         <p className="type-caption text-secondary">
-          {feed.data ? 'View as of ' + display.date(feed.data.asOf) : 'Loading news view'}
+          {feed.data ? 'Updated ' + display.date(feed.data.asOf) : 'Loading news view'}
         </p>
       </header>
       {feed.data?.fixture && (
@@ -115,15 +117,39 @@ export function NewsScreen() {
           </p>
         </aside>
       )}
-      {feed.data &&
-        !feed.data.fixture &&
-        feed.data.sources.some((s) => s.id === 'federal-reserve' && s.enabled) && (
-          <p className="type-compact text-secondary">
-            Current live coverage: official Federal Reserve policy and BLS US inflation/employment
-            releases. Company-news publishers remain disabled pending verified display and retention
-            permission.
-          </p>
-        )}
+      <nav className="news-topics" aria-label="News categories">
+        {(
+          [
+            ['', 'Latest'],
+            ['tech', 'Tech'],
+            ['finance', 'Finance'],
+            ['crypto', 'Crypto'],
+            ['business', 'Business'],
+            ['monetary-policy', 'Monetary policy'],
+          ] as const
+        ).map(([topic, label]) => (
+          <Button
+            key={topic}
+            aria-pressed={
+              view === 'market' &&
+              filters.topics.join(',') === topic &&
+              !filters.countries.length &&
+              !query &&
+              !source
+            }
+            onClick={() => {
+              setFilters(Filters.parse({ topics: topic ? [topic] : [] }));
+              setView('market');
+              setSource('');
+              setSearch('');
+              setQuery('');
+              reset();
+            }}
+          >
+            {label}
+          </Button>
+        ))}
+      </nav>
       <div className="news-toolbar" data-figma="57:381">
         <div className="news-views" role="group" aria-label="News view">
           {(
@@ -154,7 +180,7 @@ export function NewsScreen() {
           }}
         >
           <FormField
-            label="Search permitted headlines and snippets"
+            label="Search news"
             type="search"
             maxLength={100}
             value={search}
@@ -180,11 +206,13 @@ export function NewsScreen() {
             }}
           >
             <option value="">All sources</option>
-            {feed.data?.sources.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
+            {feed.data?.sources
+              .filter((s) => s.enabled)
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
           </select>
         </label>
         <Button
@@ -199,6 +227,7 @@ export function NewsScreen() {
         </Button>
       </div>
       <NewsFilters
+        key={JSON.stringify(filters)}
         value={filters}
         pending={feed.isFetching}
         onApply={(value) => {
@@ -206,21 +235,14 @@ export function NewsScreen() {
           reset();
         }}
       />
-      <div className="news-views">
-        <Button
-          className="news-release-control"
-          aria-expanded={showReleases}
-          onClick={() => setShowReleases(!showReleases)}
-        >
-          {showReleases ? 'Hide economic release data' : 'Show economic release data'}
-        </Button>
-      </div>
       {showReleases && (
-        <EconomicReleases
-          owner={session.data?.user.id}
-          countries={filters.countries.join(',')}
-          topics={filters.topics.join(',')}
-        />
+        <div id="economic-data">
+          <EconomicReleases
+            owner={session.data?.user.id}
+            countries={filters.countries.join(',')}
+            topics={filters.topics.join(',')}
+          />
+        </div>
       )}
       {portfolios.isError && (
         <div role="alert">
@@ -249,9 +271,7 @@ export function NewsScreen() {
         (s) => s.enabled && ['never', 'stale', 'partial', 'unavailable'].includes(s.status),
       ) && (
         <p className="type-compact text-secondary" role="status">
-          Some feeds have not refreshed completely. Retained headlines keep their original
-          publication dates. See source status below; checking this page does not fetch a publisher
-          feed.
+          Some sources are delayed. Showing the latest available releases.
         </p>
       )}
       <div className="news-layout">
@@ -262,7 +282,7 @@ export function NewsScreen() {
               {feed.data.sources.filter((s) => !source || s.id === source).every((s) => !s.enabled)
                 ? 'Live news sources are not enabled: publisher display/retention permissions remain unverified.'
                 : filters.countries.length || filters.topics.length
-                  ? 'No permitted headlines match these country/topic filters. Current source coverage is limited; this does not mean no news exists.'
+                  ? 'No matching headlines. Select Latest to reset filters.'
                   : query
                     ? 'No headlines match this search.'
                     : view === 'portfolio'
@@ -295,14 +315,16 @@ export function NewsScreen() {
               </h2>
               <div className="news-row-footer">
                 <p className="type-caption text-secondary">
-                  {article.relevantInstruments.length
-                    ? article.relevantInstruments.join(' · ')
-                    : 'General market'}
-                  {article.fixture ? ' · Synthetic' : ''}
-                  {' · ' +
-                    article.countries.map((c) => countryLabels[c]).join(', ') +
-                    ' · ' +
-                    article.topics.map((t) => topicLabels[t]).join(', ')}
+                  {[
+                    ...article.relevantInstruments,
+                    ...(article.fixture ? ['Synthetic'] : []),
+                    ...article.countries
+                      .filter((c) => c !== 'unknown')
+                      .map((c) => countryLabels[c]),
+                    ...article.topics
+                      .filter((t) => t !== 'uncategorized')
+                      .map((t) => topicLabels[t]),
+                  ].join(' · ')}
                 </p>
                 <a
                   className="type-caption foundation-link"
@@ -315,38 +337,56 @@ export function NewsScreen() {
               </div>
             </article>
           ))}
-          <nav className="news-pagination" aria-label="News pages">
-            <Button
-              disabled={!cursors.length || feed.isFetching}
-              onClick={() => {
-                setCursors(cursors.slice(0, -1));
-                setSelected(null);
-              }}
-            >
-              Previous
-            </Button>
-            <span className="type-caption">Page {cursors.length + 1}</span>
-            <Button
-              disabled={!feed.data?.nextCursor || feed.isFetching}
-              onClick={() => {
-                if (feed.data?.nextCursor) {
-                  setCursors([...cursors, feed.data.nextCursor]);
+          {(cursors.length > 0 || feed.data?.nextCursor) && (
+            <nav className="news-pagination" aria-label="News pages">
+              <Button
+                disabled={!cursors.length || feed.isFetching}
+                onClick={() => {
+                  setCursors(cursors.slice(0, -1));
                   setSelected(null);
-                }
-              }}
-            >
-              Next
-            </Button>
-          </nav>
+                }}
+              >
+                Previous
+              </Button>
+              <span className="type-caption">Page {cursors.length + 1}</span>
+              <Button
+                disabled={!feed.data?.nextCursor || feed.isFetching}
+                onClick={() => {
+                  if (feed.data?.nextCursor) {
+                    setCursors([...cursors, feed.data.nextCursor]);
+                    setSelected(null);
+                  }
+                }}
+              >
+                Next
+              </Button>
+            </nav>
+          )}
         </div>
         <aside className="news-detail" aria-labelledby="news-detail-title" data-figma="57:415">
+          {!selected && (
+            <div className="news-brief">
+              <h2>Economic data</h2>
+              <p className="type-compact text-secondary">US inflation, payrolls and unemployment</p>
+              <Button
+                onClick={() => {
+                  setShowReleases(!showReleases);
+                  if (!showReleases)
+                    requestAnimationFrame(() =>
+                      document.getElementById('economic-data')?.scrollIntoView(),
+                    );
+                }}
+              >
+                {showReleases ? 'Hide economic release data' : 'Show economic release data'}
+              </Button>
+            </div>
+          )}
           <h2 id="news-detail-title" ref={detailHeading} tabIndex={-1} className="type-body">
             Selected article
           </h2>
           {!selected && (
             <p className="type-compact text-secondary">
-              Select a headline to inspect its source, publication date and canonical portfolio
-              relevance. No full article text is stored or reproduced.
+              Select a headline for details or open the source in a new tab.
             </p>
           )}
           {selected && detail.isPending && <ContentState loading />}
@@ -396,14 +436,6 @@ export function NewsScreen() {
               </a>
             </>
           )}
-          <hr />
-          <p className="type-caption text-secondary">
-            RSS ingestion · canonicalization · deduplication
-          </p>
-          <p className="type-caption text-secondary">
-            No full article text is stored or reproduced. Relevance is text matching, not investment
-            advice.
-          </p>
         </aside>
       </div>
       {feed.data && (

@@ -6,6 +6,15 @@ export class ProviderUnavailable extends Error {
   }
 }
 const allowed = new Map([
+  [
+    'api.upstox.com',
+    /^(?:\/v3\/(?:feed\/market-data-feed\/authorize|market-quote\/quotes|historical-candle\/(?:NSE_EQ|BSE_EQ)(?:%7C|\|)IN[EF][A-Z0-9]{9}\/days\/1\/\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2})|\/v2\/instruments\/search|\/v2\/fundamentals\/INE[A-Z0-9]{9}\/key-ratios)$/,
+  ],
+  ['nsearchives.nseindia.com', /^\/content\/equities\/eq_etfseclist\.csv$/],
+  [
+    'api.exchange.coinbase.com',
+    /^\/(?:products|currencies|products\/[A-Z0-9]{1,30}-USD\/(?:ticker|stats|candles))$/,
+  ],
   ['api.frankfurter.dev', /^\/v2\/rates$/],
   ['api.coingecko.com', /^\/api\/v3\/coins\/(markets|[^/]+\/market_chart)$/],
   ['query1.finance.yahoo.com', /^\/v8\/finance\/chart\/[^/]+$/],

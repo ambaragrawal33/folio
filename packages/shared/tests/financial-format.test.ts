@@ -1,11 +1,22 @@
 import { expect, it } from 'vitest';
 import {
+  allocationPlot,
   formatDecimal,
   formatMoney,
   formatPercent,
   financialTone,
   pricePlot,
 } from '../src/financial-format.ts';
+it('plots supplied allocation weights with Decimal geometry without renormalizing them', () => {
+  expect(allocationPlot(['0.25', '0.5'])).toEqual([
+    { length: '25.00000000', offset: '0.00000000' },
+    { length: '50.00000000', offset: '-25.00000000' },
+  ]);
+  expect(allocationPlot([])).toEqual([]);
+  expect(allocationPlot(['0', '1'])).toHaveLength(2);
+  for (const weights of [['-0.1'], ['1.1'], ['0.8', '0.3']])
+    expect(() => allocationPlot(weights)).toThrow();
+});
 it('formats exact strings without converting financial values to numbers', () => {
   expect(formatMoney('215316')).toBe('₹2,15,316.00');
   expect(formatMoney('-1234567.995', 'USD', 'international')).toBe('-USD 1,234,568.00');

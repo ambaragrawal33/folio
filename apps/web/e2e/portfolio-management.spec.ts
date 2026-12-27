@@ -1,3 +1,4 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -233,12 +234,11 @@ test('fresh verified account: rename/validation/restart persistence, safe failur
   await page.getByRole('button', { name: 'Create portfolio', exact: true }).press('Enter');
   await expect(page.getByRole('button', { name: 'Record transaction', exact: true })).toBeVisible();
   await route(page, '/transactions/new?instrument=TCS%3ANSE');
-  await page.getByLabel('Canonical instrument').selectOption('TCS:NSE');
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
-  await page.getByLabel('Quantity', { exact: true }).fill('2');
-  await page.getByLabel('Native price · INR', { exact: true }).fill('100');
-  await page.getByLabel('Native fees / withholding').fill('1');
+  await selectAsset(page, 'TCS:NSE');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+  await page.getByLabel('Units', { exact: true }).fill('2');
+  await page.getByLabel('Price per unit · INR', { exact: true }).fill('100');
+  await page.getByLabel('Fees / withholding').fill('1');
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Review transaction', exact: true }),

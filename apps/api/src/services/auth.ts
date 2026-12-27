@@ -416,6 +416,85 @@ export class AuthService {
       throw unauthorized();
     }
   }
+  async sessions(identity: Identity) {
+    this.requireWrites();
+    const userId = identity.user._id;
+    const rows = await this.models.Family.find({
+      userId,
+      revokedAt: null,
+      expiresAt: { $gt: this.clock() },
+    })
+      .sort({ _id: -1 })
+      .lean();
+    const devices = await this.models.Refresh.find({
+      userId,
+      familyId: { $in: rows.map((r) => r._id) },
+      revokedAt: null,
+    })
+      .select('deviceInfo familyId')
+      .lean();
+    const agents = new Map(devices.map((d) => [String(d.familyId), d.deviceInfo]));
+    return {
+      sessions: rows.map((row) => {
+        const id = String(row._id),
+          ua = agents.get(id) ?? '';
+        const browser = /Edg\//.test(ua)
+          ? 'Edge'
+          : /Firefox/.test(ua)
+            ? 'Firefox'
+            : /Chrome/.test(ua)
+              ? 'Chrome'
+              : /Safari/.test(ua)
+                ? 'Safari'
+                : 'Browser';
+        const platform = ua.match(/Windows|Android|iPhone|iPad|Macintosh|Linux/)?.[0];
+        return {
+          id,
+          current: id === identity.familyId,
+          device: [browser, platform].filter(Boolean).join(' · '),
+          startedAt: row._id.getTimestamp().toISOString(),
+          expiresAt: row.expiresAt.toISOString(),
+        };
+      }),
+    };
+  }
+  async revokeDevice(identity: Identity, id: string, meta: RequestMeta) {
+    this.requireWrites();
+    const userId = identity.user._id,
+      all = id === 'all';
+    await this.connection.transaction(async (session) => {
+      if (all) {
+        const user = await this.models.User.updateOne(
+          { _id: userId, authVersion: identity.user.authVersion },
+          { $inc: { authVersion: 1 } },
+          { session },
+        );
+        if (!user.matchedCount) throw unauthorized();
+      }
+      const family = all ? {} : { _id: new Types.ObjectId(id) };
+      const result = await this.models.Family.updateMany(
+        { userId, ...family, revokedAt: null },
+        { $set: { revokedAt: this.clock() }, $inc: { revision: 1 } },
+        { session },
+      );
+      if (!result.matchedCount)
+        throw new HttpError(404, 'RESOURCE_NOT_FOUND', 'Session unavailable.');
+      await this.models.Refresh.updateMany(
+        { userId, ...(all ? {} : { familyId: new Types.ObjectId(id) }), revokedAt: null },
+        { $set: { revokedAt: this.clock() } },
+        { session },
+      );
+      await this.audit(
+        all ? 'auth.logout_all' : 'auth.revoke_session',
+        userId,
+        meta,
+        undefined,
+        undefined,
+        session,
+      );
+    });
+    return { message: all ? 'Signed out everywhere.' : 'Session signed out.' };
+  }
   async logout(token: string, meta: RequestMeta) {
     const record = await this.models.Refresh.findOne({ tokenHash: this.digest(token, 'refresh') });
     if (record)

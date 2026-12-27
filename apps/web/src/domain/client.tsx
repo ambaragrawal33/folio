@@ -3,6 +3,19 @@ import { useQuery } from '@tanstack/react-query';
 import { Portfolio, Valuation, formatMoney, formatPercent, formatDecimal } from '@folio/shared';
 import { api, useAccess } from '../auth/client';
 import { useSession } from '../auth/session';
+import { usePortfolioView, storedPortfolioView } from './portfolio-view';
+export function useActivePortfolio() {
+  const session = useSession();
+  const portfolios = usePortfolios();
+  const userId = session.data?.user.id ?? '';
+  const selected = usePortfolioView((s) => s.users[userId]?.portfolioId);
+  const id = selected ?? storedPortfolioView(userId).portfolioId;
+  return portfolios.data?.portfolios.find((p) => p.id === id) ?? portfolios.data?.portfolios[0];
+}
+export function useDisplayCurrency() {
+  const id = useSession().data?.user.id ?? '';
+  return usePortfolioView((s) => s.users[id]?.currency) ?? storedPortfolioView(id).currency;
+}
 export function usePortfolios() {
   const session = useSession();
   const authenticated = useAccess((s) => s.status === 'authenticated');

@@ -61,7 +61,12 @@ beforeEach(async () => {
   await domain.initialize(instrumentMaster);
   for (const m of Object.values(auth.models)) await m.deleteMany({});
   for (const m of [domain.models.Portfolio, domain.models.Projection]) await m.deleteMany({});
-  for (const m of [domain.models.Economic, domain.models.Void, domain.models.Deletion])
+  for (const m of [
+    domain.models.Economic,
+    domain.models.Void,
+    domain.models.Deletion,
+    domain.models.Creation,
+  ])
     await m.collection.deleteMany({});
   app = createApp(
     env,
@@ -110,6 +115,216 @@ const rename = (identity: Identity, id: string, name = 'Renamed Portfolio', expe
   domain.renamePortfolio(identity, id, { name, expectedVersion });
 const remove = (identity: Identity, id: string, key = randomUUID(), expectedVersion = 0) =>
   domain.deleteEmptyPortfolio(identity, id, { ...input, expectedVersion }, key);
+describe('private planning and account security', () => {
+  it('persists owned plans, rejects stale edits and foreign goals, protects linked portfolios and erases all personal plans', async () => {
+    const a = await user(),
+      b = await user('Bob'),
+      url = '/api/v1/planning';
+    const patch = (version: number, change: unknown) =>
+      request(app).patch(url).set(headers(a.token)).send({ version, change });
+    await request(app).get(url).expect(401);
+    await request(app)
+      .patch(url)
+      .set('Authorization', 'Bearer ' + a.token)
+      .send({})
+      .expect(403);
+    await patch(0, { action: 'watch', instrumentId: 'AAA:FAKE', save: true }).expect(404);
+    const watch = { action: 'watch', instrumentId: 'TCS:NSE', save: true };
+    await patch(0, watch).expect(200);
+    await patch(0, watch).expect(409);
+    const goal = {
+      id: randomUUID(),
+      name: 'Target',
+      portfolioId: b.portfolio.id,
+      target: '100',
+      due: '2030-12-18',
+    };
+    await patch(1, { action: 'goal', goal }).expect(404);
+    await patch(1, { action: 'goal', goal: { ...goal, portfolioId: a.portfolio.id } }).expect(200);
+    expect((await domain.management(a.identity, a.portfolio.id)).canDelete).toBe(false);
+    await expect(remove(a.identity, a.portfolio.id)).rejects.toMatchObject({ status: 409 });
+    const alert = {
+      id: randomUUID(),
+      instrumentId: 'TCS:NSE',
+      currency: 'INR',
+      direction: 'above',
+      mode: 'once',
+      target: '120',
+    };
+    await patch(2, { action: 'alert', alert: { ...alert, currency: 'USD' } }).expect(404);
+    await patch(2, { action: 'alert', alert }).expect(200);
+    await patch(3, { action: 'alert', alert }).expect(422);
+    const prices = await request(app)
+      .get(url + '/prices')
+      .set(headers(a.token))
+      .expect(200);
+    expect(prices.body.items).toHaveLength(1);
+    expect(prices.body.items[0].quote).toBeNull();
+    const fresh = await request(app)
+      .post(url + '/check')
+      .set(headers(a.token))
+      .send({})
+      .expect(200);
+    expect(fresh.body.notifications).toEqual([]);
+    const other = await request(app).get(url).set(headers(b.token)).expect(200);
+    expect(other.body).toMatchObject({ goals: [], alerts: [], watchlist: [] });
+    const owned = await auth.exportAccount(a.identity);
+    expect(owned.domain?.planning).toMatchObject({ watchlist: ['TCS:NSE'] });
+    await patch(3, { action: 'removeGoal', id: goal.id }).expect(200);
+    await remove(a.identity, a.portfolio.id);
+    await request(app)
+      .delete('/api/v1/me')
+      .set(headers(a.token))
+      .send({ password, confirmation: 'DELETE' })
+      .expect(200);
+    expect(await domain.models.Planning.countDocuments({ userId: a.identity.user._id })).toBe(0);
+  });
+  it('revokes only owned sessions, then invalidates all sessions on request', async () => {
+    const a = await user(),
+      b = await user('Bob'),
+      url = '/api/v1/me/sessions';
+    const second = await auth.login(
+      { email: a.identity.user.email, password },
+      { ip: 'test', userAgent: 'Firefox' },
+    );
+    const list = await request(app).get(url).set(headers(a.token)).expect(200);
+    expect(list.body.sessions).toHaveLength(2);
+    expect(JSON.stringify(list.body)).not.toContain('tokenHash');
+    const id = list.body.sessions.find((s: { current: boolean }) => !s.current).id;
+    await request(app)
+      .post(url + '/revoke')
+      .set(headers(b.token))
+      .send({ id })
+      .expect(404);
+    await request(app)
+      .post(url + '/revoke')
+      .set(headers(a.token))
+      .send({ id })
+      .expect(200);
+    await expect(auth.authenticate(second.response.accessToken)).rejects.toMatchObject({
+      status: 401,
+    });
+    await request(app)
+      .post(url + '/revoke')
+      .set(headers(a.token))
+      .send({ id: 'all' })
+      .expect(200);
+    await expect(auth.authenticate(a.token)).rejects.toMatchObject({ status: 401 });
+    await request(app).get(url).set(headers(b.token)).expect(200);
+  });
+});
+describe('multiple owned portfolios', () => {
+  it('protects display/live reads, validates scope and never books through a live connection', async () => {
+    const alice = await user('Alice'),
+      bob = await user('Bob');
+    const prefix = '/api/v1/portfolios/' + alice.portfolio.id;
+    await request(app)
+      .get(prefix + '/live')
+      .expect(401);
+    await request(app)
+      .get(prefix + '/display?currency=USD')
+      .set(headers(bob.token))
+      .expect(404);
+    await request(app)
+      .get(prefix + '/live')
+      .set(headers(bob.token))
+      .expect(404);
+    await request(app)
+      .get(prefix + '/live?currency=BAD')
+      .set(headers(alice.token))
+      .expect(400);
+    await request(app)
+      .get(prefix + '/live?instruments=unknown')
+      .set(headers(alice.token))
+      .expect(404);
+    await request(app)
+      .get(prefix + '/live?instruments=A,B,C,D,E')
+      .set(headers(alice.token))
+      .expect(422);
+    const display = await request(app)
+      .get(prefix + '/display?currency=USD')
+      .set(headers(alice.token))
+      .expect(200);
+    expect(display.body.fx).toBeNull();
+    expect(display.body.totals.totalValue).toBeNull();
+    const live = await request(app)
+      .get(prefix + '/live')
+      .set(headers(alice.token))
+      .expect(200);
+    expect(live.headers['content-type']).toContain('text/event-stream');
+    expect(live.headers['cache-control']).toContain('no-store');
+    expect(live.text).toContain('event: snapshot');
+    expect(await domain.models.Economic.countDocuments()).toBe(0);
+    expect((await domain.management(alice.identity, alice.portfolio.id)).portfolio.revision).toBe(
+      0,
+    );
+  });
+  it('includes creation receipts in privacy export and erases them only with account privacy erasure', async () => {
+    const u = await user();
+    await domain.createPortfolio(u.identity, { name: 'Private' }, randomUUID());
+    expect((await domain.exportOwned(u.identity.user._id)).portfolioCreations).toHaveLength(1);
+    await auth.deleteAccount(u.identity, password, { ip: 'test', userAgent: 'test' });
+    expect(await domain.models.Creation.countDocuments({ userId: u.identity.user._id })).toBe(0);
+  });
+  it('creates independent named portfolios, preserves idempotency after rename/deletion and keeps owner scope', async () => {
+    const alice = await user('Alice'),
+      bob = await user('Bob'),
+      key = randomUUID();
+    const made = await domain.createPortfolio(alice.identity, { name: 'Long term' }, key);
+    expect(made.id).not.toBe(alice.portfolio.id);
+    expect(made.baseCurrency).toBe('INR');
+    expect(await domain.portfolios(alice.identity)).toHaveLength(2);
+    expect(await domain.portfolios(bob.identity)).toHaveLength(1);
+    expect((await domain.createPortfolio(alice.identity, { name: 'Long term' }, key)).id).toBe(
+      made.id,
+    );
+    await rename(alice.identity, made.id, 'Renamed');
+    expect((await domain.createPortfolio(alice.identity, { name: 'Long term' }, key)).name).toBe(
+      'Renamed',
+    );
+    await expect(
+      domain.createPortfolio(alice.identity, { name: 'Different' }, key),
+    ).rejects.toMatchObject({ status: 409 });
+    await expect(domain.management(bob.identity, made.id)).rejects.toMatchObject({ status: 404 });
+    await remove(alice.identity, made.id, randomUUID(), 1);
+    await expect(
+      domain.createPortfolio(alice.identity, { name: 'Long term' }, key),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(await domain.portfolios(alice.identity)).toHaveLength(1);
+  });
+  it('serializes duplicate concurrent creation and enforces bounded, CSRF-protected strict input', async () => {
+    const alice = await user(),
+      key = randomUUID();
+    const results = await Promise.all([
+      domain.createPortfolio(alice.identity, { name: 'Concurrent' }, key),
+      domain.createPortfolio(alice.identity, { name: 'Concurrent' }, key),
+    ]);
+    expect(new Set(results.map((p) => p.id)).size).toBe(1);
+    await request(app).post('/api/v1/portfolios').send({ name: 'No auth' }).expect(403);
+    await request(app)
+      .post('/api/v1/portfolios')
+      .set({ Authorization: 'Bearer ' + alice.token })
+      .send({ name: 'No CSRF' })
+      .expect(403);
+    await request(app)
+      .post('/api/v1/portfolios')
+      .set(headers(alice.token))
+      .set('Idempotency-Key', randomUUID())
+      .send({ name: '<script>', userId: 'other' })
+      .expect(400);
+    await request(app)
+      .post('/api/v1/portfolios')
+      .set(headers(alice.token))
+      .set('Idempotency-Key', 'invalid')
+      .send({ name: 'New' })
+      .expect(400);
+    for (let n = 2; n < 10; n++)
+      await domain.createPortfolio(alice.identity, { name: 'Portfolio ' + n }, randomUUID());
+    await expect(
+      domain.createPortfolio(alice.identity, { name: 'Too many' }, randomUUID()),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+});
 describe('single owned portfolio management', () => {
   it('strict names accept bounded Unicode text and reject unsafe/control/bidi/HTML/oversized values and unknown fields', () => {
     for (const name of [

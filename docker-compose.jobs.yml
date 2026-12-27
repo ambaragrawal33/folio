@@ -7,6 +7,7 @@ services:
     environment:
       LOCAL_JOBS_ENABLED: 'true'
   worker:
+    restart: 'on-failure:3'
     build: .
     command: ['node', 'apps/api/src/jobs/worker.ts']
     env_file:

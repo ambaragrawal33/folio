@@ -23,6 +23,10 @@ export interface FeedProvider {
   }>;
 }
 const urls: Record<string, string> = {
+  sec: 'https://www.sec.gov/news/pressreleases.rss',
+  ftc: 'https://www.ftc.gov/feeds/press-release.xml',
+  nist: 'https://www.nist.gov/news-events/news/rss.xml',
+  'bitcoin-core': 'https://github.com/bitcoin/bitcoin/releases.atom',
   yahoo: 'https://finance.yahoo.com/news/rssindex',
   marketwatch: 'https://feeds.content.dowjones.io/public/rss/mw_topstories',
   investing: 'https://www.investing.com/rss/news.rss',
@@ -156,6 +160,10 @@ export function newsProviders(env: Env): FeedProvider[] {
   return Object.entries(urls).map(([id, url]) => ({
     id: id as NewsSourceId,
     name: {
+      sec: 'SEC',
+      ftc: 'Federal Trade Commission',
+      nist: 'NIST',
+      'bitcoin-core': 'Bitcoin Core',
       yahoo: 'Yahoo Finance',
       marketwatch: 'MarketWatch',
       investing: 'Investing.com',
@@ -168,7 +176,10 @@ export function newsProviders(env: Env): FeedProvider[] {
       'bls-payroll-data': 'BLS payroll figures',
       'bls-unemployment-data': 'BLS unemployment figures',
     }[id]!,
-    enabled: id === 'federal-reserve' || id.startsWith('bls-'),
+    enabled:
+      ['sec', 'nist', 'ftc', 'bitcoin-core'].includes(id) ||
+      id === 'federal-reserve' ||
+      id.startsWith('bls-'),
     fixture: false,
     ...(id === 'federal-reserve' ? { boardOwnedOnly: true } : {}),
     ...(id === 'bls-cpi'
@@ -180,8 +191,9 @@ export function newsProviders(env: Env): FeedProvider[] {
       (props, [kind, feed]) => (id === feed.id ? { economic: kind as EconomicFeed } : props),
       {} as { economic?: EconomicFeed },
     ),
-    reason:
-      id === 'federal-reserve'
+    reason: ['sec', 'nist', 'ftc', 'bitcoin-core'].includes(id)
+      ? 'Official release titles, dates and links only.'
+      : id === 'federal-reserve'
         ? 'Official Board-owned macro/policy releases only; attributed public-domain metadata. No broad company-news coverage, third-party content or logos.'
         : id.startsWith('bls-')
           ? 'Official US national BLS program only; attributed public-domain metadata/data, no photos or emblem. No other-country or company-news coverage.'

@@ -1,3 +1,4 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -69,20 +70,19 @@ async function record(
   fields: Record<string, string>,
 ) {
   await page.getByRole('button', { name: 'Record transaction', exact: true }).click();
-  await page.getByLabel('Canonical instrument').selectOption(instrument);
+  await selectAsset(page, instrument);
   await page.getByLabel('Transaction type').selectOption(type);
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
   const aliases: Record<string, string> = {
-    'Fees / withholding': 'Native fees / withholding',
-    'Gross native income': 'Gross native dividend',
+    'Fees / withholding': 'Fees / withholding',
+    'Gross native income': 'Gross dividend',
     'Split numerator': 'Split numerator · new units',
     'Split denominator': 'Split denominator · old units',
   };
   for (const [label, value] of Object.entries(fields))
     await (
       label === 'Unit price'
-        ? page.getByLabel(/^Native price ·/)
+        ? page.getByLabel(/^Price per unit ·/)
         : page.getByLabel(aliases[label] ?? label, { exact: true })
     ).fill(value);
   if (instrument === 'AAPL:US') await capture(page, 'foreign-entry-dark-1440');
@@ -150,7 +150,7 @@ test('fresh real account: all ledger types, FIFO/FX/P&L aggregates, source-label
   await page.setViewportSize({ width: 1440, height: 1024 });
   const session = await register(page, request, 'l01-complete-' + Date.now() + '@example.test');
   await record(page, 'TCS:NSE', 'BUY', {
-    Quantity: '10',
+    Units: '10',
     'Unit price': '100',
     'Fees / withholding': '10',
   });
@@ -160,12 +160,12 @@ test('fresh real account: all ledger types, FIFO/FX/P&L aggregates, source-label
     unrealizedBase: '-310',
   });
   await record(page, 'TCS:NSE', 'BUY', {
-    Quantity: '5',
+    Units: '5',
     'Unit price': '120',
     'Fees / withholding': '5',
   });
   await record(page, 'TCS:NSE', 'SELL', {
-    Quantity: '12',
+    Units: '12',
     'Unit price': '150',
     'Fees / withholding': '12',
   });
@@ -180,7 +180,7 @@ test('fresh real account: all ledger types, FIFO/FX/P&L aggregates, source-label
   });
   await record(page, 'TCS:NSE', 'SPLIT', { 'Split numerator': '2', 'Split denominator': '1' });
   await record(page, 'AAPL:US', 'BUY', {
-    Quantity: '10',
+    Units: '10',
     'Unit price': '100',
     'Fees / withholding': '0',
   });
@@ -244,7 +244,7 @@ test('fresh real account: all ledger types, FIFO/FX/P&L aggregates, source-label
   await capture(page, 'asset-fixture-light-1440');
   await page.goto('/transactions');
   await record(page, 'ETH:CRYPTO', 'BUY', {
-    Quantity: '0.125',
+    Units: '0.125',
     'Unit price': '2400',
     'Fees / withholding': '1',
   });
@@ -259,7 +259,7 @@ test('fresh real account: all ledger types, FIFO/FX/P&L aggregates, source-label
   await capture(page, 'dashboard-stale-light-1440');
   await page.goto('/transactions');
   await record(page, 'RELIANCE:BSE', 'BUY', {
-    Quantity: '1',
+    Units: '1',
     'Unit price': '100',
     'Fees / withholding': '0',
   });
@@ -276,7 +276,7 @@ test('fresh real account: all ledger types, FIFO/FX/P&L aggregates, source-label
   });
   expect(partial.holdings.every((h: { weight: null }) => h.weight === null)).toBe(true);
   await page.goto('/dashboard?theme=light');
-  await expect(page.getByText('Known-valued subtotal · incomplete')).toBeVisible();
+  await expect(page.getByText('Known value · incomplete')).toBeVisible();
   await capture(page, 'dashboard-partial-light-1440');
   await writeFile(
     evidence + '/financial-results.json',
@@ -337,7 +337,7 @@ test('fresh real account: all ledger types, FIFO/FX/P&L aggregates, source-label
 test('missing-only portfolio stays unavailable, never a zero total', async ({ page, request }) => {
   const session = await register(page, request, 'l01-missing-' + Date.now() + '@example.test');
   await record(page, 'RELIANCE:BSE', 'BUY', {
-    Quantity: '1',
+    Units: '1',
     'Unit price': '100',
     'Fees / withholding': '0',
   });
@@ -350,7 +350,7 @@ test('missing-only portfolio stays unavailable, never a zero total', async ({ pa
     coverage: { valued: 0, total: 1 },
   });
   await page.goto('/dashboard?theme=light');
-  await expect(page.getByText('Known-valued subtotal · incomplete')).toBeVisible();
+  await expect(page.getByText('Known value · incomplete')).toBeVisible();
   await capture(page, 'dashboard-missing-light-1440');
 });
 test('normal and public-demo accounts/cookies cannot access or be overwritten by local fixtures', async ({

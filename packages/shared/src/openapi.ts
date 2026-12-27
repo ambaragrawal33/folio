@@ -2,7 +2,11 @@ import { OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-open
 import { z } from 'zod';
 import { DecimalString, ErrorEnvelope, HealthResponse, ReadyResponse } from './index.ts';
 import { authContracts } from './auth.ts';
+import { planningContracts } from './planning.ts';
 import { domainContracts } from './domain.ts';
+import { taxContracts } from './tax.ts';
+import { portfolioHistoryContracts } from './portfolio-history.ts';
+import { portfolioLiveContracts, LiveSnapshot, PortfolioDisplay } from './portfolio-live.ts';
 import { JobName, JobRun, OperatorJobRequest } from './jobs.ts';
 import {
   NewsQuery,
@@ -26,6 +30,8 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
   registry.registerComponent('schemas', 'ErrorEnvelope', schemaFor(ErrorEnvelope));
   registry.registerComponent('schemas', 'HealthResponse', schemaFor(HealthResponse));
   registry.registerComponent('schemas', 'ReadyResponse', schemaFor(ReadyResponse));
+  registry.registerComponent('schemas', 'LiveSnapshot', schemaFor(LiveSnapshot));
+  registry.registerComponent('schemas', 'PortfolioDisplay', schemaFor(PortfolioDisplay));
   registry.registerComponent('securitySchemes', 'bearerAuth', {
     type: 'http',
     scheme: 'bearer',
@@ -48,7 +54,7 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
       path: contract.path,
       summary: contract.path.split('/').at(-1) ?? 'Account',
       description:
-        (contract.path.endsWith('/management') || ['patch', 'delete'].includes(contract.method)
+        (contract.path.endsWith('/management')
           ? 'Single owned default portfolio management. GET reports server-authoritative empty-only deletion eligibility. PATCH strictly accepts name and expectedVersion; same-name retry is repeat-safe and metadata managementVersion is separate from financial revision. DELETE strictly accepts confirmation DELETE and expectedVersion, requires UUID Idempotency-Key, and atomically rejects any economic record (including voided/sold history), void/projection or financial sequence/revision/lock state. Matching deletion retry returns the original receipt; changed key payload is409, unknown/unowned/deleted reads uniformly404. No ledger/void cascade; account privacy erasure remains separate. '
           : '') +
         'Strict request schema. Mutations require Origin matching WEB_ORIGIN, X-Folio-CSRF: 1, and application/json. Access tokens are memory-only; refresh cookies are httpOnly and SameSite=Strict. All responses are no-store. Account identity comes from the authenticated token, never request fields.',
@@ -151,7 +157,13 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
       503: { description: 'Demo seed unavailable' },
     },
   });
-  for (const contract of domainContracts) {
+  for (const contract of [
+    ...domainContracts,
+    ...planningContracts,
+    ...portfolioLiveContracts,
+    ...taxContracts,
+    ...portfolioHistoryContracts,
+  ]) {
     const pathParameters = [...contract.path.matchAll(/\{(\w+)\}/g)].map((match) => ({
       name: match[1]!,
       in: 'path' as const,
@@ -176,6 +188,9 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
       path: contract.path,
       summary: contract.path.split('/').at(-1) ?? 'Portfolio',
       description:
+        (contract.path.endsWith('/value-history')
+          ? 'Observed total holdings value in accounting currency, not investment return. GET is read-only. Strict empty POST captures only server-computed valuations: at most one sample per minute unless financial revision changes. Recorded from first use, no fabricated historical backfill. Missing inputs create null gaps; stale/fixture inputs retain labels. Retention is 90 days / 4000 samples, response evenly sampled to at most 400 points. No ledger, FIFO or financial-revision mutation. '
+          : '') +
         (contract.path.includes('/refresh')
           ? 'Bounded owned local market refresh only: no ledger/economic/projection mutation. POST requires a UUID Idempotency-Key and returns the same durable run on retry (202). Strict empty body; server selects canonical owned active instruments. GET exposes safe owned state, attempts, counts/timing and sanitized error codes. Market observations preserve source/as-of; unavailable/malformed/partial input never substitutes zero or erases valid data. '
           : '') +
@@ -197,7 +212,8 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
               },
             ]
           : []),
-        ...(contract.method === 'post' && contract.path.endsWith('/refresh')
+        ...(contract.method === 'post' &&
+        (contract.path.endsWith('/refresh') || contract.path === '/api/v1/portfolios')
           ? [
               {
                 name: 'Idempotency-Key',
@@ -239,7 +255,18 @@ export function openApiDocument(): ReturnType<OpenApiGeneratorV3['generateDocume
       responses: {
         [contract.method === 'post' && contract.path.endsWith('/refresh') ? 202 : 200]: {
           description: 'Verified domain response',
-          content: { 'application/json': { schema: schemaFor(contract.response) } },
+          content:
+            'stream' in contract
+              ? {
+                  'text/event-stream': {
+                    schema: {
+                      type: 'string',
+                      description:
+                        'Authenticated SSE: event snapshot, data JSON conforming to LiveSnapshot. Reauthenticate/reconnect after four minutes; unavailable events contain sanitized messages. No economic writes.',
+                    },
+                  },
+                }
+              : { 'application/json': { schema: schemaFor(contract.response) } },
         },
         ...Object.fromEntries(
           [400, 401, 403, 404, 409, 415, 422, 428, 429, 500, 503].map((code) => [

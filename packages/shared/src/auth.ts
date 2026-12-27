@@ -85,7 +85,35 @@ export const AccountExport = z.strictObject({
   ]),
   domain: DomainExport.optional(),
 });
+export const Devices = z.strictObject({
+  sessions: z.array(
+    z.strictObject({
+      id: z.string(),
+      current: z.boolean(),
+      device: z.string(),
+      expiresAt: z.iso.datetime(),
+      startedAt: z.iso.datetime(),
+    }),
+  ),
+});
+export const RevokeDevice = z.strictObject({
+  id: z.union([z.literal('all'), z.string().regex(/^[a-f0-9]{24}$/)]),
+});
 export const authContracts = [
+  {
+    method: 'get',
+    path: '/api/v1/me/sessions',
+    request: EmptyRequest,
+    response: Devices,
+    authenticated: true,
+  },
+  {
+    method: 'post',
+    path: '/api/v1/me/sessions/revoke',
+    request: RevokeDevice,
+    response: GenericResponse,
+    authenticated: true,
+  },
   {
     method: 'get',
     path: '/api/v1/auth/local-fixture',

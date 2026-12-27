@@ -77,7 +77,9 @@ export function catalogueSearch(
                 ? 3
                 : symbol.startsWith(query)
                   ? 4
-                  : 5;
+                  : name.startsWith(query)
+                    ? 5
+                    : 6;
       return { i, rank, match };
     })
     .filter((x) => x.match)

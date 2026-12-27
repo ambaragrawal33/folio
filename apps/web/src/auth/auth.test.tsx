@@ -94,6 +94,26 @@ describe('auth client security boundaries', () => {
     });
     expect(localStorage.getItem('accessToken')).toBeNull();
   });
+  it('never retries a write after a different account takes over the browser cookie', async () => {
+    acceptSession(session);
+    fetcher.mockResolvedValueOnce(error(401)).mockResolvedValueOnce(
+      response({
+        ...session,
+        user: {
+          ...user,
+          id:
+            '111111111111111111111111' === String(user.id)
+              ? '222222222222222222222222'
+              : '111111111111111111111111',
+        },
+      }),
+    );
+    await expect(request('/planning', { version: 0 }, 'PATCH')).rejects.toMatchObject({
+      status: 401,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(useAccess.getState().status).toBe('expired');
+  });
   it('deduplicates concurrent refresh requests', async () => {
     fetcher.mockResolvedValue(response(session));
     await Promise.all([refreshSession(), refreshSession()]);
@@ -240,7 +260,7 @@ describe('owned settings forms', () => {
         : response({ user }),
     );
   });
-  it('saves preferences from the real server response and keeps later-tier settings unavailable', async () => {
+  it('saves preferences from the real server response and links to the notification inbox and session controls', async () => {
     show('/settings', <Account />);
     fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')));
@@ -248,7 +268,14 @@ describe('owned settings forms', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByText('Preferences saved.');
     expect(useTheme.getState().theme).toBe('light');
-    expect(screen.getByText(/Portfolio Defaults — unavailable/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Portfolios' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Notifications' }).getAttribute('href')).toBe(
+      '/settings#notifications',
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Security' }));
+    expect(screen.getByRole('heading', { name: 'Signed-in devices' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+    expect(screen.getByRole('button', { name: 'Confirm sign out everywhere' })).toBeTruthy();
   });
   it('shows an operational profile error and keeps the form available', async () => {
     fetcher.mockImplementation(async (_url, init) =>
@@ -267,6 +294,7 @@ describe('owned settings forms', () => {
         : response({ user }),
     );
     show('/settings', <Account />);
+    fireEvent.click(screen.getByRole('link', { name: 'Security' }));
     fireEvent.change(screen.getByLabelText('Current password'), { target: { value: password } });
     fireEvent.change(screen.getByLabelText('New password'), {
       target: { value: password + 'New' },
@@ -276,6 +304,7 @@ describe('owned settings forms', () => {
   });
   it('deletion requires explicit confirmation and offers cancellation', async () => {
     show('/settings', <Account />);
+    fireEvent.click(screen.getByRole('link', { name: 'Data & Export' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
     fireEvent.click(screen.getByRole('button', { name: 'Permanently delete account' }));
     await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2));

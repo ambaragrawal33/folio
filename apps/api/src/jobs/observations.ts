@@ -51,7 +51,8 @@ export class ObservedMarketGateway implements MarketGateway {
         !instrument ||
         doc.currency !== instrument.currency ||
         doc.fixture !== this.fixture ||
-        this.capability(instrument).display === false
+        this.capability(instrument).display === false ||
+        this.upstream.canDisplayObservation?.(instrument, doc.source) === false
       )
         continue;
       const status =
@@ -95,6 +96,15 @@ export class ObservedMarketGateway implements MarketGateway {
   }
   history(instrument: Instrument) {
     return this.upstream.history(instrument);
+  }
+  discover(query: string, directoryOnly = false) {
+    return (
+      this.upstream.discover?.(query, directoryOnly) ??
+      Promise.resolve({ instruments: [], providers: [] })
+    );
+  }
+  metrics(instrument: Instrument) {
+    return this.upstream.metrics?.(instrument) ?? Promise.resolve(null);
   }
   async refresh(
     instruments: readonly Instrument[],

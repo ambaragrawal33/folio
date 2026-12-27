@@ -39,7 +39,7 @@ describe('Shared boundaries', () => {
       }).success,
     ).toBe(false);
   });
-  it('exposes verified P0 account/domain capabilities while later engines remain off', () => {
+  it('exposes working account, portfolio and planning routes while AI stays off', () => {
     expect(
       Object.entries(capabilities)
         .filter(([, enabled]) => enabled)
@@ -49,9 +49,16 @@ describe('Shared boundaries', () => {
       'portfolio',
       'valuation',
       'news',
+      'analytics',
+      'watchlist',
+      'notifications',
       'dashboard',
       'holdings',
       'transactions',
+      'performance',
+      'tax',
+      'goals',
+      'alerts',
       'settings',
     ]);
     expect(navigation).toHaveLength(12);
@@ -69,8 +76,16 @@ describe('Shared boundaries', () => {
       '/ready',
     ]);
     expect(Object.keys(doc.paths ?? {}).filter((path) => path.startsWith('/api/v1/'))).toHaveLength(
-      33,
+      44,
     );
+    expect(doc.paths?.['/api/v1/planning']?.patch).toBeDefined();
+    expect(doc.paths?.['/api/v1/planning/check']?.post).toBeDefined();
+    expect(doc.paths?.['/api/v1/me/sessions/revoke']?.post).toBeDefined();
     expect(doc.paths?.['/api/v1/auth/local-fixture']?.get).toBeDefined();
+    expect(doc.paths?.['/api/v1/portfolios']?.post).toBeDefined();
+    expect(doc.paths?.['/api/v1/portfolios/{portfolioId}/display']?.get).toBeDefined();
+    expect(
+      doc.paths?.['/api/v1/portfolios/{portfolioId}/live']?.get?.responses?.['200'],
+    ).toBeDefined();
   });
 });

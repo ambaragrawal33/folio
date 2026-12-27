@@ -1,0 +1,6 @@
+# Explicit normal local read-only access. Never load credentials into fixture/demo/web.
+services:
+  api:
+    env_file:
+      - path: .local/credentials/.env.market-data
+        required: true

@@ -10,6 +10,7 @@ import {
   InstrumentQuery,
   InstrumentSearchQuery,
   InstrumentSearchResponse,
+  InstrumentMarket,
   SearchQuery,
   SearchResponse,
   VoidInput,
@@ -24,12 +25,22 @@ import {
   PortfolioManagement,
   Portfolio,
   DeletePortfolioResponse,
+  DisplayQuery,
+  PortfolioDisplay,
+  LiveQuery,
+  UpdatePlan,
+  TaxQuery,
+  TaxWorkspace,
+  TaxProfileState,
+  PortfolioHistory,
 } from '@folio/shared';
 import type { Env } from '../config/env.ts';
 import type { DomainService } from '../services/domain.ts';
 import type { CacheStore } from '../services/cache.ts';
 import { HttpError } from '../utils/http-error.ts';
 import type { JobService } from '../jobs/runner.ts';
+import { changePlan, loadPlan, planPrices, checkAlerts } from '../services/planning.ts';
+import { streamPortfolio } from './live.ts';
 export function domainRouter(
   env: Env,
   service: DomainService,
@@ -67,7 +78,9 @@ export function domainRouter(
   // Apply only to domain paths so existing auth query/CSRF semantics remain unchanged.
   router.use(async (req, res, next) => {
     const path = req.path.toLowerCase().replace(/\/+$/, '');
-    if (!/^\/(portfolios(?:\/|$)|instruments(?:\/search)?$|search$)/.test(path)) {
+    if (
+      !/^\/(portfolios(?:\/|$)|instruments(?:\/|$)|planning(?:\/|$)|tax(?:\/|$)|search$)/.test(path)
+    ) {
       next('router');
       return;
     }
@@ -124,6 +137,28 @@ export function domainRouter(
     }
   });
   // Identity is fetched from the verified token again at each operation; never from client IDs or locals casts.
+  router.get('/planning', async (req, res) => {
+    parsed(EmptyRequest, req.query);
+    res.json(await loadPlan(service, (await identity(req)).user._id));
+  });
+  router.patch('/planning', async (req, res) => {
+    res.json(await changePlan(service, await identity(req), parsed(UpdatePlan, req.body)));
+  });
+  router.get('/planning/prices', async (req, res) => {
+    parsed(EmptyRequest, req.query);
+    res.json(await planPrices(service, await loadPlan(service, (await identity(req)).user._id)));
+  });
+  router.post('/planning/check', async (req, res) => {
+    parsed(EmptyRequest, req.body);
+    res.json(await checkAlerts(service, (await identity(req)).user._id));
+  });
+  router.get('/tax', async (req, res) => {
+    parsed(TaxQuery, req.query);
+    res.json(TaxWorkspace.parse(await service.tax(await identity(req))));
+  });
+  router.put('/tax/profile', async (req, res) => {
+    res.json(TaxProfileState.parse(await service.saveTax(await identity(req), req.body)));
+  });
   router.get('/portfolios', async (req, res) => {
     parsed(EmptyRequest, req.query);
     res.json({ portfolios: await service.portfolios(await identity(req)) });
@@ -132,12 +167,59 @@ export function domainRouter(
     parsed(EmptyRequest, req.body ?? {});
     res.json(await service.createDefault(await identity(req)));
   });
+  router.post('/portfolios', async (req, res) => {
+    res.json(
+      Portfolio.parse(
+        await service.createPortfolio(
+          await identity(req),
+          req.body,
+          req.get('Idempotency-Key') ?? '',
+        ),
+      ),
+    );
+  });
   router.get('/portfolios/:portfolioId/management', async (req, res) => {
     parsed(EmptyRequest, req.query);
     res.json(
       PortfolioManagement.parse(
         await service.management(await identity(req), parameter(req, 'portfolioId')),
       ),
+    );
+  });
+  router.get('/portfolios/:portfolioId/display', async (req, res) => {
+    const { currency } = parsed(DisplayQuery, req.query);
+    res.json(
+      PortfolioDisplay.parse(
+        await service.display(await identity(req), parameter(req, 'portfolioId'), currency),
+      ),
+    );
+  });
+  router.get('/portfolios/:portfolioId/value-history', async (req, res) => {
+    parsed(EmptyRequest, req.query);
+    res.json(
+      PortfolioHistory.parse(
+        await service.valueHistory(await identity(req), parameter(req, 'portfolioId')),
+      ),
+    );
+  });
+  router.post('/portfolios/:portfolioId/value-history', async (req, res) => {
+    parsed(EmptyRequest, req.body);
+    res.json(
+      PortfolioHistory.parse(
+        await service.valueHistory(await identity(req), parameter(req, 'portfolioId'), true),
+      ),
+    );
+  });
+  router.get('/portfolios/:portfolioId/live', async (req, res) => {
+    const query = parsed(LiveQuery, req.query);
+    await streamPortfolio(
+      req,
+      res,
+      service,
+      () => identity(req),
+      parameter(req, 'portfolioId'),
+      query.currency,
+      query.instruments ? [...new Set(query.instruments.split(','))] : [],
     );
   });
   router.patch('/portfolios/:portfolioId', async (req, res) => {
@@ -176,6 +258,12 @@ export function domainRouter(
       ),
     ),
   );
+  router.get('/instruments/:instrumentId/market', async (req, res) => {
+    parsed(EmptyRequest, req.query);
+    res.json(
+      InstrumentMarket.parse(await service.instrumentMarket(parameter(req, 'instrumentId'))),
+    );
+  });
   router.get('/portfolios/:portfolioId/ledger', async (req, res) => {
     const q = parsed(LedgerQuery, req.query);
     res.json(

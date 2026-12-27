@@ -45,7 +45,7 @@ export function InstrumentPicker({
             type="search"
             value={query}
             maxLength={100}
-            placeholder="Symbol, security name or verified alias"
+            placeholder="Symbol or name"
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -65,7 +65,7 @@ export function InstrumentPicker({
           state={result.isFetching ? 'Disabled' : 'Default'}
           onClick={search}
         >
-          Search catalogue
+          Search
         </Button>
       </div>
       <p
@@ -75,18 +75,18 @@ export function InstrumentPicker({
         aria-live="polite"
       >
         {result.isFetching
-          ? 'Searching verified catalogue…'
+          ? 'Searching…'
           : result.error
             ? 'Instrument search unavailable. Retry; your existing selection is preserved.'
             : submitted && !found.length
-              ? 'No verified instruments match this search. Try a symbol, name or provider alias.'
-              : `${found.length} verified results${result.data?.truncated ? ' · result limit reached; refine your search' : ''}. Choose the exchange and currency explicitly.`}
+              ? 'No matches. Try a symbol or name.'
+              : `${found.length} result${found.length === 1 ? '' : 's'}${result.data?.truncated ? ' · refine your search for more' : ''} · check exchange and currency`}
       </p>
       {result.error && (
         <Button onClick={() => void result.refetch()}>Retry instrument search</Button>
       )}
       <label className="portfolio-select" htmlFor={id}>
-        Canonical instrument
+        Instrument
         <select
           id={id}
           ref={select}
@@ -110,27 +110,34 @@ export function InstrumentPicker({
           <p>
             {selected.id} · {selected.exchange} · {selected.currency} · {selected.assetClass}
           </p>
-          <p className="type-caption text-secondary">Identity source: {selected.metadataSource}</p>
-          <p className="type-caption text-secondary">
-            Verified alias: {selected.providerId}
-            {selected.aliases?.length ? ' · ' + selected.aliases.join(' · ') : ''}. Selection does
-            not guarantee a permitted market price.
-          </p>
+          <details className="ui-details">
+            <summary>Instrument details</summary>
+            <div className="ui-details-content">
+              <p>Identity source: {selected.metadataSource}</p>
+              <p>
+                Verified alias: {selected.providerId}
+                {selected.aliases?.length ? ' · ' + selected.aliases.join(' · ') : ''}. Selection
+                does not guarantee a permitted market price.
+              </p>
+            </div>
+          </details>
         </div>
       )}
       {result.data && (
-        <div
-          className="instrument-capabilities type-caption text-secondary"
+        <details
+          className="instrument-capabilities ui-details"
           aria-label="Discovery provider status"
         >
-          {result.data.providers.map((p) => (
-            <p key={p.provider}>{p.reason}</p>
-          ))}
-          <p>
-            Search uses the verified catalogue. Unknown symbols cannot be recorded; no arbitrary
-            provider-symbol entry or automatic identity creation.
-          </p>
-        </div>
+          <summary>Coverage &amp; sources</summary>
+          <div className="ui-details-content">
+            {result.data.providers.map((p) => (
+              <p key={p.provider}>{p.reason}</p>
+            ))}
+            <p>
+              Only verified instruments can be selected. Price availability depends on the source.
+            </p>
+          </div>
+        </details>
       )}
     </section>
   );

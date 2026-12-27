@@ -1,3 +1,4 @@
+import { selectAsset } from './helpers/asset-selection';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -61,13 +62,12 @@ async function register(page: Page, request: APIRequestContext, origin = 'http:/
 }
 async function book(page: Page, id: string, currency: string) {
   await route(page, '/transactions/new?instrument=' + encodeURIComponent(id));
-  await page.getByLabel('Canonical instrument').selectOption(id);
+  await selectAsset(page, id);
   await page.getByLabel('Transaction type').selectOption('BUY');
-  await page.getByLabel('Effective date and time · UTC').fill('2026-01-05T15:00');
-  await page.getByLabel('Exchange trading date').fill('2026-01-05');
-  await page.getByLabel('Quantity', { exact: true }).fill('2');
-  await page.getByLabel('Native price · ' + currency, { exact: true }).fill('100');
-  await page.getByLabel('Native fees / withholding', { exact: true }).fill('1');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+  await page.getByLabel('Units', { exact: true }).fill('2');
+  await page.getByLabel('Price per unit · ' + currency, { exact: true }).fill('100');
+  await page.getByLabel('Fees / withholding', { exact: true }).fill('1');
   await page.getByRole('button', { name: 'Review transaction', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Review transaction', exact: true }),

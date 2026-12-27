@@ -1,0 +1,82 @@
+.rolling-number {
+  display: inline-block;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.rolling-number .rolling-number-glyphs {
+  display: inline-flex;
+  vertical-align: bottom;
+  white-space: pre;
+}
+.rolling-number .rolling-glyph {
+  display: inline-block;
+  position: relative;
+  height: 1.25em;
+  line-height: 1.25;
+  overflow: hidden;
+}
+.rolling-glyph::after {
+  content: attr(data-new);
+  display: block;
+}
+.rolling-glyph::before {
+  content: attr(data-old);
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.rolling-up::after {
+  animation: digit-enter-up 280ms ease-out;
+}
+.rolling-up::before {
+  visibility: visible;
+  animation: digit-leave-up 280ms ease-out forwards;
+}
+.rolling-down::after {
+  animation: digit-enter-down 280ms ease-out;
+}
+.rolling-down::before {
+  visibility: visible;
+  animation: digit-leave-down 280ms ease-out forwards;
+}
+@keyframes digit-enter-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes digit-leave-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes digit-enter-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes digit-leave-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rolling-glyph::after {
+    animation: none;
+  }
+  .rolling-glyph::before {
+    display: none;
+    animation: none;
+  }
+}

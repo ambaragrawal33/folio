@@ -12,6 +12,10 @@ export const NewsSourceId = z.enum([
   'bls-cpi-data',
   'bls-payroll-data',
   'bls-unemployment-data',
+  'sec',
+  'nist',
+  'ftc',
+  'bitcoin-core',
   'local-fixture',
 ]);
 const ArticleSourceId = NewsSourceId.exclude([
@@ -26,6 +30,9 @@ const EconomicSourceId = NewsSourceId.extract([
 ]);
 export const NewsCountry = z.enum(['US', 'IN', 'GB', 'CA', 'JP', 'CN', 'DE', 'AU', 'unknown']);
 export const NewsTopic = z.enum([
+  'tech',
+  'finance',
+  'business',
   'stocks',
   'bonds',
   'employment',
@@ -46,6 +53,9 @@ export const countryLabels: Record<z.infer<typeof NewsCountry>, string> = {
   unknown: 'Unknown',
 };
 export const topicLabels: Record<z.infer<typeof NewsTopic>, string> = {
+  tech: 'Tech',
+  finance: 'Finance',
+  business: 'Business',
   stocks: 'Stocks / equities',
   bonds: 'Bonds / fixed income',
   employment: 'Employment / jobs',
@@ -95,7 +105,7 @@ export const NewsArticle = z.strictObject({
   relevance: z.number().int().min(0).max(30),
   fixture: z.boolean(),
   countries: z.array(NewsCountry).min(1).max(9),
-  topics: z.array(NewsTopic).min(1).max(7),
+  topics: z.array(NewsTopic).min(1).max(10),
   classification: z.string().max(300),
 });
 export const NewsDetailQuery = z.strictObject({ portfolioId: NewsQuery.shape.portfolioId });
@@ -113,7 +123,7 @@ export const NewsPage = z.strictObject({
   nextCursor: z.string().max(1500).nullable(),
   asOf: z.iso.datetime(),
   fixture: z.boolean(),
-  sources: z.array(NewsSource).max(8),
+  sources: z.array(NewsSource).max(12),
   methodology: z.string().max(1000),
 });
 export const NewsDetail = z.strictObject({

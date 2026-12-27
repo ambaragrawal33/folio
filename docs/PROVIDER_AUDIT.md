@@ -1,5 +1,29 @@
 # Provider and dependency audit
 
+## Tax references and post-reboot observations — 27 October 2026
+
+Tax scope uses a versioned2026–27 rule pack checked against the enacted Income-tax Act2025 as amended by Finance Act2026, Finance Act2026 rates, Department guidance and NSE levies. [Primary links, exact scope, measured evidence and limits](INDIA_TAX.md). No automatic legal-update feed, statutory bank FX service or tax-certified calculation is claimed. Tax INR conversions/classifications require explicit user sources where missing; existing ECB accounting FX is not silently reclassified as tax FX.
+
+No market provider/dependency was activated or added by this change. Actual normal-mode Coinbase/Upstox quote observations remain under their existing local-personal gates, not public redistribution entitlement. After laptop shutdown, one fresh BTC quote had unavailable history; explicit unavailability was retained. Public Coinbase candles probes returned200/300 rows and the unchanged browser workflow subsequently recovered. No invented backfill, cache bypass or provider patch.
+
+Dependency graph remains503 packages /80 peer edges /0 failures. Existing audit12 advisories (3 high/7 moderate/2 low) remains unresolved;435-file source Gitleaks passed. Do not describe the dependency audit as clean. The local services/configuration and private credential isolation were preserved.
+
+## Broader local exploration — actual checks 26 October 2026
+
+Upstox token returned200 for instrument search (SilverBees, HDFC Bank, NiftyBees), quote/history and key ratios. Official NSE ETF CSV returned200, supplying exact symbol/ISIN classification. Broader Indian equity/ETF metadata can now be insert-only admitted. Integrated SilverBees/HDFC real quotes and246 history points each passed; HDFC P/E/P/B are supplied, not guessed.
+
+Coinbase public products/currencies/ticker/stats returned200 without authentication; adapter/browser Bitcoin quote,299 completed UTC daily candles and24h volume/bid/ask passed. Eligibility is online USD crypto spot products matched to currency metadata, not every token or US stock. No private key, wallet/order/account endpoint is used. Server-local opt-in is disabled for demo/fixture/production/remote topology. [Current terms](https://www.coinbase.com/legal/market_data) permit personal/research use and restrict other-end-user redistribution; future public Folio licensing remains unresolved. No durable quote/close capture or commercial entitlement is inferred from HTTP200.
+
+US prices/history remain unavailable without a permitted source. CoinGecko remains unconfigured; Coinbase is a distinct explicit source, not fixture fallback. No new dependency or paid service; exact Decimal parsing, encrypted bounded caches, budgets and failure semantics remain. [Details/evidence](ASSET_EXPLORER.md).
+
+## Upstox local access — actual checks 2026-10-23
+
+[Exact scope and controls](LOCAL_UPSTOX.md). The user stored a read-only Analytics Token in ignored local configuration. Official NSE/BSE BOD files resolve exact ISIN + segment + symbol for TCS:NSE, INFY:NSE, TCS:BSE, INFY:BSE, RELIANCE:BSE. The canonical catalogue/provider aliases are not rewritten. All five actual quotes and all five one-year daily series passed the bounded source smoke (247 points per series). Successful token access is not evidence of commercial redistribution or indefinite retention rights; no paid/public/trading use is activated. BSE retains its existing conservative stale classification. Crypto/US/global coverage remains separately gated.
+
+Read-only V3 quote/history endpoints only; no broker orders, holdings or account/funds API. Lossless JSON/exact Decimal, identity/as-of validation, bounded encrypted Redis display cache, source-specific observation permission and existing transport/limiter guards apply. Durable Upstox quote/close capture remains unavailable. Daily adjustment basis is unverified and visible; no pre-split ledger pairing or fabricated portfolio history.
+
+Fresh registry/advisory inspection found Vite8.3.2 advisories (including high GHSA-587h-7wmj-h5pm) and transitive ip-address below10.7.4 (GHSA-rxp7-6hxx-x8q5), superseding historical clean audits. Narrow remediation pins Vite8.3.3 (Node^20.19 or>=22.12) and ip-address10.7.4 (Node>=12), compatible with Node24.19. Complete lock/peer/advisory/build/regression results are recorded in the new evidence; no unmeasured clean-audit claim is inherited.
+
 ## Priority 6 — no provider or dependency scope change — 2026-10-06
 
 Portfolio management makes no provider request and adds no dependency. Canonical13-record identity universe, original live coverage/entitlement gates, synthetic fixture prices/history/FX and existing job adapters remain unchanged. Node24.19/pnpm11.19/TypeScript6.0.3 graph:498 packages/83 peer edges/no failures; fresh advisory audit548 records/no vulnerabilities. No live-provider acceptance, commercial rights, production credential or deployment claim is added. Deletion receipt hashes are stable request comparisons within authenticated owned scope, not market observations or substitutes for financial preview signatures.
@@ -238,3 +262,7 @@ Yahoo candidate404; MW/Investing/WSJ reachable feeds and Bloomberg redirect do *
 Exact new dependencies: rss-parser3.13.0 (MIT, bundled types; xml2js/entities dependencies) and @types/xml2js0.4.14. Node24.19.0/pnpm11.19.0/TS6.0.3 retained. Re-resolved installed graph503 packages/80 peer edges/no failures; current pnpm audit554 entries/zero advisories. Strict compilation and full regression remain separate gates. [News operation/rights](LOCAL_NEWS.md).
 
 Runtime verification (12 October): normal folio storage contains17 non-fixture Board articles; local fixture and read-only demo each contain5 explicitly synthetic articles, with no demo job. The actual normal News run completed in one attempt (~498ms, provider observation ~457ms); these are a local sample, not production latency or throughput. Full browser regression22/22 includes an opt-in real Board-feed account journey. Conditional validators are policy-versioned and304 retains partial status. [Actual storage/job observation](evidence/phase-4/2026-10-12/news-observations.json), [measured gates](PHASE_4_EVIDENCE.md).
+
+## Live local feed verification — 27 October 2026
+
+Actual bounded smoke connected Upstox V3 LTPC using the existing server-only Analytics Token and Coinbase public ticker/heartbeat without private keys. Both delivered real price changes (12 distinct TCS /3 BTC prices in20 seconds); these are local observations, not exchange licensing, public redistribution, total trade counts or production throughput. Upstox schema/authorization and Coinbase channel documentation were checked. Incoming values retain provider source/time; invalid/out-of-order data cannot replace valid observations. No durable retention/close-capture permission, US feed, paid provider or public deployment is activated. [Limits, protocols and verification](LIVE_PORTFOLIO.md).

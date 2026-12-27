@@ -1,0 +1,14 @@
+# Active portfolio, display currency and live quotes
+
+27 October 2026. User authorizes working top-bar currency and portfolio controls, actual provider-driven price/holdings movement and rolling price digits. Explicit subsequent authorization replaces the earlier single-portfolio-only restriction with multiple independently owned portfolios and switching. No deployment, spending, trading, AI, Figma write or main merge.
+
+Implementation order:
+
+1. Preserve existing ledgers; add bounded, idempotent named portfolio creation using the existing user write guard and `{userId,key}` unique index. Select an owned active ID, persisted per signed-in user. Existing rename, concurrency and empty-only deletion remain per portfolio. Review drafts must not cross a portfolio switch.
+2. Currency control changes presentation only. INR accounting/immutable historical FX remains intact. Current daily reference FX converts presentation values on the server with Decimal; missing FX produces unavailable values and explicit provenance, never a relabelled INR number. Transactions retain ledger currency.
+3. Use local-only, capability-gated provider WebSocket connections: Coinbase public ticker and Upstox authorized LTPC feed. Share bounded upstream subscriptions, sanitize errors, keep credentials server-only and prices ephemeral. Reconnection/backoff, cancellation, expiry and stale states are explicit. The existing valuation engine computes holdings from accepted observations; a stream never books economic records.
+4. Deliver owned snapshots through authenticated no-store SSE, validate ownership/session repeatedly, bound connection count/lifetime and subscriptions, cancel hidden/unmounted views. Coalesce rapid ticks for UI delivery; do not promise zero latency or movement while an exchange is closed.
+5. Animate only actual formatted-value changes, with an accessible exact value and reduced-motion support. No synthetic interpolation becomes a financial value.
+6. Verify contracts, financial conversion, portfolio isolation/idempotency, stream validation/recovery, browser switching/currency/quote-to-holdings updates, accessibility and regressions. Use isolated disposable test data under the user's existing permission; preserve user data and old captures.
+
+Provider documentation inspected: [Upstox V3](https://upstox.com/developer/api-documentation/v3/get-market-data-feed/), [Upstox authorization](https://upstox.com/developer/api-documentation/get-market-data-feed-authorize-v3/), [Coinbase overview](https://docs.cdp.coinbase.com/exchange/websocket-feed/overview), [Coinbase ticker](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels). Real connection/entitlement remains to be measured, not inferred from docs. US live coverage remains unavailable without a permitted provider. No private Coinbase key is needed.

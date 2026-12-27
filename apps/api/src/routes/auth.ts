@@ -2,6 +2,8 @@ import { Router } from 'express';
 import type { Request, Response, CookieOptions } from 'express';
 import type { z } from 'zod';
 import {
+  Devices,
+  RevokeDevice,
   RegisterRequest,
   LoginRequest,
   EmailRequest,
@@ -220,6 +222,16 @@ export function authRouter(env: Env, service: AuthService, cache: CacheStore) {
     clear(res);
     res.json(result);
   });
+  router.get('/me/sessions', async (req, res) =>
+    res.json(Devices.parse(await service.sessions(await identity(req)))),
+  );
+  router.post('/me/sessions/revoke', async (req, res) => {
+    const actor = await identity(req),
+      { id } = body(RevokeDevice, req);
+    const result = await service.revokeDevice(actor, id, meta(req));
+    if (id === 'all' || id === actor.familyId) clear(res);
+    res.json(result);
+  });
   router.get('/me', async (req, res) =>
     res.json({ user: service.publicUser((await identity(req)).user) }),
   );
@@ -253,6 +265,19 @@ export function authRouter(env: Env, service: AuthService, cache: CacheStore) {
         ['numberFormat', data.user.preferences.numberFormat],
         ...data.audit.map((a) => ['audit.' + a.action, JSON.stringify(a)]),
         ...(data.domain?.portfolios.map((p) => ['portfolio.' + p.id, JSON.stringify(p)]) ?? []),
+        ...(data.domain?.planning ? [['planning', JSON.stringify(data.domain.planning)]] : []),
+        ...(data.domain?.recordPortfolios?.map((r) => [
+          'transaction_portfolio.' + r.transactionId,
+          r.portfolioId,
+        ]) ?? []),
+        ...(data.domain?.portfolioCreations?.map((r) => [
+          'portfolio_creation.' + r.portfolioId,
+          JSON.stringify(r),
+        ]) ?? []),
+        ...(data.domain?.portfolioValueHistory?.flatMap((r) =>
+          r.points.map((p) => ['observation.' + r.portfolioId, JSON.stringify(p)]),
+        ) ?? []),
+        ...(data.domain?.taxSettings?.map((r) => ['tax.' + r.year, JSON.stringify(r)]) ?? []),
         ...(data.domain?.jobs?.map((j) => ['job_run.' + j.id, JSON.stringify(j)]) ?? []),
         ...(data.domain?.portfolioDeletions?.map((p) => [
           'portfolio_deletion.' + p.portfolioId,

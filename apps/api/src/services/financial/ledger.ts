@@ -46,6 +46,15 @@ export interface LedgerProjection {
   positions: Position[];
   cashFlows: Record<string, string>;
 }
+/** Read-only consumption evidence from the sole FIFO replay; no alternative lot selection. */
+export interface FifoConsumption {
+  saleId: string;
+  acquisitionId: string;
+  quantity: string;
+  lotQuantityBefore: string;
+  localCost: string;
+  baseCost: string;
+}
 interface WorkingLot {
   transactionId: string;
   quantity: Money;
@@ -81,6 +90,7 @@ export function replayLedger(
   records: readonly EconomicRecord[],
   voids: readonly VoidEvent[] = [],
   asOf?: string,
+  observeConsumption?: (value: Readonly<FifoConsumption>) => void,
 ): LedgerProjection {
   if (asOf !== undefined && !Number.isFinite(Date.parse(asOf)))
     fail('INVALID_DATE', 'Invalid projection date.');
@@ -186,6 +196,14 @@ export function replayLedger(
           const base = taken.equals(lot.quantity)
             ? lot.baseCost
             : lot.baseCost.times(taken).div(lot.quantity);
+          observeConsumption?.({
+            saleId: entry.id,
+            acquisitionId: lot.transactionId,
+            quantity: serialize(taken),
+            lotQuantityBefore: serialize(lot.quantity),
+            localCost: serialize(local),
+            baseCost: serialize(base),
+          });
           lot.quantity = lot.quantity.minus(taken);
           lot.localCost = lot.localCost.minus(local);
           lot.baseCost = lot.baseCost.minus(base);

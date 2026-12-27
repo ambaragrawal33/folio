@@ -1,0 +1,120 @@
+.tax-screen {
+  gap: var(--space-16);
+}
+.tax-screen .portfolio-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+.tax-screen .portfolio-metric {
+  min-width: 0;
+}
+.tax-rules .portfolio-details {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.tax-rules dd {
+  text-align: right;
+}
+.tax-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  border-bottom: 1px solid var(--border-default);
+  padding-bottom: var(--space-12);
+}
+.tax-tabs [aria-pressed='true'] {
+  color: var(--accessible-accent);
+  background: var(--surface-selected);
+  border-color: var(--accent-primary);
+}
+.tax-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+.tax-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.tax-overview-grid .portfolio-metric {
+  flex: 0 1 auto;
+}
+.tax-screen .portfolio-heading h1 {
+  font-size: 24px;
+  line-height: 32px;
+}
+.tax-input-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.tax-input-notice > div {
+  display: grid;
+  gap: var(--space-4);
+}
+.tax-input-notice details {
+  flex-basis: 100%;
+}
+.tax-asset-input {
+  min-width: 0;
+  border: 1px solid var(--border-default);
+  padding: var(--space-16);
+  border-radius: var(--radius-control);
+  margin: var(--space-12) 0;
+}
+.tax-screen summary {
+  cursor: pointer;
+  padding: var(--space-8) 0;
+}
+.tax-screen details p,
+.tax-rules p {
+  margin: var(--space-12) 0;
+}
+.tax-screen .portfolio-details > div {
+  display: contents;
+}
+.tax-table td > span,
+.tax-table th > span {
+  display: block;
+}
+.tax-table details {
+  max-width: 30ch;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.tax-rules {
+  display: grid;
+  gap: var(--space-16);
+}
+.tax-rules .portfolio-table td {
+  white-space: normal;
+}
+.tax-screen .auth-check {
+  align-items: flex-start;
+}
+@media (max-width: 900px) {
+  .tax-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .tax-screen .portfolio-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tax-table details {
+    max-width: 100%;
+  }
+  .tax-screen .portfolio-table caption {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .tax-section-heading {
+    align-items: flex-start;
+  }
+}

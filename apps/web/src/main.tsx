@@ -12,6 +12,7 @@ import '@folio/design-tokens/auth.css';
 import '@folio/design-tokens/responsive.css';
 import { App } from './App';
 import { SessionBootstrap } from './auth/session';
+import { LiveMarketProvider } from './domain/LiveMarket';
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30000 } },
 });
@@ -22,7 +23,9 @@ ReactDOM.createRoot(root).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <SessionBootstrap />
-        <App />
+        <LiveMarketProvider>
+          <App />
+        </LiveMarketProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </React.StrictMode>,
